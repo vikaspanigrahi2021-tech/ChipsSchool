@@ -53,7 +53,7 @@ def foot():
 </footer>
 '''
 
-SCRIPTS = '<script src="vendor/anime.min.js"></script>\n<script src="js/fx.js"></script>\n<script src="js/site.js"></script>\n'
+SCRIPTS = '<script src="vendor/anime.min.js"></script>\n<script src="js/fx.js"></script>\n<script src="js/site.js"></script>\n<script src="js/scenes.js"></script>\n'
 def end(extra=""):
     return SCRIPTS + extra + "</body>\n</html>\n"
 
@@ -67,6 +67,47 @@ def disp(*lines, cls="display reveal", id_=None, tag="h1", italic_last=False):
 
 
 import random
+
+def chapter_card(num, lines, text, id_, chapter):
+    """A full-screen black card in the manner of a book's chapter opener: the word is set in scattered
+    letters that assemble as you scroll, then a hairline slash is drawn through it."""
+    rnd = random.Random(sum(map(ord, id_)))
+    word = " ".join(w for w, _ in lines)
+    out = []; n = 0
+    for li, (w, indent) in enumerate(lines):
+        ls = []
+        for ch in w:
+            x = rnd.uniform(-34, 34); y = rnd.uniform(-30, 30); r = rnd.uniform(-50, 50); z = rnd.uniform(-.5, 1.1); d = rnd.uniform(0, .26)
+            ls.append(f'<span class="cl" data-x="{x:.1f}" data-y="{y:.1f}" data-r="{r:.0f}" data-z="{z:.2f}" data-d="{d:.2f}">{ch}</span>')
+            n += 1
+        out.append(f'<span class="card__ln" style="--in:{indent}em">{"".join(ls)}</span>')
+    return f'''
+  <section class="card" data-card data-dark data-chapter="{chapter}" aria-labelledby="{id_}">
+    <div class="card__pin">
+      <p class="card__num"><span>Chapter</span> {num}</p>
+      <h2 class="card__word" id="{id_}" aria-label="{word}"><span aria-hidden="true">{"".join(out)}</span></h2>
+      <svg class="card__slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="34" y1="86" x2="70" y2="12" pathLength="100"/></svg>
+      <p class="card__text drop">{text}</p>
+    </div>
+  </section>
+'''
+
+
+INSIDE = '''
+  <section class="inside" id="inside" data-inside data-dark data-chapter="Inside" aria-labelledby="inside-h">
+    <div class="inside__pin">
+      <div class="inside__stage" data-die3d data-cursor="Scroll"><img src="img/chip-poster.jpg" alt="" width="981" height="468"></div>
+      <h2 class="inside__h" id="inside-h">Inside a chip, <i>layer by layer</i></h2>
+      <ol class="inside__steps">
+        <li><span class="n">01</span><h3>The package</h3><p>The black case and its forty pins are all most people see of a chip.</p></li>
+        <li><span class="n">02</span><h3>The die</h3><p>Lift the lid and a square of silicon sits inside, tied to every pin by a bond wire.</p></li>
+        <li><span class="n">03</span><h3>The gates</h3><p>The die is a grid of gates. A signal crosses it one gate at a time, the way your circuits run in the lab.</p></li>
+        <li><span class="n">04</span><h3>Your circuit</h3><p>Four of those gates make XOR: A and B in, Y out. Level four teaches you to wire it, in 28 bytes of TAP-02.</p></li>
+      </ol>
+      <div class="inside__meter" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+'''
 def traces_svg():
     rnd = random.Random(11); paths = []; dots = []
     for i in range(18):
@@ -149,13 +190,17 @@ def page_home():
     </div>
   </section>
 '''
-    main = main.replace('  <section class="lab-sec"', levels_sec + built_sec + '  <section class="lab-sec"', 1)
+    c_lab = chapter_card("III", [("The", 0), ("La", 2.2), ("b", 4.6)], "Eight levels, each graded on every input in your browser before X Layer ever sees them.", "card-lab", "The lab")
+    c_in = chapter_card("II", [("In", 0), ("si", 1.6), ("de", 3.4)], "Lift the lid of a chip and keep going down: the die, the gates, and four of them that make the XOR you will build.", "card-in", "Inside")
+    main = main.replace('  <section class="lab-sec"', c_in + INSIDE + levels_sec + built_sec + c_lab + '  <section class="lab-sec"', 1)
     main = main.replace('<section class="hero" id="top"', '<section class="hero" id="top" data-first', 1)
+    main = main.replace('    </h1>\n    <div class="hero__foot', '    </h1>\n    <svg class="hero__slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="34" y1="96" x2="66" y2="4" pathLength="100"/></svg>\n    <div class="hero__foot', 1)
     main = main.replace('aria-labelledby="hero-h">', 'aria-labelledby="hero-h">\n    ' + traces_svg() + '\n    <p class="chain"><i aria-hidden="true"></i>X Layer · chain 196</p>', 1)
     main = main.replace('  <section class="story"', marquee(["NAND", "LATCH", "TAP-02", "<em>eval()</em>", "<em>step()</em>", "X Layer", "TapeOut"]) + '  <section class="story"', 1)
     main = main.replace('<section class="story" id="story"', '<section class="story" id="story" data-cursor="Scroll"', 1)
     main = main.replace('class="frame frame--chip clip" data-chip3d', 'class="frame frame--chip clip" data-chip3d data-cursor="Move"', 1)
-    main = main.replace('  <section class="close"', marquee(["Wire", "Pass", "Tape out", "Prove"], dark=True, direction="right") + '  <section class="close"', 1)
+    main = main.replace('  <section class="close"', marquee(["Wire", "Pass", "Tape out", "Prove"], dark=True, direction="right") + chapter_card("IV", [("Tape", 0), ("O", 3.2), ("ut", 4.4)], "One transaction puts your circuit on X Layer, where it gets an ID and anyone can run it.", "card-tape", "Tape out") + '  <section class="close"', 1)
+    main = main.replace('  <section class="story"', chapter_card("I", [("The", 0), ("Ch", 1.8), ("ip", 3.9)], "Every chip on TapeOut is built from two parts: NAND to compute, LATCH to remember.", "card-chip", "The chip") + '  <section class="story"', 1)
     main = main.replace('<a class="link" href="mailto:hello@chipschool.example">Email us</a>', '<a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a>')
     loader = (ROOT / "parts" / "loader.html").read_text()
     chip = '''<script type="module">
@@ -163,6 +208,8 @@ def page_home():
 const st=document.querySelector('[data-chip3d]');
 if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>import('./js/chip3d.js');
   const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}},{rootMargin:'0px 100% 0px 0px'});io.observe(st)}
+const dt=document.querySelector('[data-die3d]');
+if(dt&&!(navigator.connection&&navigator.connection.saveData)){const io2=new IntersectionObserver(([e])=>{if(e.isIntersecting){io2.disconnect();import('./js/die3d.js')}},{rootMargin:'120% 0px'});io2.observe(dt)}
 </script>
 '''
     return (head("ChipSchool: chip design lessons on X Layer", "Eight browser levels from NOT to a full adder, wired from NAND gates. Tape each circuit out on X Layer, where eval() grades it.")
@@ -192,7 +239,7 @@ def page_levels():
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="Levels" aria-labelledby="h">
     {disp("Eight", "levels", id_="h", italic_last=True)}
-    <div class="fade"><p class="lede">From a single inverter to the adder inside every processor, one idea at a time. Each level is graded on every input, first in your browser, then on X Layer.</p><a class="btn btn--fill" href="index.html#lab" data-open-level="not">Start level one <i class="arr" aria-hidden="true"></i></a></div>
+    <div class="fade"><p class="lede drop">From a single inverter to the adder inside every processor, one idea at a time. Each level is graded on every input, first in your browser, then on X Layer.</p><a class="btn btn--fill" href="index.html#lab" data-open-level="not">Start level one <i class="arr" aria-hidden="true"></i></a></div>
   </section>
 {marquee([l["name"] for l in LEVELS])}  <section class="sec sec--dark" data-chapter="All levels" data-dark aria-label="All eight levels">{toc("#")}</section>
 {chapters}
@@ -205,7 +252,7 @@ def page_how():
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="How it works" aria-labelledby="h">
     {disp("How it", "works", id_="h", italic_last=True)}
-    <div class="fade"><p class="lede">A ChipSchool circuit is a real TapeOut circuit: a list of NAND and LATCH gates in the TAP-02 format, stored by a processor contract on X Layer and run by anyone with eval().</p></div>
+    <div class="fade"><p class="lede drop">A ChipSchool circuit is a real TapeOut circuit: a list of NAND and LATCH gates in the TAP-02 format, stored by a processor contract on X Layer and run by anyone with eval().</p></div>
   </section>
 
 {marquee(["<em>00 000002 000003</em>", "<em>00 000002 000004</em>", "<em>00 000003 000004</em>", "<em>00 000005 000006</em>"])}  <section class="sec sec--dark" id="format" data-chapter="TAP-02" data-dark aria-labelledby="fmt-h">
@@ -267,7 +314,7 @@ def page_verify():
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="Verify" aria-labelledby="h">
     {disp("Ver", "ify", id_="h", italic_last=True)}
-    <div class="fade"><p class="lede">Check any circuit on X Layer against a ChipSchool level. The page asks the chain for its output on every input and compares it with the truth table.</p></div>
+    <div class="fade"><p class="lede drop">Check any circuit on X Layer against a ChipSchool level. The page asks the chain for its output on every input and compares it with the truth table.</p></div>
   </section>
   <section class="sec sec--dark" id="check" data-chapter="Check" data-dark aria-labelledby="ck-h">
     <div class="twocol">
@@ -291,7 +338,7 @@ def page_about():
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="About" aria-labelledby="h">
     {disp("Ab", "out", id_="h", italic_last=True)}
-    <div class="fade"><p class="lede">ChipSchool teaches chip design the way chips are made on X Layer: with NAND gates, a netlist and a tape-out that anyone can check.</p></div>
+    <div class="fade"><p class="lede drop">ChipSchool teaches chip design the way chips are made on X Layer: with NAND gates, a netlist and a tape-out that anyone can check.</p></div>
   </section>
   <section class="sec" id="why" data-chapter="Why" aria-labelledby="why-h">
     <div class="twocol">
@@ -331,7 +378,7 @@ def page_privacy():
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="Privacy" aria-labelledby="h">
     {disp("Priv", "acy", id_="h", italic_last=True)}
-    <div class="fade"><p class="lede">No accounts, no cookies, no analytics.</p></div>
+    <div class="fade"><p class="lede drop">No accounts, no cookies, no analytics.</p></div>
   </section>
   <section class="sec" data-chapter="What we keep" aria-label="What we keep">
     <div class="prose fade">
