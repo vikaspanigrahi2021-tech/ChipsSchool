@@ -53,7 +53,7 @@ def foot():
 </footer>
 '''
 
-SCRIPTS = '<script src="vendor/anime.min.js"></script>\n<script src="js/site.js"></script>\n'
+SCRIPTS = '<script src="vendor/anime.min.js"></script>\n<script src="js/fx.js"></script>\n<script src="js/site.js"></script>\n'
 def end(extra=""):
     return SCRIPTS + extra + "</body>\n</html>\n"
 
@@ -64,6 +64,31 @@ def disp(*lines, cls="display reveal", id_=None, tag="h1", italic_last=False):
         out.append(f'<span class="ln l{i+1}"><span>{t}</span></span>')
     idat = f' id="{id_}"' if id_ else ""
     return f'<{tag} class="{cls}"{idat}>{"".join(out)}</{tag}>'
+
+
+import random
+def traces_svg():
+    rnd = random.Random(11); paths = []; dots = []
+    for i in range(18):
+        side = i % 3
+        if side == 0:   # from the left edge, run right then bend
+            y = rnd.randint(60, 860); x1 = rnd.randint(120, 520); d = rnd.choice([-1, 1]) * rnd.randint(40, 140)
+            x2 = x1 + abs(d); x3 = x2 + rnd.randint(120, 420)
+            pts = [(0, y), (x1, y), (x2, y + d), (x3, y + d)]
+        elif side == 1: # from the bottom edge, run up then bend
+            x = rnd.randint(80, 1360); y1 = rnd.randint(560, 820); d = rnd.choice([-1, 1]) * rnd.randint(40, 120)
+            pts = [(x, 900), (x, y1), (x + d, y1 - abs(d)), (x + d, y1 - abs(d) - rnd.randint(80, 260))]
+        else:           # from the right edge, run left then bend
+            y = rnd.randint(60, 860); x1 = 1440 - rnd.randint(120, 480); d = rnd.choice([-1, 1]) * rnd.randint(40, 140)
+            pts = [(1440, y), (x1, y), (x1 - abs(d), y + d), (x1 - abs(d) - rnd.randint(100, 360), y + d)]
+        dpath = "M" + " L".join(f"{x} {y}" for x, y in pts)
+        hot = ' class="hot"' if i in (2, 7, 13) else ""
+        paths.append(f'<path{hot} d="{dpath}"/>'); dots.append(f'<circle cx="{pts[-1][0]}" cy="{pts[-1][1]}" r="3.2"/>')
+    return '<svg class="traces" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + "".join(paths) + "".join(dots) + "</svg>"
+
+def marquee(words, dark=False, direction="left", label=""):
+    items = "".join(f"<span>{w}</span>" for w in words)
+    return f'<div class="marquee{" marquee--dark" if dark else ""}" aria-hidden="true"><div class="marquee__track" data-dir="{direction}">{items}{items}{items}{items}</div></div>\n'
 
 # ---------------- the levels (one source for the home index, the levels page and the lab) ----------------
 LEVELS = [
@@ -95,7 +120,7 @@ def truth(lv):
     return f'<table class="tt"><thead><tr>{th}</tr></thead><tbody>{body}</tbody><caption>{cap}</caption></table>'
 
 def toc(link_prefix="levels.html#"):
-    rows = "".join(f'''<li><a href="{link_prefix}level-{l["id"]}"><span class="n">{i+1:02d}</span><span class="t">{l["name"]}</span><span class="d">{l["learn"].split(". ")[0].rstrip(".")}.</span><span class="g">{l["best"]} gate{"s" if l["best"] > 1 else ""}</span><i class="a" aria-hidden="true"></i></a></li>''' for i, l in enumerate(LEVELS))
+    rows = "".join(f'''<li><a href="{link_prefix}level-{l["id"]}" data-cursor="Open"><span class="n">{i+1:02d}</span><span class="t">{l["name"]}</span><span class="d">{l["learn"].split(". ")[0].rstrip(".")}.</span><span class="g">{l["best"]} gate{"s" if l["best"] > 1 else ""}</span><i class="a" aria-hidden="true"></i></a></li>''' for i, l in enumerate(LEVELS))
     return f'<ol class="toc">{rows}</ol>'
 
 # ---------------- pages ----------------
@@ -117,15 +142,20 @@ def page_home():
       <div class="fade"><h3 class="caps">The same parts as every TapeOut chip.</h3><p class="small">Your circuit is not a picture of a chip. It is the netlist format, processor and calls that TapeOut uses on X Layer. <a class="link" href="how-it-works.html" style="color:var(--bone)">See how it works</a></p></div>
     </div>
     <div class="facts fade">
-      <div><b>2</b><p>Transistor types build every circuit: NAND computes, LATCH remembers.</p></div>
-      <div><b>7 bytes</b><p>One NAND gate in TAP-02: an opcode and the two signals it reads.</p></div>
-      <div><b>1 tx</b><p>Tapes out a whole circuit and gives it an ID on X Layer.</p></div>
+      <div><b><span data-count="2">2</span></b><p>Transistor types build every circuit: NAND computes, LATCH remembers.</p></div>
+      <div><b><span data-count="7">7</span> bytes</b><p>One NAND gate in TAP-02: an opcode and the two signals it reads.</p></div>
+      <div><b><span data-count="1">1</span> tx</b><p>Tapes out a whole circuit and gives it an ID on X Layer.</p></div>
       <div><b>eval()</b><p>The free read call that grades a circuit on every input.</p></div>
     </div>
   </section>
 '''
     main = main.replace('  <section class="lab-sec"', levels_sec + built_sec + '  <section class="lab-sec"', 1)
     main = main.replace('<section class="hero" id="top"', '<section class="hero" id="top" data-first', 1)
+    main = main.replace('aria-labelledby="hero-h">', 'aria-labelledby="hero-h">\n    ' + traces_svg() + '\n    <p class="chain"><i aria-hidden="true"></i>X Layer · chain 196</p>', 1)
+    main = main.replace('  <section class="story"', marquee(["NAND", "LATCH", "TAP-02", "<em>eval()</em>", "<em>step()</em>", "X Layer", "TapeOut"]) + '  <section class="story"', 1)
+    main = main.replace('<section class="story" id="story"', '<section class="story" id="story" data-cursor="Scroll"', 1)
+    main = main.replace('class="frame frame--chip clip" data-chip3d', 'class="frame frame--chip clip" data-chip3d data-cursor="Move"', 1)
+    main = main.replace('  <section class="close"', marquee(["Wire", "Pass", "Tape out", "Prove"], dark=True, direction="right") + '  <section class="close"', 1)
     main = main.replace('<a class="link" href="mailto:hello@chipschool.example">Email us</a>', '<a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a>')
     loader = (ROOT / "parts" / "loader.html").read_text()
     chip = '''<script type="module">
@@ -143,7 +173,7 @@ def page_levels():
     for i, l in enumerate(LEVELS):
         name = l["name"]
         chapters += f'''
-  <section class="level" id="level-{l["id"]}" data-chapter="{name}"{' data-dark' if i % 2 else ''} aria-labelledby="lv-{l["id"]}">
+  <section class="level" id="level-{l["id"]}" data-n="{i+1:02d}" data-chapter="{name}"{' data-dark' if i % 2 else ''} aria-labelledby="lv-{l["id"]}">
     <div>
       <p class="num">Level {i+1:02d} · {l["idea"]}</p>
       <h2 id="lv-{l["id"]}">{name}</h2>
@@ -161,10 +191,10 @@ def page_levels():
   </section>'''
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="Levels" aria-labelledby="h">
-    {disp("Eight", "lev", "els", id_="h")}
+    {disp("Eight", "levels", id_="h", italic_last=True)}
     <div class="fade"><p class="lede">From a single inverter to the adder inside every processor, one idea at a time. Each level is graded on every input, first in your browser, then on X Layer.</p><a class="btn btn--fill" href="index.html#lab" data-open-level="not">Start level one <i class="arr" aria-hidden="true"></i></a></div>
   </section>
-  <section class="sec sec--dark" data-chapter="All levels" data-dark aria-label="All eight levels">{toc("#")}</section>
+{marquee([l["name"] for l in LEVELS])}  <section class="sec sec--dark" data-chapter="All levels" data-dark aria-label="All eight levels">{toc("#")}</section>
 {chapters}
 </main>
 '''
@@ -178,7 +208,7 @@ def page_how():
     <div class="fade"><p class="lede">A ChipSchool circuit is a real TapeOut circuit: a list of NAND and LATCH gates in the TAP-02 format, stored by a processor contract on X Layer and run by anyone with eval().</p></div>
   </section>
 
-  <section class="sec sec--dark" id="format" data-chapter="TAP-02" data-dark aria-labelledby="fmt-h">
+{marquee(["<em>00 000002 000003</em>", "<em>00 000002 000004</em>", "<em>00 000003 000004</em>", "<em>00 000005 000006</em>"])}  <section class="sec sec--dark" id="format" data-chapter="TAP-02" data-dark aria-labelledby="fmt-h">
     <div class="sec-head">{disp("The", "format", tag="h2", id_="fmt-h", italic_last=True)}<div class="fade"><h3 class="caps">Gates as bytes.</h3><p class="small">A netlist is the gates in order. Each gate names the earlier signals it reads, by number.</p></div></div>
     <div class="fade">
       <p class="caps">NAND · 7 bytes</p>
