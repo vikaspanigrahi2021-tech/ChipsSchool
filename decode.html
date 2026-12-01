@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAP-02 decoder · ChipSchool</title>
+<meta name="description" content="Paste a TapeOut TAP-02 netlist and read it as gates: bytes, a drawn schematic and the truth table.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TAP-02 decoder · ChipSchool">
+<meta property="og:description" content="Paste a TapeOut TAP-02 netlist and read it as gates: bytes, a drawn schematic and the truth table.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">Decoder</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html">Levels</a></li><li><a href="gates.html">Gates</a></li><li><a href="stack.html">Stack</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="decode.html" aria-current="page">Decoder</a></li><li><a href="verify.html">Verify</a></li><li><a href="teach.html">Teach</a></li><li><a href="about.html">About</a></li></ol></nav>
+<main id="main">
+  <section class="page-hero d-hero" data-first data-chapter="Decoder" aria-labelledby="h">
+    <div class="d-hero__3d" data-bytes3d aria-hidden="true"></div>
+    <h1 class="display reveal" id="h"><span class="ln l1"><span>De</span></span><span class="ln l2"><span><i>code</i></span></span></h1>
+    <div class="fade"><p class="lede drop">Paste any TAP-02 netlist and read it back as gates: every byte, what each gate reads, a drawn schematic and the full truth table.</p><a class="btn btn--fill" href="#decoder">Decode a netlist <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+
+  <section class="sec sec--dark tool" id="decoder" data-chapter="Decoder" data-dark aria-labelledby="dc-h">
+    <h2 class="tool__h" id="dc-h">TAP-02 decoder</h2>
+    <div class="tool__grid">
+      <div class="tool__in">
+        <form class="form" id="dform" novalidate>
+          <div class="field"><label for="dhex">Netlist bytes, in hex</label><textarea id="dhex" rows="7" spellcheck="false" autocomplete="off" aria-describedby="derr"></textarea></div>
+          <div class="tool__row">
+            <div class="field"><label for="din">Inputs</label><input id="din" type="number" min="1" max="16" value="2" inputmode="numeric"></div>
+            <div class="field"><label for="dout">Outputs</label><input id="dout" type="number" min="1" max="16" value="1" inputmode="numeric"></div>
+          </div>
+          <p class="err" id="derr" role="alert" hidden></p>
+          <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Decode <i class="arr" aria-hidden="true"></i></button></div>
+        </form>
+        <p class="caps tool__ph">Load a level's answer</p>
+        <div class="presets"><button type="button" data-pre="not" aria-pressed="false">NOT</button><button type="button" data-pre="and" aria-pressed="false">AND</button><button type="button" data-pre="or" aria-pressed="false">OR</button><button type="button" data-pre="xor" aria-pressed="false">XOR</button><button type="button" data-pre="half" aria-pressed="false">Half adder</button><button type="button" data-pre="mux" aria-pressed="false">Multiplexer</button><button type="button" data-pre="full" aria-pressed="false">Full adder</button><button type="button" data-pre="mem" aria-pressed="false">1-bit memory</button></div>
+        <p class="small tool__note">The link in your address bar keeps the circuit, so you can send it to someone.</p>
+      </div>
+      <div class="tool__out" id="dout-area" aria-live="polite">
+        <div class="dstats" id="dstats"></div>
+        <div class="dsch-wrap"><svg class="dsch" id="dsch" role="img" aria-label="Schematic of the decoded circuit"></svg></div>
+        <p class="caps">Bytes</p>
+        <div class="dbytes" id="dbytes"></div>
+        <div class="dtwo"><div><p class="caps">Gates</p><table class="dlist" id="dlist"></table></div><div><p class="caps">Truth table</p><div id="dtt"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="by-hand" data-chapter="By hand" aria-labelledby="bh-h">
+    <div class="twocol">
+      <h2 class="display reveal" id="bh-h"><span class="ln l1"><span>By</span></span><span class="ln l2"><span><i>hand</i></span></span></h2>
+      <div class="prose fade">
+        <h3>Read the first byte</h3><p>00 starts a NAND, which takes 7 bytes. 01 starts a LATCH, which takes 4.</p>
+        <h3>Then the signals</h3><p>Each signal is a 3-byte number. 0 and 1 are the constants, then come the inputs, then one number for each gate, in order.</p>
+        <h3>The last gates are the pins</h3><p>With one output, the last gate is the output. With two, the last two are, in order.</p>
+        <p><a class="btn" href="how-it-works.html">The whole format <i class="arr" aria-hidden="true"></i></a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="gates.html">Gates</a><a class="link" href="stack.html">Stack</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="decode.html">Decoder</a><a class="link" href="verify.html">Verify</a><a class="link" href="teach.html">Teach</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/site.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/decode.js"></script>
+<script type="module" src="js/bytes3d.js"></script>
+</body>
+</html>

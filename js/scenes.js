@@ -29,16 +29,17 @@ const paintCard = c => {
   c.el.style.setProperty('--out', clamp((p - .8) / .2).toFixed(3));
 };
 
-/* ---- inside the chip: which caption is lit ---- */
-const inside = document.querySelector('[data-inside]');
-const steps = inside ? [...inside.querySelectorAll('.inside__steps li')] : [];
-const meter = inside && inside.querySelector('.inside__meter i');
-let lastStep = -1;
-const paintInside = () => {
-  const p = parseFloat(getComputedStyle(inside).getPropertyValue('--p')) || progress(inside);
-  const s = Math.min(steps.length - 1, Math.floor(p * steps.length * .999));
-  if (s !== lastStep) { steps.forEach((li, i) => { li.classList.toggle('is-on', i === s); li.classList.toggle('is-past', i < s); }); lastStep = s; }
-  if (meter) meter.style.transform = `scaleY(${p.toFixed(4)})`;
+/* ---- pinned 3D sections (inside the chip, the stack): which caption is lit ---- */
+const pinned = [...document.querySelectorAll('[data-inside]')].map(el => ({
+  el, steps: [...el.querySelectorAll('.inside__steps li')], meter: el.querySelector('.inside__meter i'), last: -1,
+}));
+pinned.forEach(x => x.from = x.steps.map((li, i) => li.dataset.from != null ? +li.dataset.from : i / x.steps.length));
+const paintPinned = x => {
+  const r = x.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  const v = parseFloat(x.el.style.getPropertyValue('--p')); const p = isNaN(v) ? progress(x.el) : v;
+  let s = 0; x.from.forEach((f, i) => { if (p >= f - .0001) s = i; });
+  if (s !== x.last) { x.steps.forEach((li, i) => { li.classList.toggle('is-on', i === s); li.classList.toggle('is-past', i < s); }); x.last = s; }
+  if (x.meter) x.meter.style.transform = `scaleY(${p.toFixed(4)})`;
 };
 
 /* ---- photographs drift inside their frames ---- */
@@ -49,16 +50,21 @@ const paintDrift = () => drift.forEach(img => {
   const t = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; img.style.transform = `translate3d(0, ${(t * -9).toFixed(2)}%, 0) scale(1.16)`;
 });
 
+/* ---- sections that report how far through them you are (the teach timeline) ---- */
+const prog = [...document.querySelectorAll('[data-progress]')];
+const paintProg = () => prog.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  el.style.setProperty('--p', clamp((innerHeight * .6 - r.top) / r.height).toFixed(4)); });
+
 const tick = () => {
   cards.forEach(c => {
     const r = c.el.getBoundingClientRect(); c.on = r.bottom > -50 && r.top < innerHeight + 50;
     if (!c.on) return;
     const t = progress(c.el); c.shown += (t - c.shown) * .12; paintCard(c);
   });
-  if (inside && steps.length) paintInside();
-  paintDrift();
+  pinned.forEach(paintPinned);
+  paintDrift(); paintProg();
   requestAnimationFrame(tick);
 };
-if (reduced) { cards.forEach(c => { c.shown = 1; paintCard(c); c.el.style.setProperty('--out', 0); }); if (inside) { steps.forEach(li => li.classList.add('is-on')); } }
+if (reduced) { cards.forEach(c => { c.shown = 1; paintCard(c); c.el.style.setProperty('--out', 0); }); pinned.forEach(x => x.steps.forEach(li => li.classList.add('is-on'))); }
 else requestAnimationFrame(tick);
 }

@@ -3,7 +3,7 @@
 import re, html, pathlib
 ROOT = pathlib.Path(__file__).parent
 
-PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("how-it-works.html", "How it works"), ("verify.html", "Verify"), ("about.html", "About")]
+PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("gates.html", "Gates"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
 def head(title, desc, extra=""):
     return f'''<!doctype html>
@@ -201,7 +201,7 @@ def page_home():
     main = main.replace('class="frame frame--chip clip" data-chip3d', 'class="frame frame--chip clip" data-chip3d data-cursor="Move"', 1)
     main = main.replace('  <section class="close"', marquee(["Wire", "Pass", "Tape out", "Prove"], dark=True, direction="right") + chapter_card("IV", [("Tape", 0), ("O", 3.2), ("ut", 4.4)], "One transaction puts your circuit on X Layer, where it gets an ID and anyone can run it.", "card-tape", "Tape out") + '  <section class="close"', 1)
     main = main.replace('  <section class="story"', chapter_card("I", [("The", 0), ("Ch", 1.8), ("ip", 3.9)], "Every chip on TapeOut is built from two parts: NAND to compute, LATCH to remember.", "card-chip", "The chip") + '  <section class="story"', 1)
-    main = main.replace('<a class="link" href="mailto:hello@chipschool.example">Email us</a>', '<a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a>')
+    main = main.replace('<a class="link" href="mailto:hello@chipschool.example">Email us</a>', ''.join(f'<a class="link" href="{f}">{n}</a>' for f, n in PAGES[1:]) + '<a class="link" href="privacy.html">Privacy</a>')
     loader = (ROOT / "parts" / "loader.html").read_text()
     chip = '''<script type="module">
 /* the live chip loads once its frame is near, and not on a data-saving connection */
@@ -402,6 +402,222 @@ def page_404():
 '''
     return head("Not found: ChipSchool", "This page does not exist.") + rail("Not found") + sheet("") + body + end()
 
-for name, fn in [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("privacy.html", page_privacy), ("404.html", page_404)]:
+# ---------------- small schematic drawn at build time (gates page recipes) ----------------
+def mini_sch(gates, ins):
+    n = len(ins); total = 2 + n; depth = {i: 0 for i in range(total)}
+    for i, g in enumerate(gates): depth[total + i] = 1 + max(depth[g[0]], depth[g[1]])
+    cols = max(depth.values()) + 1; by = [[] for _ in range(cols)]
+    for i in range(2, total + len(gates)): by[depth[i]].append(i)
+    W = 320; colw = (W - 40) / max(1, cols - .2); H = max(150, max(len(c) for c in by) * 52 + 30)
+    pos = {}
+    for ci, ids in enumerate(by):
+        for k, i in enumerate(ids): pos[i] = (24 + ci * colw, H / (len(ids) + 1) * (k + 1))
+    w = []; parts = []
+    def cv(s, d, dy):
+        (x1, y1), (x2, y2) = pos[s], pos[d]; x1 += 8 if s < total else 44; x2 -= 4; y2 += dy; mx = (x1 + x2) / 2
+        return f'<path class="w" d="M{x1:.0f} {y1:.0f} C{mx:.0f} {y1:.0f} {mx:.0f} {y2:.0f} {x2:.0f} {y2:.0f}"/>'
+    for i, (a, b) in enumerate(gates): w += [cv(a, total + i, -7), cv(b, total + i, 7)]
+    for i in range(2, total):
+        x, y = pos[i]; parts.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="5"/><text x="{x-10:.0f}" y="{y+4:.0f}" text-anchor="end">{ins[i-2]}</text>')
+    for i in range(len(gates)):
+        x, y = pos[total + i]; last = i == len(gates) - 1
+        parts.append(f'<path class="g{" out" if last else ""}" d="M{x-4:.0f} {y-14:.0f} h16 a14 14 0 0 1 0 28 h-16 z"/><circle class="b" cx="{x+31:.0f}" cy="{y:.0f}" r="3"/>' + (f'<path class="w out" d="M{x+34:.0f} {y:.0f} h22"/><text x="{x+60:.0f}" y="{y+4:.0f}">Y</text>' if last else ''))
+    return f'<svg class="mini" viewBox="0 0 {W+30} {H:.0f}" aria-hidden="true">{"".join(w)}{"".join(parts)}</svg>'
+
+def page_gates():
+    recipes = [("NOT", ["A"], [(2, 2)], "NAND(A, A)", "not"), ("AND", ["A", "B"], [(2, 3), (4, 4)], "NOT(NAND(A, B))", "and"),
+               ("OR", ["A", "B"], [(2, 2), (3, 3), (4, 5)], "NAND(NOT A, NOT B)", "or"), ("XOR", ["A", "B"], [(2, 3), (2, 4), (3, 4), (5, 6)], "four NANDs, g1 shared", "xor")]
+    cards = "".join(f'''<li class="recipe fade"><div class="recipe__top"><h3>{n}</h3><span>{len(g)} NAND</span></div>{mini_sch(g, i)}<p>{f}</p><a class="link" href="index.html#lab" data-open-level="{lid}">Build {n} in the lab</a></li>''' for n, i, g, f, lid in recipes)
+    tt = "".join(f'<tr data-a="{a}" data-b="{b}"><td>{a}</td><td>{b}</td><td class="o">{1-(a&b)}</td></tr>' for a in (0, 1) for b in (0, 1))
+    cm = "".join(f'<tr><td>{a}</td><td>{b}</td><td>{"on" if not a else "off"} · {"on" if not b else "off"}</td><td>{"on" if a and b else "off"}</td><td class="o{" one" if 1-(a&b) else ""}">{1-(a&b)}</td></tr>' for a in (0, 1) for b in (0, 1))
+    body = f'''<main id="main">
+  <section class="page-hero" data-first data-chapter="Gates" aria-labelledby="h">
+    {disp("Two", "parts", id_="h", italic_last=True)}
+    <div class="fade"><p class="lede drop">Every circuit on TapeOut is built from two parts: NAND computes and LATCH remembers. Flip their inputs on the bench and watch the transistors inside switch.</p><a class="btn btn--fill" href="#bench">Open the bench <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+{chapter_card("I", [("The", 0), ("Be", 1.8), ("nch", 3.6)], "Drag to turn it. Click a pin, or the buttons, to flip an input from 0 to 1.", "card-bench", "The bench")}
+  <section class="bench" id="bench" data-bench data-dark data-chapter="The bench" aria-labelledby="bench-h">
+    <div class="bench__stage" data-gates3d data-cursor="Drag"></div>
+    <div class="bench__ui">
+      <h2 class="bench__h" id="bench-h">The bench</h2>
+      <div class="bench__tabs" role="tablist" aria-label="Part on the bench">
+        <button type="button" role="tab" data-tab="nand" aria-controls="pn-nand" id="tb-nand">NAND</button>
+        <button type="button" role="tab" data-tab="latch" aria-controls="pn-latch" id="tb-latch">LATCH</button>
+      </div>
+      <div data-panel="nand" role="tabpanel" id="pn-nand" aria-labelledby="tb-nand">
+        <p class="small">Y is 0 only when A and B are both 1. Through the glass: the top pair of transistors pulls Y up when either input is 0, the bottom pair pulls it down only when both are 1.</p>
+        <div class="bench__ins"><button type="button" data-in="a">A <b>1</b></button><button type="button" data-in="b">B <b>0</b></button><span class="bench__out" aria-live="polite">Y <b data-out="y">1</b></span></div>
+        <table class="bench__tt"><thead><tr><th>A</th><th>B</th><th class="o">Y</th></tr></thead><tbody>{tt}</tbody></table>
+        <p class="bench__auto">Playing the truth table. Press an input to take over.</p>
+      </div>
+      <div data-panel="latch" role="tabpanel" id="pn-latch" aria-labelledby="tb-latch" hidden>
+        <p class="small">A LATCH holds one bit. On each beat, Q becomes what D was, and keeps it until the next beat.</p>
+        <div class="bench__ins"><button type="button" data-in="d">D <b>1</b></button><button type="button" class="bench__beat" data-beat>Next beat</button><span class="bench__out" aria-live="polite">Q <b data-out="q">0</b></span></div>
+        <p class="caps bench__histh">Last eight beats · beat <span data-beatno>0</span></p>
+        <ol class="bench__hist" aria-label="D and Q on the last eight beats"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="enough" data-chapter="NAND is enough" aria-labelledby="en-h">
+    <div class="sec-head">{disp("One", "gate", "for all", tag="h2", id_="en-h", italic_last=True)}<div class="fade"><h3 class="caps">Any logic, from NAND alone.</h3><p class="small">NAND is universal: wire enough of them together and you get every other gate. These are the first four you will build.</p></div></div>
+    <ol class="recipes">{cards}</ol>
+  </section>
+
+  <section class="sec sec--dark" id="cmos" data-chapter="Inside NAND" data-dark aria-labelledby="cm-h">
+    <div class="twocol">
+      <div>{disp("Four", "switches", tag="h2", id_="cm-h", italic_last=True)}<p class="small fade" style="margin-top:28px">A NAND gate in silicon is four transistors. The table shows which pair conducts for each input.</p></div>
+      <div class="fade">
+        <table class="tt tt--wide"><thead><tr><th>A</th><th>B</th><th>Top pair (to 1)</th><th>Bottom pair (to 0)</th><th class="o">Y</th></tr></thead><tbody>{cm}</tbody></table>
+        <p class="small" style="margin-top:24px;max-width:52ch">The top two sit side by side, so either one can pull Y up to 1. The bottom two sit in a line, so both must conduct to pull Y down to 0. That is NAND.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-sec" data-chapter="Build" aria-labelledby="cta-h">
+    {disp("Wire them", "yourself", tag="h2", id_="cta-h", italic_last=True)}
+    <p class="fade"><a class="btn btn--fill" href="index.html#lab">Open the lab <i class="arr" aria-hidden="true"></i></a> <a class="btn" href="decode.html">Read a netlist <i class="arr" aria-hidden="true"></i></a></p>
+  </section>
+</main>
+'''
+    return head("Gates: NAND and LATCH in 3D · ChipSchool", "The two parts every TapeOut circuit is made of, on a 3D bench: flip NAND's inputs, step a LATCH, and see the transistors switch.") + rail("Gates") + sheet("gates.html") + body + foot() + end('<script src="js/gates.js"></script>\n<script type="module" src="js/gates3d.js"></script>\n')
+
+def page_decode():
+    pres = "".join(f'<button type="button" data-pre="{k}" aria-pressed="false">{n}</button>' for k, n in [("not", "NOT"), ("and", "AND"), ("or", "OR"), ("xor", "XOR"), ("half", "Half adder"), ("mux", "Multiplexer"), ("full", "Full adder"), ("mem", "1-bit memory")])
+    body = f'''<main id="main">
+  <section class="page-hero d-hero" data-first data-chapter="Decoder" aria-labelledby="h">
+    <div class="d-hero__3d" data-bytes3d aria-hidden="true"></div>
+    {disp("De", "code", id_="h", italic_last=True)}
+    <div class="fade"><p class="lede drop">Paste any TAP-02 netlist and read it back as gates: every byte, what each gate reads, a drawn schematic and the full truth table.</p><a class="btn btn--fill" href="#decoder">Decode a netlist <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+
+  <section class="sec sec--dark tool" id="decoder" data-chapter="Decoder" data-dark aria-labelledby="dc-h">
+    <h2 class="tool__h" id="dc-h">TAP-02 decoder</h2>
+    <div class="tool__grid">
+      <div class="tool__in">
+        <form class="form" id="dform" novalidate>
+          <div class="field"><label for="dhex">Netlist bytes, in hex</label><textarea id="dhex" rows="7" spellcheck="false" autocomplete="off" aria-describedby="derr"></textarea></div>
+          <div class="tool__row">
+            <div class="field"><label for="din">Inputs</label><input id="din" type="number" min="1" max="16" value="2" inputmode="numeric"></div>
+            <div class="field"><label for="dout">Outputs</label><input id="dout" type="number" min="1" max="16" value="1" inputmode="numeric"></div>
+          </div>
+          <p class="err" id="derr" role="alert" hidden></p>
+          <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Decode <i class="arr" aria-hidden="true"></i></button></div>
+        </form>
+        <p class="caps tool__ph">Load a level's answer</p>
+        <div class="presets">{pres}</div>
+        <p class="small tool__note">The link in your address bar keeps the circuit, so you can send it to someone.</p>
+      </div>
+      <div class="tool__out" id="dout-area" aria-live="polite">
+        <div class="dstats" id="dstats"></div>
+        <div class="dsch-wrap"><svg class="dsch" id="dsch" role="img" aria-label="Schematic of the decoded circuit"></svg></div>
+        <p class="caps">Bytes</p>
+        <div class="dbytes" id="dbytes"></div>
+        <div class="dtwo"><div><p class="caps">Gates</p><table class="dlist" id="dlist"></table></div><div><p class="caps">Truth table</p><div id="dtt"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="by-hand" data-chapter="By hand" aria-labelledby="bh-h">
+    <div class="twocol">
+      {disp("By", "hand", tag="h2", id_="bh-h", italic_last=True)}
+      <div class="prose fade">
+        <h3>Read the first byte</h3><p>00 starts a NAND, which takes 7 bytes. 01 starts a LATCH, which takes 4.</p>
+        <h3>Then the signals</h3><p>Each signal is a 3-byte number. 0 and 1 are the constants, then come the inputs, then one number for each gate, in order.</p>
+        <h3>The last gates are the pins</h3><p>With one output, the last gate is the output. With two, the last two are, in order.</p>
+        <p><a class="btn" href="how-it-works.html">The whole format <i class="arr" aria-hidden="true"></i></a></p>
+      </div>
+    </div>
+  </section>
+</main>
+'''
+    return head("TAP-02 decoder · ChipSchool", "Paste a TapeOut TAP-02 netlist and read it as gates: bytes, a drawn schematic and the truth table.") + rail("Decoder") + sheet("decode.html") + body + foot() + end('<script src="js/decode.js"></script>\n<script type="module" src="js/bytes3d.js"></script>\n')
+
+def page_stack():
+    steps = [(0, "", "Four layers", "A ChipSchool circuit passes through four places on its way from your screen to X Layer. Scroll to take them apart."),
+             (.26, "01", "The lab", "You build the circuit and grade it in your browser. Nothing leaves your device until you tape it out."),
+             (.395, "02", "TAP-02", "The lab writes the circuit as bytes: 7 for each NAND and 4 for each LATCH, in the order the gates run."),
+             (.53, "03", "The processor", "tapeout() sends those bytes to a TapeOut processor contract. It stores the circuit and gives it an ID."),
+             (.665, "04", "X Layer", "The processor lives on X Layer, chain 196, so the circuit is as public and lasting as any transaction there."),
+             (.8, "05", "Down, then up", "Tape-out goes down once, from your wallet. eval() comes back up as often as anyone asks, for free.")]
+    lis = "".join(f'<li data-from="{f}">' + (f'<span class="n">{n}</span>' if n else '<span class="n">—</span>') + f'<h3>{t}</h3><p>{d}</p></li>' for f, n, t, d in steps)
+    rows = [("Build the circuit", "Your browser", "Free", "lab"), ("Grade it on every input", "Your browser", "Free", "lab"), ("Write TAP-02 bytes", "Your browser", "Free", "lab"),
+            ("Mint transistor tokens", "X Layer", "Mint price × gates, in OKB", "chain"), ("tapeout()", "X Layer", "Tape-out fee, in OKB", "chain"), ("eval() for every input", "X Layer", "Free (a read call)", "chain")]
+    tr = "".join(f'<tr class="where-{c}"><td>{a}</td><td><i></i>{b}</td><td>{d}</td></tr>' for a, b, d, c in rows)
+    body = f'''<main id="main">
+  <section class="page-hero" data-first data-chapter="Stack" aria-labelledby="h">
+    {disp("The", "stack", id_="h", italic_last=True)}
+    <div class="fade"><p class="lede drop">Where a ChipSchool circuit lives, layer by layer: from the lab in your browser to a processor contract on X Layer, and back again when someone checks it.</p><a class="btn btn--fill" href="#layers">Take it apart <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+  <section class="inside inside--stack" id="layers" data-inside data-stack data-dark data-chapter="Layers" aria-labelledby="layers-h">
+    <div class="inside__pin">
+      <div class="inside__stage" data-stack3d data-cursor="Scroll"></div>
+      <h2 class="inside__h" id="layers-h">Four layers, <i>one circuit</i></h2>
+      <ol class="inside__steps">{lis}</ol>
+      <div class="inside__meter" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+  <section class="sec" id="who" data-chapter="Who runs what" aria-labelledby="who-h">
+    <div class="sec-head">{disp("Who runs", "what", tag="h2", id_="who-h", italic_last=True)}<div class="fade"><h3 class="caps">Free until you tape out.</h3><p class="small">Learning costs nothing. Only the two calls that write to X Layer cost OKB, and they come from your own wallet.</p></div></div>
+    <table class="where fade"><thead><tr><th>Step</th><th>Where it runs</th><th>Cost</th></tr></thead><tbody>{tr}</tbody></table>
+  </section>
+  <section class="cta-sec cta-sec--dark" data-dark data-chapter="Next" aria-labelledby="cta-h">
+    {disp("Check one", "yourself", tag="h2", id_="cta-h", italic_last=True)}
+    <p class="fade"><a class="btn btn--fill" href="verify.html">Verify a circuit <i class="arr" aria-hidden="true"></i></a> <a class="btn" href="how-it-works.html" style="color:var(--bone)">Contracts and calls <i class="arr" aria-hidden="true"></i></a></p>
+  </section>
+</main>
+'''
+    return head("The stack: from the lab to X Layer · ChipSchool", "The four layers a ChipSchool circuit passes through, in 3D: the lab, TAP-02, the TapeOut processor and X Layer.") + rail("Stack") + sheet("stack.html") + body + foot() + end('<script type="module" src="js/stack3d.js"></script>\n')
+
+TEACH = {"not": ("If a NAND's two inputs are the same wire, what does it do to a 1?", 20), "and": ("NAND means “not AND”. What undoes a “not”?", 25),
+         "or": ("When is “A or B” false? Say it with only “not” and “and”.", 30), "xor": ("Try XOR with three NANDs. Why does it need a fourth?", 40),
+         "half": ("Add 1 + 1 in binary. Which two bits come out?", 40), "mux": ("A railway switch sends a train down one of two tracks. Which input is the switch?", 40),
+         "full": ("Chain two half adders. Where does the extra carry go?", 60), "mem": ("What does a circuit need to give back last beat's value?", 30)}
+
+def page_teach():
+    rows = ""
+    for i, l in enumerate(LEVELS):
+        q, mins = TEACH[l["id"]]
+        nrows = len(l.get("seq") or []) or 2 ** len(l["ins"])
+        check = f'{nrows} rows of the truth table' if l["f"] is not None else 'seven beats of D and Q'
+        rows += f'''<li class="lesson fade"><span class="lesson__n">{i+1:02d}</span><div class="lesson__main"><h3>{l["name"]}</h3><p class="lesson__idea">{l["idea"]}</p><p>{l["learn"]}</p></div>
+        <dl class="lesson__dl"><dt>Warm-up</dt><dd>{q}</dd><dt>Passes when</dt><dd>all {check} match</dd><dt>Time</dt><dd><span data-count="{mins}">{mins}</span> min, suggested</dd></dl>
+        <a class="link lesson__go" href="index.html#lab" data-open-level="{l["id"]}">Open level {i+1}</a></li>'''
+    body = f'''<main id="main">
+  <section class="page-hero" data-first data-chapter="Teach" aria-labelledby="h">
+    {disp("Teach", "a class", id_="h", italic_last=True)}
+    <div class="fade"><p class="lede drop">A plan for teaching with ChipSchool: eight lessons, one level each, from a single NAND to a memory bit. Students need only a browser until they tape out.</p><a class="btn btn--fill" href="#lessons">See the lessons <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+  <section class="sec sec--dark" id="class" data-dark data-chapter="A lesson" aria-labelledby="cl-h">
+    <div class="sec-head">{disp("One", "lesson", tag="h2", id_="cl-h", italic_last=True)}<div class="fade"><h3 class="caps">Four steps, every level.</h3><p class="small">The same rhythm each time, so the class spends its time on the logic.</p></div></div>
+    <ol class="four fade">
+      <li><span>01</span><h3>Wire</h3><p>Students add NAND gates in the lab and choose what each one reads.</p></li>
+      <li><span>02</span><h3>Pass</h3><p>The lab grades every input. A level passes when the whole truth table matches.</p></li>
+      <li><span>03</span><h3>Tape out</h3><p>Optional: one transaction puts the circuit on X Layer, paid in OKB from the student's wallet.</p></li>
+      <li><span>04</span><h3>Verify</h3><p>With the processor address and circuit ID, you check each student's circuit on the Verify page.</p></li>
+    </ol>
+  </section>
+{chapter_card("I", [("Eig", 0), ("ht", 1.8), ("less", 3.2), ("ons", 5)], "One idea each, from inversion to memory. Times are suggestions for a class meeting for the first time.", "card-lessons", "Lessons")}
+  <section class="sec lessons-sec" id="lessons" data-chapter="Lessons" aria-labelledby="ls-h" data-progress>
+    <h2 class="visually-hidden" id="ls-h">The eight lessons</h2>
+    <div class="tl" aria-hidden="true"><i></i></div>
+    <ol class="lessons">{rows}</ol>
+  </section>
+  <section class="sec sec--dark" id="needs" data-dark data-chapter="What you need" aria-labelledby="nd-h">
+    <div class="twocol">
+      {disp("What you", "need", tag="h2", id_="nd-h", italic_last=True)}
+      <div class="prose fade">
+        <h3>For the lessons</h3><p>A browser on each desk. Progress is kept in that browser, with no accounts and no sign-up.</p>
+        <h3>For tape-out</h3><p>A wallet that connects to X Layer, such as OKX Wallet, and enough OKB for the mint price and the tape-out fee. The lab reads both from the processor before you pay.</p>
+        <h3>For marking</h3><p>Nothing but each student's circuit ID. The Verify page asks X Layer for every row and shows which match.</p>
+        <p><a class="btn" href="verify.html" style="color:var(--bone)">Open Verify <i class="arr" aria-hidden="true"></i></a></p>
+      </div>
+    </div>
+  </section>
+</main>
+'''
+    return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each: warm-up questions, pass conditions and suggested times for a class.") + rail("Teach") + sheet("teach.html") + body + foot() + end()
+
+for name, fn in [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("404.html", page_404)]:
     (ROOT / name).write_text(fn())
     print("built", name)
