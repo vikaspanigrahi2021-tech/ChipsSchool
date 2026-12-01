@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levels: ChipSchool</title>
+<meta name="description" content="All eight ChipSchool levels, from NOT to a full adder and a memory bit, with their inputs, outputs and truth tables.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Levels: ChipSchool">
+<meta property="og:description" content="All eight ChipSchool levels, from NOT to a full adder and a memory bit, with their inputs, outputs and truth tables.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">Levels</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html" aria-current="page">Levels</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="verify.html">Verify</a></li><li><a href="about.html">About</a></li></ol></nav>
+<main id="main">
+  <section class="page-hero" data-first data-chapter="Levels" aria-labelledby="h">
+    <h1 class="display reveal" id="h"><span class="ln l1"><span>Eight</span></span><span class="ln l2"><span>lev</span></span><span class="ln l3"><span>els</span></span></h1>
+    <div class="fade"><p class="lede">From a single inverter to the adder inside every processor, one idea at a time. Each level is graded on every input, first in your browser, then on X Layer.</p><a class="btn btn--fill" href="index.html#lab" data-open-level="not">Start level one <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+  <section class="sec sec--dark" data-chapter="All levels" data-dark aria-label="All eight levels"><ol class="toc"><li><a href="#level-not"><span class="n">01</span><span class="t">NOT</span><span class="d">A NAND gate with both inputs tied together turns a 1 into a 0.</span><span class="g">1 gate</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-and"><span class="n">02</span><span class="t">AND</span><span class="d">NAND is “not AND”, so a second gate undoes the “not”.</span><span class="g">2 gates</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-or"><span class="n">03</span><span class="t">OR</span><span class="d">Invert both inputs, then NAND them.</span><span class="g">3 gates</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-xor"><span class="n">04</span><span class="t">XOR</span><span class="d">The classic four-gate puzzle: one gate's output feeds three others.</span><span class="g">4 gates</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-half"><span class="n">05</span><span class="t">Half adder</span><span class="d">Two outputs at once: the sum bit and the carry.</span><span class="g">5 gates</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-mux"><span class="n">06</span><span class="t">Multiplexer</span><span class="d">A select line chooses which input reaches the output.</span><span class="g">4 gates</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-full"><span class="n">07</span><span class="t">Full adder</span><span class="d">Three bits in, a sum and a carry out.</span><span class="g">9 gates</span><i class="a" aria-hidden="true"></i></a></li><li><a href="#level-mem"><span class="n">08</span><span class="t">1-bit memory</span><span class="d">A LATCH remembers: each beat, Q shows what D was on the beat before.</span><span class="g">1 gate</span><i class="a" aria-hidden="true"></i></a></li></ol></section>
+
+  <section class="level" id="level-not" data-chapter="NOT" aria-labelledby="lv-not">
+    <div>
+      <p class="num">Level 01 · Inversion</p>
+      <h2 id="lv-not">NOT</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">A NAND gate with both inputs tied together turns a 1 into a 0. Every other circuit starts here.</p>
+      <dl>
+        <dt>Inputs</dt><dd>A</dd>
+        <dt>Outputs</dt><dd>Y (the last 1 gate)</dd>
+        <dt>Fewest gates</dt><dd>1 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="not">Open NOT in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>A</th><th>Y</th></tr></thead><tbody><tr><td class="">0</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="">0</td></tr></tbody><caption>All 2 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-and" data-chapter="AND" data-dark aria-labelledby="lv-and">
+    <div>
+      <p class="num">Level 02 · Chaining</p>
+      <h2 id="lv-and">AND</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">NAND is “not AND”, so a second gate undoes the “not”. You chain gates for the first time.</p>
+      <dl>
+        <dt>Inputs</dt><dd>A, B</dd>
+        <dt>Outputs</dt><dd>Y (the last 1 gate)</dd>
+        <dt>Fewest gates</dt><dd>2 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="and">Open AND in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="">0</td></tr><tr><td class="one">1</td><td class="">0</td><td class="">0</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="one">1</td></tr></tbody><caption>All 4 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-or" data-chapter="OR" aria-labelledby="lv-or">
+    <div>
+      <p class="num">Level 03 · De Morgan</p>
+      <h2 id="lv-or">OR</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">Invert both inputs, then NAND them. De Morgan's law, built by hand.</p>
+      <dl>
+        <dt>Inputs</dt><dd>A, B</dd>
+        <dt>Outputs</dt><dd>Y (the last 1 gate)</dd>
+        <dt>Fewest gates</dt><dd>3 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="or">Open OR in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="">0</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="one">1</td></tr></tbody><caption>All 4 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-xor" data-chapter="XOR" data-dark aria-labelledby="lv-xor">
+    <div>
+      <p class="num">Level 04 · Reuse</p>
+      <h2 id="lv-xor">XOR</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">The classic four-gate puzzle: one gate's output feeds three others. Reuse is how real chips save area.</p>
+      <dl>
+        <dt>Inputs</dt><dd>A, B</dd>
+        <dt>Outputs</dt><dd>Y (the last 1 gate)</dd>
+        <dt>Fewest gates</dt><dd>4 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="xor">Open XOR in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="">0</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="">0</td></tr></tbody><caption>All 4 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-half" data-chapter="Half adder" aria-labelledby="lv-half">
+    <div>
+      <p class="num">Level 05 · Two outputs</p>
+      <h2 id="lv-half">Half adder</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">Two outputs at once: the sum bit and the carry. The last two gates are the pins, in order.</p>
+      <dl>
+        <dt>Inputs</dt><dd>A, B</dd>
+        <dt>Outputs</dt><dd>Sum, Carry (the last 2 gates)</dd>
+        <dt>Fewest gates</dt><dd>5 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="half">Open Half adder in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>A</th><th>B</th><th>Sum</th><th>Carry</th></tr></thead><tbody><tr><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="one">1</td><td class="">0</td></tr><tr><td class="one">1</td><td class="">0</td><td class="one">1</td><td class="">0</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="">0</td><td class="one">1</td></tr></tbody><caption>All 4 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-mux" data-chapter="Multiplexer" data-dark aria-labelledby="lv-mux">
+    <div>
+      <p class="num">Level 06 · Selection</p>
+      <h2 id="lv-mux">Multiplexer</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">A select line chooses which input reaches the output. This is how a processor picks between signals.</p>
+      <dl>
+        <dt>Inputs</dt><dd>S, A, B</dd>
+        <dt>Outputs</dt><dd>Y (the last 1 gate)</dd>
+        <dt>Fewest gates</dt><dd>4 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="mux">Open Multiplexer in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>S</th><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="one">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="">0</td><td class="one">1</td></tr><tr><td class="">0</td><td class="one">1</td><td class="one">1</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="one">1</td><td class="">0</td><td class="one">1</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="">0</td><td class="">0</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td></tr></tbody><caption>All 8 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-full" data-chapter="Full adder" aria-labelledby="lv-full">
+    <div>
+      <p class="num">Level 07 · Arithmetic</p>
+      <h2 id="lv-full">Full adder</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">Three bits in, a sum and a carry out. Chain eight of these and you have the adder in a CPU.</p>
+      <dl>
+        <dt>Inputs</dt><dd>A, B, Cin</dd>
+        <dt>Outputs</dt><dd>Sum, Cout (the last 2 gates)</dd>
+        <dt>Fewest gates</dt><dd>9 NAND</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="full">Open Full adder in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>A</th><th>B</th><th>Cin</th><th>Sum</th><th>Cout</th></tr></thead><tbody><tr><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="one">1</td><td class="one">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="">0</td><td class="one">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="one">1</td><td class="one">1</td><td class="">0</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="">0</td><td class="">0</td><td class="one">1</td><td class="">0</td></tr><tr><td class="one">1</td><td class="">0</td><td class="one">1</td><td class="">0</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="">0</td><td class="">0</td><td class="one">1</td></tr><tr><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td></tr></tbody><caption>All 8 rows must match.</caption></table></div>
+  </section>
+  <section class="level" id="level-mem" data-chapter="1-bit memory" data-dark aria-labelledby="lv-mem">
+    <div>
+      <p class="num">Level 08 · State</p>
+      <h2 id="lv-mem">1-bit memory</h2>
+    </div>
+    <div class="fade">
+      <p class="small" style="max-width:44ch;font-size:15px">A LATCH remembers: each beat, Q shows what D was on the beat before. The chain checks it with step().</p>
+      <dl>
+        <dt>Inputs</dt><dd>D</dd>
+        <dt>Outputs</dt><dd>Q (the last 1 gate)</dd>
+        <dt>Fewest gates</dt><dd>1 LATCH</dd>
+      </dl>
+      <a class="btn" href="index.html#lab" data-open-level="mem">Open 1-bit memory in the lab <i class="arr" aria-hidden="true"></i></a>
+    </div>
+    <div class="fade"><table class="tt"><thead><tr><th>Beat</th><th>D</th><th>Q</th></tr></thead><tbody><tr><td class="">1</td><td class="one">1</td><td class="">0</td></tr><tr><td class="">2</td><td class="">0</td><td class="one">1</td></tr><tr><td class="">3</td><td class="one">1</td><td class="">0</td></tr><tr><td class="">4</td><td class="one">1</td><td class="one">1</td></tr><tr><td class="">5</td><td class="">0</td><td class="one">1</td></tr></tbody><caption>Q follows D one beat later.</caption></table></div>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

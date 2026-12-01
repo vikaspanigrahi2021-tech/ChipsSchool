@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: ChipSchool</title>
+<meta name="description" content="What ChipSchool keeps: your lab progress, in your own browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy: ChipSchool">
+<meta property="og:description" content="What ChipSchool keeps: your lab progress, in your own browser.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">Privacy</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html">Levels</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="verify.html">Verify</a></li><li><a href="about.html">About</a></li></ol></nav>
+<main id="main">
+  <section class="page-hero" data-first data-chapter="Privacy" aria-labelledby="h">
+    <h1 class="display reveal" id="h"><span class="ln l1"><span>Priv</span></span><span class="ln l2"><span><i>acy</i></span></span></h1>
+    <div class="fade"><p class="lede">No accounts, no cookies, no analytics.</p></div>
+  </section>
+  <section class="sec" data-chapter="What we keep" aria-label="What we keep">
+    <div class="prose fade">
+      <h3>Your lab progress</h3><p>The circuits you build and the levels you pass are saved in your own browser (localStorage). They never leave your device unless you tape a circuit out.</p>
+      <h3>Checks on X Layer</h3><p>The Verify page sends the processor address and circuit ID you type to a public X Layer node, to ask for the circuit's outputs. Nothing else is sent.</p>
+      <h3>Tape-out</h3><p>A tape-out is a transaction from your own wallet. Like every transaction on X Layer, it is public.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

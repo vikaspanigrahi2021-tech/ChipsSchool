@@ -1,0 +1,128 @@
+<main id="main">
+  <section class="hero" id="top" data-chapter="ChipSchool" aria-labelledby="hero-h">
+    <h1 class="display hero__title reveal" id="hero-h">
+      <span class="ln l1"><span>Chip<span class="red">—</span></span></span>
+      <span class="ln l2"><span><span class="sm">The</span>School<span class="sm">of</span></span></span>
+      <span class="ln l3"><span><i>Logic</i></span></span>
+    </h1>
+    <div class="hero__foot fade">
+      <p><span>1.</span>Eight browser levels, from a single NOT gate to a full adder, wired from NAND gates.</p>
+      <p><span>2.</span>Every circuit you pass becomes a TAP-02 netlist you can tape out on X Layer.</p>
+      <p><span>3.</span>The chain grades it: eval() runs every input, so a pass cannot be faked.</p>
+      <div class="hero__cta">
+        <a class="btn btn--fill" href="#lab">Start level one <i class="arr" aria-hidden="true"></i></a>
+        <a class="scroll" href="#story">Scroll <i aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="story" data-chapter="The chip" data-dark aria-label="How ChipSchool works">
+    <div class="story__pin">
+      <div class="track" id="track">
+        <div class="panel p-intro">
+          <h2 class="display reveal"><span class="ln l1"><span>In</span></span><span class="ln l2"><span>tr</span></span><span class="ln l3"><span>o</span></span></h2>
+          <div class="cols">
+            <div class="fade"><h3 class="caps">One gate builds everything.</h3><p class="small">Every chip on TapeOut is made of NAND and LATCH. Learn the first, and you can build an adder, a switch and a memory bit.</p></div>
+            <div class="fade"><h3 class="caps">Eight levels, one hint each.</h3><p class="small">Each level adds one idea. Stuck? A hint shows a working answer and the fewest gates it needs.</p></div>
+          </div>
+        </div>
+        <div class="panel p-wide">
+          <figure style="margin:0;justify-self:end">
+            <div class="frame frame--chip clip" data-chip3d>
+              <img src="img/chip-poster.jpg" alt="A black chip marked NAND on a dark board, red signals running along its traces" width="981" height="468">
+              <button class="chip3d-pause" type="button" data-chip3d-pause hidden>Pause</button>
+            </div>
+            <figcaption class="cap-serif fade">The NAND chip, live<b>ChipSchool · X Layer</b></figcaption>
+          </figure>
+        </div>
+        <div class="panel p-grade">
+          <h2 class="display reveal"><span class="ln l1"><span>Gra</span></span><span class="ln l2"><span>di</span></span><span class="ln l3"><span>ng</span></span></h2>
+          <div style="display:grid;gap:40px">
+            <div class="term" role="img" aria-label="A check of circuit 3 on X Layer: eval runs on all four inputs, all four rows match, XOR passed">
+              <div class="dim">~/levels/xor $ <b style="color:var(--bone)">chipschool check 3</b></div>
+              <div class="row"><span>eval  A=0 B=0</span><span>Y 0 <span class="ok">✓</span></span></div>
+              <div class="row"><span>eval  A=0 B=1</span><span>Y 1 <span class="ok">✓</span></span></div>
+              <div class="row"><span>eval  A=1 B=0</span><span>Y 1 <span class="ok">✓</span></span></div>
+              <div class="row"><span>eval  A=1 B=1</span><span>Y 0 <span class="ok">✓</span></span></div>
+              <div class="row dim"><span>truth table</span><span>4 of 4 rows</span></div>
+              <div class="row"><b>XOR passed</b><span class="dim">on X Layer</span></div>
+            </div>
+            <div class="cols" style="align-self:start">
+              <div class="fade"><h3 class="caps">The chain is the examiner.</h3><p class="small">Your netlist sits on a ChipSchool processor, and eval() gives the same outputs to anyone who asks.</p></div>
+              <div class="fade"><h3 class="caps">A pass anyone can check.</h3><p class="small">With the processor address and circuit ID, every row of the truth table is computed again on X Layer.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel p-tape">
+          <h2 class="display reveal"><span class="ln l1"><span>Tape</span></span><span class="ln l2"><span>out</span></span></h2>
+          <figure class="shot" style="margin:0"><div class="frame"><img src="img/step-wire.jpg" srcset="img/step-wire-600.jpg 600w, img/step-wire.jpg 1200w" sizes="(max-width: 899px) 90vw, 30vw" alt="The lab's schematic of a four-gate XOR, wires carrying a 1 lit" width="1200" height="800" loading="lazy"></div><figcaption class="cap-serif">Wire four gates<b>Step one</b></figcaption></figure>
+          <figure class="shot" style="margin:0"><div class="frame"><img src="img/step-check.jpg" srcset="img/step-check-600.jpg 600w, img/step-check.jpg 1200w" sizes="(max-width: 899px) 90vw, 30vw" alt="The XOR truth table, all four rows matching, level passed" width="1200" height="800" loading="lazy"></div><figcaption class="cap-serif">Pass all four rows<b>Step two</b></figcaption></figure>
+          <figure class="shot" style="margin:0"><div class="frame"><img src="img/step-tape.jpg" srcset="img/step-tape-600.jpg 600w, img/step-tape.jpg 1200w" sizes="(max-width: 899px) 90vw, 30vw" alt="The XOR circuit as 28 bytes of TAP-02, the last gate driving Y" width="1200" height="800" loading="lazy"></div><figcaption class="cap-serif">Tape out in one transaction<b>Step three</b></figcaption></figure>
+        </div>
+        <div class="panel p-end">
+          <div class="fade"><h3 class="caps">It stays on X Layer.</h3><p class="small">A tape-out mints the transistors you used and stores the circuit. It gets an ID, and anyone can run it.</p><p style="margin-top:28px"><a class="btn" href="#lab" style="color:var(--bone)">Open the lab <i class="arr" aria-hidden="true"></i></a></p></div>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+  </section>
+
+  <section class="lab-sec" id="lab" data-chapter="The lab" aria-labelledby="lab-h">
+    <div class="lab-head">
+      <h2 class="display reveal" id="lab-h"><span class="ln l1"><span>The</span></span><span class="ln l2"><span><i>lab</i></span></span></h2>
+      <div class="fade"><h3 class="caps">Eight levels, live.</h3><p class="small">Pick a level, add NAND gates and choose what each one reads. Click a row of the truth table to see which wires carry a 1.</p></div>
+    </div>
+    <div class="lab" aria-label="ChipSchool lab">
+      <ol class="lab-list" id="levels"></ol>
+      <div class="lab-open">
+        <div class="lab-top"><b id="lvTitle"></b><span id="lvTeach"></span></div>
+        <div class="lab-body">
+          <div class="lab-main">
+            <div class="lab-sch"><svg id="sch" role="img" aria-label="Schematic of your circuit"></svg></div>
+            <div class="lab-gates">
+              <div id="gates" style="display:grid;gap:8px"></div>
+              <div class="lab-tools"><button type="button" id="addNand">Add NAND</button><button type="button" id="addLatch">Add LATCH</button><button type="button" id="hint">Show hint</button><button type="button" id="reset">Clear circuit</button></div>
+              <p class="lab-rule" id="rule"></p>
+            </div>
+          </div>
+          <div class="lab-side">
+            <div id="tt"></div>
+            <p class="lab-verdict" id="verdict" aria-live="polite"></p>
+            <p class="lab-hex" id="hex"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq-sec" id="questions" data-chapter="Questions" data-dark aria-labelledby="faq-h">
+    <div>
+      <h2 class="display reveal" id="faq-h"><span class="ln l1"><span>Ques</span></span><span class="ln l2"><span>tions</span></span></h2>
+      <div class="bytes fade" aria-label="The XOR circuit in TAP-02">
+        <div>// xor.tap02 · 2 inputs, 1 output · 28 bytes</div>
+        <div><b>00</b> 000002 000003 &nbsp;g1 = NAND A, B</div>
+        <div><b>00</b> 000002 000004 &nbsp;g2 = NAND A, g1</div>
+        <div><b>00</b> 000003 000004 &nbsp;g3 = NAND B, g1</div>
+        <div><b>00</b> 000005 000006 &nbsp;g4 = NAND g2, g3 → Y</div>
+      </div>
+    </div>
+    <dl class="faq">
+      <div class="fade"><dt>Electronics before level 1</dt><dd>None. Level one is a single NAND gate, each level adds one idea, and every level has a hint.</dd></div>
+      <div class="fade"><dt>The TAP-02 rule</dt><dd>TapeOut's netlist format: 7 bytes a NAND, 4 a LATCH, and the last gates are the outputs. The lab shows your bytes as you build.</dd></div>
+      <div class="fade"><dt>Tape-out cost in OKB</dt><dd>The lab is free. A tape-out pays X Layer's fee and one transistor per gate, in OKB, from your own wallet.</dd></div>
+      <div class="fade"><dt>Wallets for X Layer</dt><dd>Any wallet that connects to X Layer, such as OKX Wallet.</dd></div>
+      <div class="fade"><dt>Checking a circuit on X Layer</dt><dd>Anyone can. With the processor address and circuit ID, eval() on X Layer gives the same outputs for every input.</dd></div>
+    </dl>
+  </section>
+
+  <section class="close" id="start" data-chapter="Start" aria-labelledby="close-h">
+    <h2 class="display reveal" id="close-h"><span class="ln l1"><span>Start</span></span><span class="ln l2"><span>level</span></span><span class="ln l3"><span>one</span></span></h2>
+    <div>
+      <p class="fade" style="margin:0 0 6vh"><a class="btn btn--fill" href="#lab">Start level one <i class="arr" aria-hidden="true"></i></a></p>
+      <div class="close__row">
+        <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+        <nav aria-label="Footer"><a class="link" href="#story">The chip</a><a class="link" href="#lab">The lab</a><a class="link" href="#questions">Questions</a><a class="link" href="mailto:hello@chipschool.example">Email us</a></nav>
+      </div>
+    </div>
+  </section>
+</main>

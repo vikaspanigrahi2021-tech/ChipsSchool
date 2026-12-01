@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About: ChipSchool</title>
+<meta name="description" content="Why ChipSchool exists, what is built and what comes next.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About: ChipSchool">
+<meta property="og:description" content="Why ChipSchool exists, what is built and what comes next.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">About</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html">Levels</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="verify.html">Verify</a></li><li><a href="about.html" aria-current="page">About</a></li></ol></nav>
+<main id="main">
+  <section class="page-hero" data-first data-chapter="About" aria-labelledby="h">
+    <h1 class="display reveal" id="h"><span class="ln l1"><span>Ab</span></span><span class="ln l2"><span><i>out</i></span></span></h1>
+    <div class="fade"><p class="lede">ChipSchool teaches chip design the way chips are made on X Layer: with NAND gates, a netlist and a tape-out that anyone can check.</p></div>
+  </section>
+  <section class="sec" id="why" data-chapter="Why" aria-labelledby="why-h">
+    <div class="twocol">
+      <h2 class="display reveal" id="why-h"><span class="ln l1"><span>Why</span></span><span class="ln l2"><span><i>this</i></span></span></h2>
+      <div class="prose fade">
+        <h3>Tape-out, without the wait</h3>
+        <p>Learning chip design has meant simulators that stop short of a real chip, or shuttle runs that take months and cost real money. TapeOut puts circuits on X Layer, so a student's design can be taped out in one transaction and checked by anyone the same minute.</p>
+        <h3>A pass that means something</h3>
+        <p>A ChipSchool pass is not a badge we hand out. It is a circuit on chain that gives the right answer to every input, and eval() proves it to whoever asks.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec sec--dark" id="road" data-chapter="Roadmap" data-dark aria-labelledby="rd-h">
+    <div class="sec-head"><h2 class="display reveal" id="rd-h"><span class="ln l1"><span>Road</span></span><span class="ln l2"><span>map</span></span></h2><div class="fade"><h3 class="caps">Built for X Layer TapeOut Accelerate.</h3><p class="small">ChipSchool is an entry in the OKX Build X series, December 2026.</p></div></div>
+    <ol class="road fade" style="color:var(--bone)">
+      <li><b class="now">Now</b><p>Eight levels in the browser lab, graded on every input, with each circuit written as TAP-02 bytes.</p></li>
+      <li><b>Next</b><p>The ChipSchool processor on X Layer mainnet, tape-out from the lab with your wallet, and onchain checks for every level.</p></li>
+      <li><b>Next</b><p>The site on DeWEB, and a TapeSend message to your circuit when it passes.</p></li>
+      <li><b>Later</b><p>More levels: counters, a 4-bit adder and a small ALU built by reusing your own taped-out circuits.</p></li>
+    </ol>
+  </section>
+  <section class="sec" id="credits" data-chapter="Credits" aria-labelledby="cr-h">
+    <div class="twocol">
+      <h2 class="display reveal" id="cr-h"><span class="ln l1"><span>Cred</span></span><span class="ln l2"><span>its</span></span></h2>
+      <div class="prose fade">
+        <p>Type: Bodoni Moda, Montserrat and JetBrains Mono, under the SIL Open Font License (files in /fonts).</p>
+        <p>Code: three.js and anime.js, under the MIT License.</p>
+        <p>The TAP-02 netlist format follows TapeOut's specification; the open-source TapeSynth project (MIT) was the reference for its byte layout.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

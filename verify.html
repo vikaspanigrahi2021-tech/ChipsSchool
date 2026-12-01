@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a circuit: ChipSchool</title>
+<meta name="description" content="Check any TapeOut circuit on X Layer against a ChipSchool level, input by input.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verify a circuit: ChipSchool">
+<meta property="og:description" content="Check any TapeOut circuit on X Layer against a ChipSchool level, input by input.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">Verify</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html">Levels</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="verify.html" aria-current="page">Verify</a></li><li><a href="about.html">About</a></li></ol></nav>
+<main id="main">
+  <section class="page-hero" data-first data-chapter="Verify" aria-labelledby="h">
+    <h1 class="display reveal" id="h"><span class="ln l1"><span>Ver</span></span><span class="ln l2"><span><i>ify</i></span></span></h1>
+    <div class="fade"><p class="lede">Check any circuit on X Layer against a ChipSchool level. The page asks the chain for its output on every input and compares it with the truth table.</p></div>
+  </section>
+  <section class="sec sec--dark" id="check" data-chapter="Check" data-dark aria-labelledby="ck-h">
+    <div class="twocol">
+      <div><h2 class="display reveal" id="ck-h"><span class="ln l1"><span>Check</span></span><span class="ln l2"><span><i>a circuit</i></span></span></h2><p class="small fade" style="margin-top:28px">Memory levels use step() over several beats; this check covers the seven levels without state.</p></div>
+      <div>
+        <form class="form" id="vform" novalidate>
+          <div class="field"><label for="cpu">Processor address</label><input id="cpu" name="cpu" autocomplete="off" spellcheck="false" inputmode="text" placeholder="0x…" aria-describedby="cpu-err"><p class="err" id="cpu-err" hidden>Write the address as 0x followed by 40 hex characters.</p></div>
+          <div class="field"><label for="cid">Circuit ID</label><input id="cid" name="cid" inputmode="numeric" autocomplete="off" aria-describedby="cid-err"><p class="err" id="cid-err" hidden>Write the circuit ID as a whole number, like 3.</p></div>
+          <div class="field"><label for="lvl">Level to check against</label><select id="lvl" name="lvl"><option value="not">01 · NOT</option><option value="and">02 · AND</option><option value="or">03 · OR</option><option value="xor" selected>04 · XOR</option><option value="half">05 · Half adder</option><option value="mux">06 · Multiplexer</option><option value="full">07 · Full adder</option></select></div>
+          <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Check on X Layer <i class="arr" aria-hidden="true"></i></button></div>
+        </form>
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="verify.html">Verify</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/site.js"></script>
+<script src="js/verify.js"></script>
+</body>
+</html>
