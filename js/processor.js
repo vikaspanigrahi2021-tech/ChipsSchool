@@ -43,8 +43,14 @@ form.addEventListener('submit', async e => {
     const data = S.create + num(o1) + num(o2) + num(o3) + num(cap) + num(price) + a + b + c;
     say('Step 2 of 2: createCPU()…');
     const r = await wait(await eth('eth_sendTransaction', [{ from: me, to: F, data }]), 'createCPU');
+    // Others may create processors in the same blocks, so pick the new one whose transistors were created by this wallet.
     const after = big(await call(F, S.count));
-    const cpu = after > before ? addr(await call(F, S.at + num(after - 1n))) : null;
+    let cpu = null;
+    for (let i = before; i < after && !cpu; i++) {
+      const c = addr(await call(F, S.at + num(i)));
+      const tr = addr(await call(c, '0x6fbd1719'));
+      if (addr(await call(tr, '0x02d05d3f')).toLowerCase() === me.toLowerCase()) cpu = c;
+    }
     out.innerHTML = `<p class="verdict">Processor created.</p><p class="small">${cpu ? `Address: <b style="font-family:var(--mono)">${esc(cpu)}</b>. Put it in CPU_ADDR in build.py and rebuild.` : 'Find the new address in the transaction.'} <a class="link" href="${EXPLORER}/tx/${r.transactionHash}" target="_blank" rel="noopener" style="color:var(--bone)">Transaction</a></p>`;
   } catch (err) {
     say(err && err.code === 4001 ? 'Cancelled in the wallet. Nothing more was sent.' : esc(String(err && err.message || err).slice(0, 240)));

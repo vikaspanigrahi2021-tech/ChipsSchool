@@ -17,6 +17,15 @@ let save={};try{save=JSON.parse(localStorage.getItem('chipschool2')||'{}')}catch
 const persist=()=>{try{localStorage.setItem('chipschool2',JSON.stringify(save))}catch(e){}};
 save.done=save.done||{};save.c=save.c||{};
 if(!save.cur){save.cur='xor';save.c.xor=[{op:'NAND',a:2,b:3},{op:'NAND',a:2,b:4},{op:'NAND',a:3,b:4},{op:'NAND',a:5,b:6}]}
+/* A shared circuit arrives as ?c=<level>.<TAP-02 hex>. A NAND may read constants, inputs or earlier gates (as in the
+   editor); a LATCH may read any signal. The student's own circuit for that level is kept to restore. */
+(()=>{let p;try{p=new URLSearchParams(location.search).get('c')}catch(e){}if(!p)return;const m=/^([a-z]+)\.([0-9a-f]{0,1400})$/i.exec(p),lv=m&&L.find(l=>l.id===m[1]);if(!lv)return;
+  const h=(m[2].match(/../g)||[]).map(x=>parseInt(x,16)),g=[];let i=0;const r3=k=>h[k]<<16|h[k+1]<<8|h[k+2];
+  while(i<h.length){const lim=2+lv.ins.length+g.length;if(h[i]===0&&i+7<=h.length){const a=r3(i+1),c=r3(i+4);if(a>=lim||c>=lim)return;g.push({op:'NAND',a,b:c});i+=7}else if(h[i]===1&&i+4<=h.length){g.push({op:'LATCH',a:r3(i+1)});i+=4}else return}
+  const all=2+lv.ins.length+g.length;if(!g.length||g.length>64||g.some(x=>x.a>=all))return;
+  const mine=save.c[lv.id];save.bak=save.bak||{};if(!save.bak[lv.id]&&mine&&mine.length&&JSON.stringify(mine)!==JSON.stringify(g))save.bak[lv.id]=mine
+  save.c[lv.id]=g;save.cur=lv.id;window.__shared=lv;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 let cur=L.find(l=>l.id===save.cur)||L[0],gates=[],selRow=1,lastGates=0,wasOk=null;
 const nIn=()=>cur.ins.length;
 const sigName=i=>i===0?'0':i===1?'1':i<2+nIn()?cur.ins[i-2]:'g'+(i-1-nIn());
@@ -70,10 +79,11 @@ function render(){const res=grade();renderGates();
   $('tt').innerHTML=res.rows.length?`<table><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}${cur.outs.map(o=>`<th>${o}</th>`).join('')}<th>Want</th></tr></thead><tbody>${res.rows.map((r,i)=>`<tr data-r="${i}" class="${i===selRow?'sel':''}">${cur.seq?`<td>${r.beat+1}</td>`:''}${r.inp.map(v=>`<td class="${v?'v1':''}">${v}</td>`).join('')}${r.out.map(v=>`<td class="${r.pass?(v?'v1':''):'bad'}">${v}</td>`).join('')}<td>${r.exp.join('')}</td></tr>`).join('')}</tbody></table>`:`<p class="lab-rule">${res.why}</p>`;
   const bad=res.rows.filter(r=>!r.pass).length;
   $('verdict').textContent=res.ok?(gates.length<=cur.best?'Passed, with the fewest gates.':'Passed. The best answer uses '+cur.best+'; you used '+gates.length+'.'):(res.rows.length?bad+' row'+(bad>1?'s':'')+' wrong, underlined.':'');
-  if(res.ok&&!save.done[cur.id])save.done[cur.id]=gates.length;
+  if(res.ok)save.done[cur.id]=Math.min(save.done[cur.id]??Infinity,gates.length);
   const b=encode();$('hex').textContent=b.length?'Netlist, '+b.length+' bytes: 0x'+hx(b):'';
   window.ChipLab={level:cur.id,name:cur.name,ok:res.ok,bytes:b,nIn:nIn(),nOut:cur.outs.length,nand:gates.filter(g=>g.op==='NAND').length,latch:gates.filter(g=>g.op==='LATCH').length,gates:gates.length,best:cur.best,done:{...save.done},levels:L.map(l=>({id:l.id,name:l.name,best:l.best}))};
   window.dispatchEvent(new CustomEvent('lab:state',{detail:window.ChipLab}));
+  $('restore').hidden=!(save.bak&&save.bak[cur.id]);
   save.c[cur.id]=gates;save.cur=cur.id;persist();renderLevels();draw(res);
   if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false)celebrate();wasOk=res.ok}
 function setLevel(l){cur=l;gates=(save.c[l.id]||[]).map(g=>({...g}));lastGates=gates.length;wasOk=null;selRow=0;render()}
@@ -84,9 +94,14 @@ $('addNand').onclick=()=>{gates.push({op:'NAND',a:2,b:Math.min(3,1+nIn())});rend
 $('addLatch').onclick=()=>{gates.push({op:'LATCH',a:2});render()};
 $('reset').onclick=()=>{gates=[];render()};
 $('hint').onclick=()=>{$('rule').textContent='Hint: '+cur.hint};
+$('share').onclick=async()=>{const u=location.origin+location.pathname+'?c='+cur.id+'.'+hx(encode())+'#lab';
+  try{await navigator.clipboard.writeText(u);$('rule').textContent='Link copied. Anyone who opens it gets this circuit in the '+cur.name+' level.'}
+  catch(e){$('rule').textContent='Copy this link: '+u}};
 $('tt').onclick=e=>{const r=e.target.closest('[data-r]');if(r){selRow=+r.dataset.r;render()}};
 new ResizeObserver(()=>draw(grade())).observe($('sch'));
 setLevel(cur);selRow=1;render();
+$('restore').onclick=()=>{const bak=save.bak&&save.bak[cur.id];if(!bak)return;gates=bak.map(g=>({...g}));delete save.bak[cur.id];render();$('rule').textContent='Your own '+cur.name+' circuit is back.'};
+if(window.__shared){const lv=window.__shared;$('rule').textContent='Opened a shared '+lv.name+' circuit.'+(save.bak&&save.bak[lv.id]?' Your own one is kept: use Restore my circuit.':'')}
 
 
 }

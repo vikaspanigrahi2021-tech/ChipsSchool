@@ -17,6 +17,7 @@ CHAIN_NETLISTS = {
     "half": "0000000200000300000002000004000000030000040000000500000600000004000004",
     "mux": "00000002000002000000030000050000000200000400000006000007",
     "full": "000000020000030000000200000500000003000005000000060000070000000800000400000008000009000000040000090000000a00000b00000005000009",
+    "mem": "01000002",
 }
 
 
@@ -88,7 +89,7 @@ class Levels(unittest.TestCase):
 
     def test_memory_level(self):
         seq = [int(x) for x in re.search(r"id:'mem'.*?seq:\[([\d,]+)\]", LAB).group(1).split(",")]
-        gates, st, prev = parse("01000002"), [0], 0
+        gates, st, prev = parse(CHAIN_NETLISTS["mem"]), [0], 0
         for t, d in enumerate(seq):
             a, st = sim(gates, [d], st)
             self.assertEqual(a[-1], prev if t else 0, "beat %d" % t)
@@ -96,7 +97,7 @@ class Levels(unittest.TestCase):
 
     def test_every_level_has_a_chain_example(self):
         have = {e[0] for e in build.EXAMPLES}
-        self.assertEqual(have, {l["id"] for l in build.LEVELS if l["f"] is not None})
+        self.assertEqual(have, {l["id"] for l in build.LEVELS})
         for lv, cpu, cid, gates, _ in build.EXAMPLES:
             self.assertRegex(cpu, r"^0x[0-9a-f]{40}$")
             self.assertEqual(gates, len(parse(CHAIN_NETLISTS[lv])))

@@ -204,7 +204,7 @@ def page_home():
       <div><b><span data-count="7">7</span> bytes</b><p>One NAND gate in TAP-02: an opcode and the two signals it reads.</p></div>
       <div><b><span data-count="1">1</span> tx</b><p>Tapes out a whole circuit and gives it an ID on X Layer.</p></div>
       <div><b>eval()</b><p>The free read call that grades a circuit on every input.</p></div>
-      <div><b><span data-count="{SCAN["passing"]}">{SCAN["passing"]}</span></b><p>Circuits already on X Layer that pass a ChipSchool level. <a class="link" href="verify.html#live" style="color:var(--bone)">Check one now</a></p></div>
+      <div><b><span data-count="{SCAN["passing"]}">{SCAN["passing"]}</span></b><p>Circuits already on X Layer that pass a ChipSchool logic level. <a class="link" href="verify.html#live" style="color:var(--bone)">Check one now</a></p></div>
     </div>
   </section>
 '''
@@ -341,10 +341,11 @@ EXAMPLES = [
     ("half", "0xca6fa40e0b548aba9132f3f5050ee4c4c5eb7340", 2, 5, "SHA-256 IP Core"),
     ("mux", "0x9e2849c04a513fe64db07521cbe52d078d905c0e", 11, 4, "PULSE Financial Indicators"),
     ("full", "0xca6fa40e0b548aba9132f3f5050ee4c4c5eb7340", 1, 9, "SHA-256 IP Core"),
+    ("mem", "0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6", 49, 1, "FAB-Genisis"),  # checked with step() over the lab's 7 beats
 ]
 
 def page_verify():
-    opts = "".join(f'<option value="{l["id"]}"{" selected" if l["id"] == "xor" else ""}>{i+1:02d} · {l["name"]}</option>' for i, l in enumerate(LEVELS) if l["f"] is not None)
+    opts = "".join(f'<option value="{l["id"]}"{" selected" if l["id"] == "xor" else ""}>{i+1:02d} · {l["name"]}</option>' for i, l in enumerate(LEVELS))
     lname = {l["id"]: (i + 1, l["name"]) for i, l in enumerate(LEVELS)}
     examples = "".join(f'<li><button type="button" data-ex-cpu="{c}" data-ex-id="{cid}" data-ex-lvl="{lv}"><span class="ex-n">{lname[lv][0]:02d}</span><b>{lname[lv][1]}</b><span class="ex-m">{html.escape(nm)} · circuit {cid} · {g} gate{"s" if g > 1 else ""}</span><i class="arr" aria-hidden="true"></i></button></li>' for lv, c, cid, g, nm in EXAMPLES)
     body = f'''<main id="main">
@@ -354,7 +355,7 @@ def page_verify():
   </section>
   <section class="sec sec--dark" id="check" data-chapter="Check" data-dark aria-labelledby="ck-h">
     <div class="twocol">
-      <div>{disp("Check", "a circuit", tag="h2", id_="ck-h", italic_last=True)}<p class="small fade" style="margin-top:28px">Memory levels use step() over several beats; this check covers the seven levels without state.</p></div>
+      <div>{disp("Check", "a circuit", tag="h2", id_="ck-h", italic_last=True)}<p class="small fade" style="margin-top:28px">Seven levels are checked with eval() on every input. The 1-bit memory runs with step() over seven beats, passing the latch state from one beat to the next.</p></div>
       <div>
         <form class="form" id="vform" novalidate>
           <div class="field"><label for="cpu">Processor address</label><input id="cpu" name="cpu" autocomplete="off" spellcheck="false" inputmode="text" placeholder="0x…" value="{CPU_ADDR}" aria-describedby="cpu-err"><p class="err" id="cpu-err" hidden>Write the address as 0x followed by 40 hex characters.</p></div>
@@ -367,7 +368,7 @@ def page_verify():
     </div>
   </section>
   <section class="sec" id="live" data-chapter="On chain now" aria-labelledby="lv-h">
-    <div class="sec-head">{disp("Live", "on X Layer", tag="h2", id_="lv-h", italic_last=True)}<div class="fade"><h3 class="caps">Real circuits, checked for free.</h3><p class="small">On {SCAN["date"]} ChipSchool read all {SCAN["circuits"]:,} circuits on the {SCAN["cpus"]} TapeOut processors that hold one, and {SCAN["passing"]} of them pass a ChipSchool level. Here is one for each level, made by other TapeOut projects. Pick one and X Layer grades it now, with eval(), at no cost.</p></div></div>
+    <div class="sec-head">{disp("Live", "on X Layer", tag="h2", id_="lv-h", italic_last=True)}<div class="fade"><h3 class="caps">Real circuits, checked for free.</h3><p class="small">On {SCAN["date"]} ChipSchool read all {SCAN["circuits"]:,} circuits on the {SCAN["cpus"]} TapeOut processors that hold one, and {SCAN["passing"]} of them pass one of the seven logic levels. Here is one for each level, plus a 1-bit memory, made by other TapeOut projects. Pick one and X Layer grades it now, with eval(), at no cost.</p></div></div>
     <ol class="examples fade">{examples}</ol>
   </section>
 </main>

@@ -45,11 +45,12 @@ async function fees(cpu, read) {
 async function preflight(from, to, data, value, label) {
   try { await eth('eth_call', [{ from, to, data, ...(value ? { value: '0x' + value.toString(16) } : {}) }, 'latest']); }
   catch (e) {
-    const raw = String((e && (e.data && (e.data.data || e.data) || e.message)) || e);
+    // wallets nest revert data differently (e.data, e.data.data, e.data.originalError.data, e.error.data), so search it all
+    let raw = ''; try { raw = JSON.stringify(e) + ' ' + String(e && e.message || e); } catch (x) { raw = String(e && e.message || e); }
     const m = raw.match(/08c379a0[0-9a-f]{64}([0-9a-f]{64})([0-9a-f]*)/i);  // Error(string): offset, length, text
     let why = '';
-    if (m) why = (m[2].slice(0, parseInt(m[1], 16) * 2).match(/../g) || []).map(x => String.fromCharCode(parseInt(x, 16))).join('');
-    else if (/execution reverted:\s*(.+)/i.test(raw)) why = raw.match(/execution reverted:\s*(.+)/i)[1];
+    if (m) why = new TextDecoder().decode(Uint8Array.from((m[2].slice(0, parseInt(m[1], 16) * 2).match(/../g) || []).map(x => parseInt(x, 16))));
+    else if (/execution reverted:\s*([^"\\]+)/i.test(raw)) why = raw.match(/execution reverted:\s*([^"\\]+)/i)[1].trim();
     throw new Error(`${label} would fail on X Layer${why ? ': ' + why : ''}. Nothing was sent.`);
   }
 }
@@ -66,11 +67,14 @@ async function pickCpu() {
   if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { cpuOk = false; refresh(); say('Write the processor address as 0x followed by 40 hex characters.'); return; }
   say('Asking the TapeOut factory about that address…');
   try {
-    cpuOk = big(await rpc(FACTORY, '0x5f5a364f' + pad(v))) === 1n; CPU = v;
+    const ok = big(await rpc(FACTORY, '0x5f5a364f' + pad(v))) === 1n;
+    if (cpuIn.value.trim() !== v) return;  // the field changed while we asked; its own check decides
+    cpuOk = ok; CPU = v;
     refresh(); if (!cpuOk) say('The TapeOut factory did not make that address, so the lab will not send to it.'); else cost();
-  } catch (e) { cpuOk = false; refresh(); say('Could not reach X Layer to check that address. Try again.'); }
+  } catch (e) { if (cpuIn.value.trim() !== v) return; cpuOk = false; refresh(); say('Could not reach X Layer to check that address. Try again.'); }
 }
 cpuIn && cpuIn.addEventListener('change', pickCpu);
+const cpuTarget = () => CPU;
 
 function refresh() {
   if (running) return;
@@ -103,7 +107,8 @@ async function chain() {
 async function tapeOut() {
   if (!window.ethereum) { say('Tape-out needs a wallet in this browser, such as OKX Wallet.'); return; }
   const snap = { ...state, bytes: [...state.bytes] };
-  running = true; btn.disabled = true;
+  const CPU = cpuTarget();  // fixed for the whole flow, even if the field is edited
+  running = true; btn.disabled = true; if (cpuIn) cpuIn.disabled = true;
   try {
     say('Connecting your wallet…', true);
     const [me] = await eth('eth_requestAccounts');
@@ -149,7 +154,7 @@ async function tapeOut() {
   } catch (e) {
     const m = String(e && (e.message || e.reason) || e);
     say(e && e.code === 4001 ? 'You cancelled in the wallet. Nothing more was sent.' : esc(m.slice(0, 220)));
-  } finally { running = false; btn.disabled = !(cpuOk && state && state.ok); }
+  } finally { running = false; if (cpuIn) cpuIn.disabled = false; btn.disabled = !(cpuOk && state && state.ok); }
 }
 btn.addEventListener('click', tapeOut);
 refresh();
