@@ -63,7 +63,7 @@ Editorial look modelled on venus-story.com:
 | `js/chip3d.js` | Home: 3D chip in the story |
 | `js/die3d.js` | Home: "Inside a chip" scroll 3D (lid lifts, die, gate wave, XOR rises) |
 | `js/sand3d.js` | Home: **particle scatter**. A NAND gate made of 64k sand grains, with per-grain CPU physics. Grains the cursor passes are caught and follow lagged points on its path, so they form ribbons, then spring home. A ghost hand demos it. |
-| `js/blueprint.js` | Home: **blueprint reveal**. A GPU ping-pong float mask with capsule stamps, a crisp noisy head, a see-through tail and a light rim. Images are `img/bp-real*.jpg` and `img/bp-draw*.jpg`, rendered from one three.js scene so they line up. |
+| `js/blueprint.js` | Home: **blueprint reveal**, CAD-sheet style (Dec 2026 redesign): GPU ping-pong float mask; speed-sized capsule stamps start above the cut and count down, so a stroke holds then closes cleanly. One crisp 1.5 px cut line, a thin shadow under the edge, the board fully opaque (owner asked for no see-through inside) with a slight parallax, dashed CAD guides and an X/Y mm readout. Section is 16:9 on wide screens. Images are `img/bp-real*.jpg` and `img/bp-draw*.jpg`, rendered from one three.js scene so they line up. |
 | `js/gates.js` + `js/gates3d.js` | Gates page: a 3D bench for NAND (transistors visible) and LATCH (beats). Controls emit `gate:state` |
 | `js/decode.js` + `js/bytes3d.js` | Decoder: TAP-02 hex to bytes, gates, schematic and truth table. Preset answers per level. Byte helix in 3D |
 | `js/stack3d.js` | Stack page: four layers taken apart by scroll; tape-out beam down, eval() beam up |

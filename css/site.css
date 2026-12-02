@@ -753,7 +753,10 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
 .js .sand.is-in .sand__h .ln + .ln { transition-delay: .15s; } .js .sand.is-in .sand__side { transition-delay: .35s; }
 
 /* ===== blueprint reveal ===== */
-.bp { position: relative; height: 100vh; min-height: 600px; background: #1c4694; color: #fff; overflow: hidden; }
+/* 16:9 like the drawing on wide screens, so its title block and edges are never cropped */
+.bp { position: relative; height: max(600px, min(100vh, 56.25vw)); background: #1c4694; color: #fff; overflow: hidden; }
+.bp__read { position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 6px; background: rgba(28, 70, 148, .82); border: 1px solid rgba(255,255,255,.55); color: #fff; font: 500 10px/1 var(--mono); letter-spacing: .08em; white-space: pre; pointer-events: none; opacity: 0; transition: opacity .25s; will-change: transform; }
+.bp__stage.is-reading .bp__read { opacity: 1; }
 .bp__stage { position: absolute; inset: 0; touch-action: pan-y; }
 .bp__stage canvas, .bp__fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .bp__stage.is-live .bp__fallback { visibility: hidden; }
