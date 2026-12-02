@@ -24,6 +24,10 @@ async function call(to, data) {
   const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
 }
 const showErr = (id, on) => { const f = document.getElementById(id), e = document.getElementById(id + '-err'); e.hidden = !on; f.setAttribute('aria-invalid', on ? 'true' : 'false'); };
+{ const q = new URLSearchParams(location.search);
+  if (q.get('cpu')) form.cpu.value = q.get('cpu'); if (q.get('id')) form.cid.value = q.get('id');
+  if (q.get('lvl') && LV[q.get('lvl')]) form.lvl.value = q.get('lvl');
+  if (q.get('cpu') && q.get('id')) setTimeout(() => form.requestSubmit(), 0); }
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const cpu = form.cpu.value.trim(), cid = form.cid.value.trim(), lv = LV[form.lvl.value];

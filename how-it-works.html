@@ -52,9 +52,9 @@
   </section>
 
   <section class="sec" id="tapeout" data-chapter="Tape-out" aria-labelledby="to-h">
-    <div class="sec-head"><h2 class="display reveal" id="to-h"><span class="ln l1"><span>Tape</span></span><span class="ln l2"><span>out</span></span></h2><div class="fade"><h3 class="caps">Three calls, one wallet.</h3><p class="small">The fees are read from the processor at the moment you tape out and paid in OKB.</p></div></div>
+    <div class="sec-head"><h2 class="display reveal" id="to-h"><span class="ln l1"><span>Tape</span></span><span class="ln l2"><span>out</span></span></h2><div class="fade"><h3 class="caps">Three calls, one wallet.</h3><p class="small">The lab reads every fee from the chain at the moment you tape out. Transistors are paid in the BEM token, the tape-out fee in OKB.</p></div></div>
     <ol class="steps fade">
-      <li><h3 class="caps">Mint the transistors</h3><p class="small">One NAND or LATCH token for each gate you used, at the processor's mint price.</p></li>
+      <li><h3 class="caps">Mint the transistors</h3><p class="small">One NAND or LATCH token for each gate you used. The mint takes the protocol fee and mint price in BEM, so the wallet approves BEM first.</p></li>
       <li><h3 class="caps">Call tapeout()</h3><p class="small">Send the netlist bytes with the number of inputs and outputs, plus the processor's tape-out fee.</p></li>
       <li><h3 class="caps">Grade with eval()</h3><p class="small">The circuit gets an ID. eval(id, inputs) returns its outputs to anyone, for free.</p></li>
     </ol>

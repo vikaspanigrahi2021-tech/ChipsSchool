@@ -70,6 +70,8 @@ Everything honours `prefers-reduced-motion`, and pointer effects are off on touc
 
 ### Testing
 
+- On the owner's Windows PC: Git and Python 3.12 are installed (winget); run
+  `%LOCALAPPDATA%\Programs\Python\Python312\python.exe build.py`. build.py writes UTF-8 with LF.
 - Serve with `python3 -m http.server`, then drive Chrome with Playwright (`/usr/bin/google-chrome`,
   `--use-gl=swiftshader --enable-webgl --ignore-gpu-blocklist`).
 - Screenshot at 1440x900 and 390x844 (mobile), check `document.documentElement.scrollWidth === 390`
@@ -100,11 +102,32 @@ Everything honours `prefers-reduced-motion`, and pointer effects are off on touc
   - TapeSend hub 0xe61A9C7213a6Aa616C246a2B569e555B417b25ee
 - No reliable public description of FabX, TapeCode or TapeKit was found. Don't invent claims about them.
 
+### Read from chain (2 Dec 2026)
+
+- The factory is an ERC-1967 proxy; implementation `0x336e9f0f4c3fee7c8c803377e4dea00293f4ae2a`.
+- Factory: `createCPU(string name, string symbol, string story, uint256 supplyCap, uint256 mintPrice)`
+  0x47f9b5fd, **not payable** (confirmed by eth_call: a huge 5th arg reverts "price too high").
+  `deployFee()` 0xeb2a5d2c = 1e7 units of **BEM** (0.1 BEM), pulled with transferFrom, so approve BEM to the
+  factory first. `cpuCount()` 0xa94da8a7 (474 then), `cpuAt(uint256)` 0x4bc7cbbd, `isCPU(address)`.
+- **BEM** = ERC-20 `0x60e62efa9405d6873c5deabd4e6cc91c25363952`, 8 decimals (read from `BEM()` 0x65bcc02b).
+  This is what CLAUDE.md earlier called "OKB" for mint/deploy fees; only `tapeout()` takes OKB.
+- CPU (beacon proxy): `TAPEOUT_FEE()` = 0.0013 OKB, sent as msg.value ("tapeout fee" revert otherwise);
+  `tapeout()` burns one transistor per gate from the caller (no approval needed), mints an ERC-721 to
+  the caller; the circuit ID is that Transfer event's tokenId.
+- Transistors (ERC-1155, separate contract from `transistors()`): NAND id 0, LATCH id 1;
+  `mint(uint256 id, uint256 amount)`, **not payable**, pulls `protocolFee()` (0.01 BEM) + amount ×
+  `mintPrice()` in BEM, so approve BEM to the transistors contract first.
+- `rpc.xlayer.tech` caps `eth_getLogs` at 100 blocks.
+
 ## What is left (in priority order before the deadline)
 
-1. **ChipSchool processor on X Layer.** Create it via the factory; the owner signs with their wallet
-   and OKB. Then put its address on how-it-works (the "To come" row) and in verify.
-2. **Wallet tape-out from the lab**: mint transistors, then call `tapeout()`, reading the fees live.
+1. **ChipSchool processor on X Layer.** `processor.html` (not in the menu, `js/processor.js`) does it: the
+   owner opens it in a wallet browser, needs 0.1 BEM plus gas, and signs approve + createCPU. Then set
+   `CPU_ADDR` in `build.py` and rebuild: that fills the lab, how-it-works and verify.
+2. ~~Wallet tape-out from the lab~~ **done** (`js/tapeout.js`): approve BEM, mint missing NAND/LATCH,
+   `tapeout()` with the live fee, then links to verify.html?cpu=&id=&lvl= (auto-checks). Tested with a mock
+   wallet and eth_call against a live CPU; it stays disabled until `CPU_ADDR` is set.
+   Students need BEM for the mint: find out where BEM is obtained and say so on the site.
 3. **DeWEB hosting** of the static site; TapeSend message on a pass (planned).
 4. **Demo video** of 3 minutes or less (ffmpeg is available in the cloud workspace) and the **submission form text**.
 

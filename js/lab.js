@@ -72,6 +72,8 @@ function render(){const res=grade();renderGates();
   $('verdict').textContent=res.ok?(gates.length<=cur.best?'Passed, with the fewest gates.':'Passed. The best answer uses '+cur.best+'; you used '+gates.length+'.'):(res.rows.length?bad+' row'+(bad>1?'s':'')+' wrong, underlined.':'');
   if(res.ok&&!save.done[cur.id])save.done[cur.id]=gates.length;
   const b=encode();$('hex').textContent=b.length?'Netlist, '+b.length+' bytes: 0x'+hx(b):'';
+  window.ChipLab={level:cur.id,name:cur.name,ok:res.ok,bytes:b,nIn:nIn(),nOut:cur.outs.length,nand:gates.filter(g=>g.op==='NAND').length,latch:gates.filter(g=>g.op==='LATCH').length};
+  window.dispatchEvent(new CustomEvent('lab:state',{detail:window.ChipLab}));
   save.c[cur.id]=gates;save.cur=cur.id;persist();renderLevels();draw(res);
   if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false)celebrate();wasOk=res.ok}
 function setLevel(l){cur=l;gates=(save.c[l.id]||[]).map(g=>({...g}));lastGates=gates.length;wasOk=null;selRow=0;render()}

@@ -3,6 +3,10 @@
 import re, html, pathlib
 ROOT = pathlib.Path(__file__).parent
 
+# The ChipSchool processor on X Layer. Empty until it is created through the factory (see processor.html);
+# then paste its address here and rebuild. It feeds the lab tape-out, how-it-works and verify.
+CPU_ADDR = ""
+
 PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("gates.html", "Gates"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
 def head(title, desc, extra=""):
@@ -177,7 +181,7 @@ def toc(link_prefix="levels.html#"):
 
 # ---------------- pages ----------------
 def page_home():
-    main = (ROOT / "parts" / "home_main.html").read_text()
+    main = (ROOT / "parts" / "home_main.html").read_text(encoding="utf-8").replace("{{CPU}}", CPU_ADDR)
     levels_sec = f'''
   <section class="sec" id="curriculum" data-chapter="Levels" aria-labelledby="levels-h">
     <div class="sec-head">
@@ -213,7 +217,7 @@ def page_home():
     main = main.replace('  <section class="close"', marquee(["Wire", "Pass", "Tape out", "Prove"], dark=True, direction="right") + chapter_card("IV", [("Tape", 0), ("O", 3.2), ("ut", 4.4)], "One transaction puts your circuit on X Layer, where it gets an ID and anyone can run it.", "card-tape", "Tape out") + '  <section class="close"', 1)
     main = main.replace('  <section class="story"', chapter_card("I", [("The", 0), ("Ch", 1.8), ("ip", 3.9)], "Every chip on TapeOut is built from two parts: NAND to compute, LATCH to remember.", "card-chip", "The chip") + '  <section class="story"', 1)
     main = main.replace('<a class="link" href="mailto:hello@chipschool.example">Email us</a>', ''.join(f'<a class="link" href="{f}">{n}</a>' for f, n in PAGES[1:]) + '<a class="link" href="privacy.html">Privacy</a>')
-    loader = (ROOT / "parts" / "loader.html").read_text()
+    loader = (ROOT / "parts" / "loader.html").read_text(encoding="utf-8")
     chip = '''<script type="module">
 /* the live chip loads once its frame is near, and not on a data-saving connection */
 const st=document.querySelector('[data-chip3d]');
@@ -226,7 +230,7 @@ lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js'
 </script>
 '''
     return (head("ChipSchool: chip design lessons on X Layer", "Eight browser levels from NOT to a full adder, wired from NAND gates. Tape each circuit out on X Layer, where eval() grades it.")
-            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n' + chip))
+            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n' + chip))
 
 def page_levels():
     chapters = ""
@@ -284,9 +288,9 @@ def page_how():
   </section>
 
   <section class="sec" id="tapeout" data-chapter="Tape-out" aria-labelledby="to-h">
-    <div class="sec-head">{disp("Tape", "out", tag="h2", id_="to-h")}<div class="fade"><h3 class="caps">Three calls, one wallet.</h3><p class="small">The fees are read from the processor at the moment you tape out and paid in OKB.</p></div></div>
+    <div class="sec-head">{disp("Tape", "out", tag="h2", id_="to-h")}<div class="fade"><h3 class="caps">Three calls, one wallet.</h3><p class="small">The lab reads every fee from the chain at the moment you tape out. Transistors are paid in the BEM token, the tape-out fee in OKB.</p></div></div>
     <ol class="steps fade">
-      <li><h3 class="caps">Mint the transistors</h3><p class="small">One NAND or LATCH token for each gate you used, at the processor's mint price.</p></li>
+      <li><h3 class="caps">Mint the transistors</h3><p class="small">One NAND or LATCH token for each gate you used. The mint takes the protocol fee and mint price in BEM, so the wallet approves BEM first.</p></li>
       <li><h3 class="caps">Call tapeout()</h3><p class="small">Send the netlist bytes with the number of inputs and outputs, plus the processor's tape-out fee.</p></li>
       <li><h3 class="caps">Grade with eval()</h3><p class="small">The circuit gets an ID. eval(id, inputs) returns its outputs to anyone, for free.</p></li>
     </ol>
@@ -301,7 +305,7 @@ def page_how():
         <tr><th>DeWEB site registry</th><td>0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6<small>Stores a website's files on chain, in 24 KB chunks.</small></td></tr>
         <tr><th>DeWEB names</th><td>0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9<small>Binds a .tape name to a container, served through tapekit.org.</small></td></tr>
         <tr><th>TapeSend hub</th><td>0xe61A9C7213a6Aa616C246a2B569e555B417b25ee<small>Messages between circuit containers.</small></td></tr>
-        <tr><th>ChipSchool processor</th><td>To come<small>Created on X Layer before launch; its address will be listed here.</small></td></tr>
+        <tr><th>ChipSchool processor</th><td>{CPU_ADDR or "To come"}<small>{"Holds every circuit taped out from the lab." if CPU_ADDR else "Created on X Layer before launch; its address will be listed here."}</small></td></tr>
       </table>
     </div>
   </section>
@@ -334,7 +338,7 @@ def page_verify():
       <div>{disp("Check", "a circuit", tag="h2", id_="ck-h", italic_last=True)}<p class="small fade" style="margin-top:28px">Memory levels use step() over several beats; this check covers the seven levels without state.</p></div>
       <div>
         <form class="form" id="vform" novalidate>
-          <div class="field"><label for="cpu">Processor address</label><input id="cpu" name="cpu" autocomplete="off" spellcheck="false" inputmode="text" placeholder="0x…" aria-describedby="cpu-err"><p class="err" id="cpu-err" hidden>Write the address as 0x followed by 40 hex characters.</p></div>
+          <div class="field"><label for="cpu">Processor address</label><input id="cpu" name="cpu" autocomplete="off" spellcheck="false" inputmode="text" placeholder="0x…" value="{CPU_ADDR}" aria-describedby="cpu-err"><p class="err" id="cpu-err" hidden>Write the address as 0x followed by 40 hex characters.</p></div>
           <div class="field"><label for="cid">Circuit ID</label><input id="cid" name="cid" inputmode="numeric" autocomplete="off" aria-describedby="cid-err"><p class="err" id="cid-err" hidden>Write the circuit ID as a whole number, like 3.</p></div>
           <div class="field"><label for="lvl">Level to check against</label><select id="lvl" name="lvl">{opts}</select></div>
           <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Check on X Layer <i class="arr" aria-hidden="true"></i></button></div>
@@ -403,6 +407,35 @@ def page_privacy():
 </main>
 '''
     return head("Privacy: ChipSchool", "What ChipSchool keeps: your lab progress, in your own browser.") + rail("Privacy") + sheet("") + body + foot() + end()
+
+def page_processor():
+    """Owner-only tool, not in the menu: creates the ChipSchool processor through the TapeOut factory.
+    The owner's wallet signs; the page only prepares the calls."""
+    body = f'''<main id="main">
+  <section class="page-hero" data-first data-chapter="Processor" aria-labelledby="h">
+    {disp("Pro", "cessor", id_="h", italic_last=True)}
+    <div class="fade"><p class="lede drop">Creates the ChipSchool processor on X Layer through the TapeOut factory. Your wallet shows and signs each call.</p></div>
+  </section>
+  <section class="sec sec--dark" id="make" data-chapter="Create" data-dark aria-labelledby="mk-h">
+    <div class="twocol">
+      <div>{disp("Create", "it once", tag="h2", id_="mk-h", italic_last=True)}<p class="small fade" style="margin-top:28px">createCPU(name, symbol, story, supply cap, mint price). The factory takes its deploy fee in BEM, so the wallet approves BEM first. When it is done, put the new address in CPU_ADDR in build.py and rebuild.</p></div>
+      <div>
+        <form class="form" id="pform" novalidate>
+          <div class="field"><label for="pname">Name</label><input id="pname" name="pname" value="ChipSchool" autocomplete="off"></div>
+          <div class="field"><label for="psym">Symbol</label><input id="psym" name="psym" value="CHIP" autocomplete="off"></div>
+          <div class="field"><label for="pstory">Story</label><input id="pstory" name="pstory" value="Chip design lessons. One circuit per passed level." autocomplete="off"></div>
+          <div class="field"><label for="pcap">Transistor supply cap</label><input id="pcap" name="pcap" inputmode="numeric" value="210000" autocomplete="off"></div>
+          <div class="field"><label for="pprice">Mint price per transistor, in BEM</label><input id="pprice" name="pprice" inputmode="decimal" value="0" autocomplete="off"></div>
+          <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Create with my wallet <i class="arr" aria-hidden="true"></i></button></div>
+        </form>
+        <div class="result" id="presult" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+'''
+    return (head("Create the processor: ChipSchool", "Owner tool: create the ChipSchool processor through the TapeOut factory on X Layer.", '<meta name="robots" content="noindex">\n')
+            + rail("Processor") + sheet("") + body + foot() + end('<script src="js/processor.js"></script>\n'))
 
 def page_404():
     body = f'''<main id="main">
@@ -555,7 +588,7 @@ def page_stack():
              (.8, "05", "Down, then up", "Tape-out goes down once, from your wallet. eval() comes back up as often as anyone asks, for free.")]
     lis = "".join(f'<li data-from="{f}">' + (f'<span class="n">{n}</span>' if n else '<span class="n">—</span>') + f'<h3>{t}</h3><p>{d}</p></li>' for f, n, t, d in steps)
     rows = [("Build the circuit", "Your browser", "Free", "lab"), ("Grade it on every input", "Your browser", "Free", "lab"), ("Write TAP-02 bytes", "Your browser", "Free", "lab"),
-            ("Mint transistor tokens", "X Layer", "Mint price × gates, in OKB", "chain"), ("tapeout()", "X Layer", "Tape-out fee, in OKB", "chain"), ("eval() for every input", "X Layer", "Free (a read call)", "chain")]
+            ("Mint transistor tokens", "X Layer", "Protocol fee + mint price × gates, in BEM", "chain"), ("tapeout()", "X Layer", "Tape-out fee, in OKB", "chain"), ("eval() for every input", "X Layer", "Free (a read call)", "chain")]
     tr = "".join(f'<tr class="where-{c}"><td>{a}</td><td><i></i>{b}</td><td>{d}</td></tr>' for a, b, d, c in rows)
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="Stack" aria-labelledby="h">
@@ -571,7 +604,7 @@ def page_stack():
     </div>
   </section>
   <section class="sec" id="who" data-chapter="Who runs what" aria-labelledby="who-h">
-    <div class="sec-head">{disp("Who runs", "what", tag="h2", id_="who-h", italic_last=True)}<div class="fade"><h3 class="caps">Free until you tape out.</h3><p class="small">Learning costs nothing. Only the two calls that write to X Layer cost OKB, and they come from your own wallet.</p></div></div>
+    <div class="sec-head">{disp("Who runs", "what", tag="h2", id_="who-h", italic_last=True)}<div class="fade"><h3 class="caps">Free until you tape out.</h3><p class="small">Learning costs nothing. Only the calls that write to X Layer cost anything: BEM for the transistors, OKB for the tape-out fee, both from your own wallet.</p></div></div>
     <table class="where fade"><thead><tr><th>Step</th><th>Where it runs</th><th>Cost</th></tr></thead><tbody>{tr}</tbody></table>
   </section>
   <section class="cta-sec cta-sec--dark" data-dark data-chapter="Next" aria-labelledby="cta-h">
@@ -606,7 +639,7 @@ def page_teach():
     <ol class="four fade">
       <li><span>01</span><h3>Wire</h3><p>Students add NAND gates in the lab and choose what each one reads.</p></li>
       <li><span>02</span><h3>Pass</h3><p>The lab grades every input. A level passes when the whole truth table matches.</p></li>
-      <li><span>03</span><h3>Tape out</h3><p>Optional: one transaction puts the circuit on X Layer, paid in OKB from the student's wallet.</p></li>
+      <li><span>03</span><h3>Tape out</h3><p>Optional: the circuit goes on X Layer from the student's own wallet: transistors in BEM, the tape-out fee in OKB.</p></li>
       <li><span>04</span><h3>Verify</h3><p>With the processor address and circuit ID, you check each student's circuit on the Verify page.</p></li>
     </ol>
   </section>
@@ -621,7 +654,7 @@ def page_teach():
       {disp("What you", "need", tag="h2", id_="nd-h", italic_last=True)}
       <div class="prose fade">
         <h3>For the lessons</h3><p>A browser on each desk. Progress is kept in that browser, with no accounts and no sign-up.</p>
-        <h3>For tape-out</h3><p>A wallet that connects to X Layer, such as OKX Wallet, and enough OKB for the mint price and the tape-out fee. The lab reads both from the processor before you pay.</p>
+        <h3>For tape-out</h3><p>A wallet that connects to X Layer, such as OKX Wallet, with a little BEM for the transistor mint and OKB for the tape-out fee and gas. The lab reads every fee from the chain before you pay.</p>
         <h3>For marking</h3><p>Nothing but each student's circuit ID. The Verify page asks X Layer for every row and shows which match.</p>
         <p><a class="btn" href="verify.html" style="color:var(--bone)">Open Verify <i class="arr" aria-hidden="true"></i></a></p>
       </div>
@@ -631,6 +664,6 @@ def page_teach():
 '''
     return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each: warm-up questions, pass conditions and suggested times for a class.") + rail("Teach") + sheet("teach.html") + body + foot() + end()
 
-for name, fn in [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("404.html", page_404)]:
-    (ROOT / name).write_text(fn())
+for name, fn in [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]:
+    (ROOT / name).write_text(fn(), encoding="utf-8", newline="\n")
     print("built", name)
