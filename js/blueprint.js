@@ -44,10 +44,10 @@ function start() {
   const load = src => new Promise(res => loader.load(src, t => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; res(t); }, undefined, () => res(null)));
   const uni = { uReal: { value: null }, uDraw: { value: null }, uMask: { value: mA.texture }, uCover: { value: new THREE.Vector2(1, 1) },
     uAsp: { value: 16 / 9 }, uRes: { value: new THREE.Vector2(1, 1) }, uPtr: { value: new THREE.Vector2(.5, .5) }, uGuide: { value: 0 },
-    uDrift: { value: new THREE.Vector2(0, 0) }, uTime: { value: 0 } };
+    uDrift: { value: new THREE.Vector2(0, 0) }, uTime: { value: 0 }, uMotion: { value: 0 }, uMoveDir: { value: new THREE.Vector2(1, 0) } };
   const scene = new THREE.Scene(); scene.add(new THREE.Mesh(quadGeo, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: vert,
     fragmentShader: `
-      uniform sampler2D uReal, uDraw, uMask; uniform vec2 uCover, uRes, uPtr, uDrift; uniform float uAsp, uGuide, uTime; varying vec2 vUv;
+      uniform sampler2D uReal, uDraw, uMask; uniform vec2 uCover, uRes, uPtr, uDrift, uMoveDir; uniform float uAsp, uGuide, uTime, uMotion; varying vec2 vUv;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -59,15 +59,35 @@ function start() {
         float aa = max(fwidth(v), 1e-4);
         float cut = smoothstep(.5 - aa, .5 + aa, v);
         // the drawing is a sheet above the board: it casts a soft shadow into the hole, offset down-right
-        // only a thin band right under the edge, so the board inside stays solid and clear
-        float sv = texture2D(uMask, vUv + vec2(-.003, .006)).r;
-        float shade = 1.0 - smoothstep(.5, .6, sv);
-        // the board sits deeper and drifts a little against the pointer; shown fully opaque and a touch brighter
-        vec3 real = texture2D(uReal, uv + uDrift).rgb;
-        real = min(real * 1.12 + .02, vec3(1.0));
-        real *= 1.0 - .22 * shade;
         vec3 draw = texture2D(uDraw, uv).rgb;
-        vec3 col = mix(draw, real, cut);
+        vec3 col = draw;
+        if (cut > .001) {
+          // Looking through the cut like a lens: the middle is sharp and detailed; toward the edge the board
+          // falls into darkness and soft focus. As a stroke closes, the dark and the blur close in with it.
+          float depth = smoothstep(.5, .9, v);                         // 0 at the cut, 1 a little way in
+          vec2 ruv = uv + uDrift;
+          vec2 px1 = uCover / uRes;                                    // one screen pixel in image uv
+          float blurPx = mix(6.0, 0.0, depth) + uMotion * 4.0;         // soft focus near the edge, plus motion
+          vec3 c = texture2D(uReal, ruv).rgb, acc = c; float wsum = 1.0;
+          for (int i = 0; i < 8; i++) {
+            float a = float(i) * 2.39996, r = sqrt(float(i) + .5) / sqrt(8.0);   // golden-angle disc
+            vec2 o = vec2(cos(a), sin(a)) * r * blurPx * px1 + uMoveDir * (float(i) / 7.0 - .5) * uMotion * 14.0 * px1;
+            acc += texture2D(uReal, ruv + o).rgb; wsum += 1.0;
+          }
+          vec3 soft = acc / wsum;
+          // detail: an unsharp mask that bites only where the board is in focus
+          vec3 nb = (texture2D(uReal, ruv + vec2(px1.x, 0.0)).rgb + texture2D(uReal, ruv - vec2(px1.x, 0.0)).rgb
+                   + texture2D(uReal, ruv + vec2(0.0, px1.y)).rgb + texture2D(uReal, ruv - vec2(0.0, px1.y)).rgb) * .25;
+          vec3 sharp = c + (c - nb) * 1.1;
+          float focus = smoothstep(.15, .85, depth) * (1.0 - uMotion);
+          vec3 real = mix(soft, sharp, focus);
+          real = clamp(real * 1.1 + .015, 0.0, 1.0);                   // a touch of lift so the copper reads
+          // darkness toward the edge (an inner vignette) and a tight shadow right under the sheet
+          float sv = texture2D(uMask, vUv + vec2(-.003, .006)).r;
+          float shade = 1.0 - smoothstep(.5, .62, sv);
+          real *= mix(.5, 1.0, smoothstep(0.0, .8, depth)) * (1.0 - .25 * shade);
+          col = mix(draw, real, cut);
+        }
         // one crisp line on the cut, about 1.5 px wide at any size
         float line = 1.0 - smoothstep(aa * .6, aa * 2.2, abs(v - .5));
         col = mix(col, vec3(.93, .96, 1.0), line * .9);
@@ -129,7 +149,11 @@ function start() {
       }
       // brush width follows speed, smoothed, so a quick flick cuts wide and a slow move draws a fine line
       if (ptr.lx > -1) { const sp = Math.hypot((ptr.x - ptr.lx) * uni.uAsp.value, ptr.y - ptr.ly) / Math.max(dt, 1e-3); ptr.speed += (sp - ptr.speed) * (1 - Math.exp(-dt / .08)); }
-      ptr.r = BASE * (.7 + Math.min(1, ptr.speed / 2.2) * .5);
+      ptr.r = BASE * (.9 + Math.min(1, ptr.speed / 2.2) * .45);
+      // motion blur inside the cut follows the stroke's direction and fades out as the hand slows
+      if (ptr.lx > -1 && ptr.on) { const mx = ptr.x - ptr.lx, my = ptr.y - ptr.ly, l = Math.hypot(mx, my); if (l > 1e-4) uni.uMoveDir.value.lerp(new THREE.Vector2(mx / l, my / l), .35).normalize(); }
+      const mTarget = ptr.on ? Math.min(1, Math.max(0, (ptr.speed - .4) / 2.4)) : 0;
+      uni.uMotion.value += (mTarget - uni.uMotion.value) * (1 - Math.exp(-dt / .1));
     }
     // guides and drift ease in and out
     const guideOn = ptr.on && (user || ghostT >= 0) ? 1 : 0;
