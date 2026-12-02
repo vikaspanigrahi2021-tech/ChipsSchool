@@ -92,25 +92,67 @@ else {
     requestAnimationFrame(loop);
   }
 
-  /* ---- cursor: a dot and a ring; the ring opens over things you can press ---- */
+  /* ---- cursor: a probe. A square pad sits on the pointer; four corner brackets trail it and, over
+     something you can press, lock onto its edges like a part selected on a die. Big areas with
+     data-cursor show a small tag instead. Easing is time-based, so it feels the same at 60 or 144 Hz,
+     and the loop sleeps once everything has settled. Text fields and canvases keep the system cursor. ---- */
   if (fine) {
     const c = document.createElement('div'); c.className = 'cursor'; c.setAttribute('aria-hidden', 'true');
-    c.innerHTML = '<i class="cursor__ring"><b class="cursor__label"></b></i><i class="cursor__dot"></i>';
-    document.body.append(c);
-    const ring = c.querySelector('.cursor__ring'), dot = c.querySelector('.cursor__dot'), label = c.querySelector('.cursor__label');
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; c.classList.add('is-on'); dot.style.transform = `translate3d(${mx}px,${my}px,0)`; }, { passive: true });
-    document.addEventListener('pointerleave', () => c.classList.remove('is-on'));
-    const follow = () => { rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`; requestAnimationFrame(follow); };
-    follow();
-    document.addEventListener('pointerover', e => {
-      const t = e.target.closest('a, button, select, [data-cursor], tbody tr, label');
-      c.classList.toggle('is-hover', !!t);
-      const txt = t && (t.dataset.cursor || (t.closest('[data-cursor]') || {}).dataset?.cursor) || '';
-      label.textContent = txt; c.classList.toggle('has-label', !!txt);
-    });
-    document.addEventListener('pointerdown', () => c.classList.add('is-down'));
-    document.addEventListener('pointerup', () => c.classList.remove('is-down'));
+    c.innerHTML = '<i class="cursor__c tl"></i><i class="cursor__c tr"></i><i class="cursor__c br"></i><i class="cursor__c bl"></i><i class="cursor__dot"></i><b class="cursor__tag"></b>';
+    document.body.append(c); root.classList.add('has-cursor');
+    const [tl, tr, br, bl] = c.querySelectorAll('.cursor__c'), dot = c.querySelector('.cursor__dot'), tag = c.querySelector('.cursor__tag');
+    const PRESS = 'a[href], button, select, summary, label, [role="button"], tbody tr, [data-l], [data-cursor]';
+    const NATIVE = 'input, textarea, select, canvas, [contenteditable="true"], [data-native-cursor]';
+    const SIZE = 22, PAD = 7, BIG_W = 560, BIG_H = 240;
+    let mx = -100, my = -100, lock = null, down = false, raf = 0, last = 0;
+    const box = { x: mx, y: my, w: SIZE, h: SIZE };   // centre and size of the bracket box, eased
+    const place = (el, x, y, s = 1) => { el.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`; };
+    const goal = () => {
+      if (lock && lock.isConnected) {
+        const r = lock.getBoundingClientRect();
+        if (r.width && r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + PAD * 2, h: r.height + PAD * 2, k: 60 };
+      }
+      const s = down ? SIZE * .7 : SIZE;
+      return { x: mx, y: my, w: s, h: s, k: 42 };
+    };
+    const frame = now => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      const g = goal(), a = 1 - Math.exp(-dt / g.k);
+      let moving = false;
+      for (const p of ['x', 'y', 'w', 'h']) {
+        const d = g[p] - box[p];
+        if (Math.abs(d) > .1) { box[p] += d * a; moving = true; } else box[p] = g[p];
+      }
+      const x0 = box.x - box.w / 2, y0 = box.y - box.h / 2, x1 = box.x + box.w / 2, y1 = box.y + box.h / 2;
+      place(tl, x0, y0); place(tr, x1, y0); place(br, x1, y1); place(bl, x0, y1);
+      raf = moving || lock ? requestAnimationFrame(frame) : 0;   // a locked target may move (scroll, magnetic buttons)
+      if (!raf) last = 0;
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const hover = t => {
+      const native = !!t.closest(NATIVE);
+      c.classList.toggle('is-native', native);
+      const p = native ? null : t.closest(PRESS);
+      const txt = p ? (p.dataset.cursor || '') : (t.closest('[data-cursor]') || { dataset: {} }).dataset.cursor || '';
+      let l = null;
+      if (p && !p.matches(':disabled, [aria-disabled="true"]')) { const r = p.getBoundingClientRect(); if (r.width < BIG_W && r.height < BIG_H) l = p; }
+      if (l !== lock) { lock = l; c.classList.toggle('is-lock', !!l); }
+      tag.textContent = txt; c.classList.toggle('has-tag', !!txt && !l);
+      wake();
+    };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      if (!c.classList.contains('is-on')) { box.x = mx; box.y = my; c.classList.add('is-on'); }
+      place(dot, mx, my, down ? .6 : 1); place(tag, mx, my);
+      wake();
+    }, { passive: true });
+    document.addEventListener('pointerover', e => hover(e.target));
+    document.documentElement.addEventListener('pointerleave', () => { c.classList.remove('is-on'); lock = null; c.classList.remove('is-lock'); });
+    addEventListener('blur', () => c.classList.remove('is-on'));
+    addEventListener('scroll', () => { if (lock) wake(); }, { passive: true });
+    addEventListener('pointerdown', () => { down = true; c.classList.add('is-down'); place(dot, mx, my, .6); wake(); });
+    addEventListener('pointerup', () => { down = false; c.classList.remove('is-down'); place(dot, mx, my); wake(); });
   }
 
   /* ---- magnetic buttons lean toward the pointer ---- */

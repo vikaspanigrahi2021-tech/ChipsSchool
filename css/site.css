@@ -399,16 +399,21 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 80; pointer-ev
 @keyframes grain { 0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) } 60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) } }
 
 /* cursor */
-.cursor { position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; transition: opacity .3s; mix-blend-mode: difference; }
+/* The probe replaces the system pointer, except where it is needed: text fields, selects and canvases. */
+html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], [data-native-cursor]) { cursor: none !important; }
+.cursor { position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; transition: opacity .25s; mix-blend-mode: difference; }
 .cursor.is-on { opacity: 1; }
-.cursor i { position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 50%; }
-.cursor__dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; }
-.cursor__ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1px solid #fff; transition: width .45s var(--ease), height .45s var(--ease), margin .45s var(--ease), background .3s; }
-.cursor.is-hover .cursor__ring { width: 72px; height: 72px; margin: -36px 0 0 -36px; background: rgba(255,255,255,.08); }
-.cursor.has-label .cursor__ring { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: #fff; }
-.cursor.is-down .cursor__ring { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
-.cursor__label { font: 500 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #000; opacity: 0; transition: opacity .3s; }
-.cursor.has-label .cursor__label { opacity: 1; }
+.cursor.is-on.is-native { opacity: 0; }
+.cursor > * { position: absolute; left: 0; top: 0; will-change: transform; }
+.cursor__dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; transition: opacity .2s; }
+.cursor.is-lock .cursor__dot { opacity: .5; }
+.cursor__c { width: 10px; height: 10px; border: 0 solid #fff; }
+.cursor__c.tl { border-width: 1.5px 0 0 1.5px; }
+.cursor__c.tr { border-width: 1.5px 1.5px 0 0; margin-left: -10px; }
+.cursor__c.br { border-width: 0 1.5px 1.5px 0; margin: -10px 0 0 -10px; }
+.cursor__c.bl { border-width: 0 0 1.5px 1.5px; margin-top: -10px; }
+.cursor__tag { margin: 16px 0 0 16px; padding: 6px 8px; background: #fff; color: #000; font: 500 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.cursor.has-tag .cursor__tag { opacity: 1; }
 .btn, .menu-btn, .scroll { transition: transform .5s var(--ease), color .5s var(--ease), border-color .5s; }
 
 /* page curtains */
