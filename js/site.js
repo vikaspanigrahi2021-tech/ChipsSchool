@@ -8,7 +8,7 @@ const navH = () => (wide() ? 0 : 56);
 /* reveals: a heading's lines rise, text fades in, frames open; a clipped frame has no visible area yet, so its parent is watched */
 const openHero = () => document.querySelectorAll('[data-first] .reveal, [data-first] .fade').forEach(el => el.classList.add('is-in'));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { (e.target.__reveal || e.target).classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll('main > section:not([data-first]) .reveal, main > section:not([data-first]) .fade, .term, .shot').forEach(el => io.observe(el));
+document.querySelectorAll('main > section:not([data-first]) .reveal, main > section:not([data-first]) .fade, .term, .shot, .sand, .bp').forEach(el => io.observe(el));
 document.querySelectorAll('.clip').forEach(el => { el.parentElement.__reveal = el; io.observe(el.parentElement); });
 
 /* loader: once a session, on the home page; the NAND mark draws itself, then the page rises out from under it */

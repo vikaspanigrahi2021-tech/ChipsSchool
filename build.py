@@ -93,6 +93,17 @@ def chapter_card(num, lines, text, id_, chapter):
 '''
 
 
+BLUEPRINT = '''
+  <section class="bp" id="blueprint" data-dark data-chapter="Blueprint" aria-labelledby="bp-h">
+    <div class="bp__stage" data-blueprint data-cursor="Wipe">
+      <img class="bp__fallback" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A blueprint of the ChipSchool board: the chip, its 40 pins, the traces, a clock crystal and the output LED, with dimensions." width="2000" height="1125" loading="lazy">
+    </div>
+    <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
+    <p class="bp__hint" aria-hidden="true"><i></i>Wipe the drawing</p>
+    <p class="bp__note">Every circuit starts as a drawing in the lab. Tape it out and it becomes a part on X Layer that anyone can run.</p>
+  </section>
+'''
+
 INSIDE = '''
   <section class="inside" id="inside" data-inside data-dark data-chapter="Inside" aria-labelledby="inside-h">
     <div class="inside__pin">
@@ -192,7 +203,7 @@ def page_home():
 '''
     c_lab = chapter_card("III", [("The", 0), ("La", 2.2), ("b", 4.6)], "Eight levels, each graded on every input in your browser before X Layer ever sees them.", "card-lab", "The lab")
     c_in = chapter_card("II", [("In", 0), ("si", 1.6), ("de", 3.4)], "Lift the lid of a chip and keep going down: the die, the gates, and four of them that make the XOR you will build.", "card-in", "Inside")
-    main = main.replace('  <section class="lab-sec"', c_in + INSIDE + levels_sec + built_sec + c_lab + '  <section class="lab-sec"', 1)
+    main = main.replace('  <section class="lab-sec"', c_in + INSIDE + levels_sec + built_sec + BLUEPRINT + c_lab + '  <section class="lab-sec"', 1)
     main = main.replace('<section class="hero" id="top"', '<section class="hero" id="top" data-first', 1)
     main = main.replace('    </h1>\n    <div class="hero__foot', '    </h1>\n    <svg class="hero__slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="34" y1="96" x2="66" y2="4" pathLength="100"/></svg>\n    <div class="hero__foot', 1)
     main = main.replace('aria-labelledby="hero-h">', 'aria-labelledby="hero-h">\n    ' + traces_svg() + '\n    <p class="chain"><i aria-hidden="true"></i>X Layer · chain 196</p>', 1)
@@ -210,6 +221,8 @@ if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>impo
   const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}},{rootMargin:'0px 100% 0px 0px'});io.observe(st)}
 const dt=document.querySelector('[data-die3d]');
 if(dt&&!(navigator.connection&&navigator.connection.saveData)){const io2=new IntersectionObserver(([e])=>{if(e.isIntersecting){io2.disconnect();import('./js/die3d.js')}},{rootMargin:'120% 0px'});io2.observe(dt)}
+const lazy=(sel,src)=>{const el=document.querySelector(sel);if(!el||(navigator.connection&&navigator.connection.saveData))return;const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();import(src)}},{rootMargin:'100% 0px'});o.observe(el)};
+lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js');
 </script>
 '''
     return (head("ChipSchool: chip design lessons on X Layer", "Eight browser levels from NOT to a full adder, wired from NAND gates. Tape each circuit out on X Layer, where eval() grades it.")

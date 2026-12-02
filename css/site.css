@@ -695,3 +695,46 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 80; pointer-ev
   .inside--stack { height: auto; }
   .tl i { transform: none; }
 }
+
+/* ===== particle scatter: "Nothing is set in silicon" ===== */
+.sand { position: relative; height: 100vh; min-height: 620px; background: radial-gradient(ellipse at 62% 45%, #1a1816 0, #0b0b0b 62%); color: var(--bone); overflow: hidden; }
+.sand__stage { position: absolute; inset: 0; touch-action: pan-y; }
+.sand__stage canvas { width: 100%; height: 100%; display: block; }
+.sand__h { position: absolute; left: var(--pad); bottom: 10vh; margin: 0; font: 400 clamp(52px, 6.4vw, 112px)/.96 var(--serif); pointer-events: none; }
+.sand__h .ln { display: block; }
+.sand__h .ln + .ln { padding-left: .6em; }
+.sand__h i { color: #e0d6c5; }
+.sand__side { position: absolute; right: calc(var(--pad) + 2vw); bottom: 10vh; width: min(30ch, 80vw); pointer-events: none; }
+.sand__p { font-size: 14px; line-height: 1.8; color: #bdb8ae; margin: 0 0 22px; }
+.sand__hint, .bp__hint { display: flex; align-items: center; gap: 12px; margin: 0; font: 500 10px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--mute-n); }
+.sand__hint i, .bp__hint i { width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 50%; position: relative; }
+.sand__hint i::after, .bp__hint i::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--red); animation: hintdot 2.4s var(--ease) infinite; }
+@keyframes hintdot { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+.js .sand__h .ln, .js .sand__side { opacity: 0; transform: translateY(30px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+.js .sand.is-in .sand__h .ln, .js .sand.is-in .sand__side { opacity: 1; transform: none; }
+.js .sand.is-in .sand__h .ln + .ln { transition-delay: .15s; } .js .sand.is-in .sand__side { transition-delay: .35s; }
+
+/* ===== blueprint reveal ===== */
+.bp { position: relative; height: 100vh; min-height: 600px; background: #1c4694; color: #fff; overflow: hidden; }
+.bp__stage { position: absolute; inset: 0; touch-action: pan-y; }
+.bp__stage canvas, .bp__fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.bp__stage.is-live .bp__fallback { visibility: hidden; }
+.bp__h { position: absolute; left: var(--pad); bottom: 9vh; margin: 0; font: 400 clamp(48px, 5.6vw, 96px)/.98 var(--serif); pointer-events: none; text-shadow: 0 2px 30px rgba(11, 20, 50, .35); }
+.bp__h span { display: block; } .bp__h span + span { padding-left: .5em; }
+.bp__hint { position: absolute; right: calc(var(--pad) + 2vw); top: 8vh; color: rgba(255,255,255,.8); pointer-events: none; }
+.bp__note { position: absolute; left: var(--pad); top: 8vh; width: min(34ch, 70vw); margin: 0; font-size: 13px; line-height: 1.7; color: rgba(255,255,255,.82); pointer-events: none; }
+.js .bp__h span { clip-path: inset(0 0 100% 0); transform: translateY(40px); transition: clip-path 1.1s var(--ease), transform 1.1s var(--ease); }
+.js .bp.is-in .bp__h span { clip-path: inset(0 0 -10% 0); transform: none; }
+.js .bp.is-in .bp__h span + span { transition-delay: .14s; }
+
+@media (max-width: 899px) {
+  .sand__h { bottom: auto; top: 12vh; font-size: clamp(44px, 12vw, 72px); }
+  .sand__side { left: var(--pad); right: auto; bottom: 7vh; }
+  .bp__h { font-size: clamp(40px, 11vw, 64px); bottom: 7vh; }
+  .bp__note { display: none; }
+  .bp__hint { top: auto; bottom: calc(7vh + 2.4em * 1); right: var(--pad); display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .sand__h .ln, .js .sand__side, .js .bp__h span { opacity: 1; transform: none; clip-path: none; }
+  .sand__hint i::after, .bp__hint i::after { animation: none; }
+}

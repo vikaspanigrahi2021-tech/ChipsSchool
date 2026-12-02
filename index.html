@@ -53,6 +53,14 @@
     </div>
   </section>
 
+  <section class="sand" id="silicon" data-dark data-chapter="Silicon" aria-labelledby="sand-h">
+    <div class="sand__stage" data-sand data-cursor="Move"></div>
+    <h2 class="sand__h" id="sand-h"><span class="ln">Nothing is</span><span class="ln">set in <i>silicon</i></span></h2>
+    <div class="sand__side">
+      <p class="sand__p">Silicon starts as sand. This NAND gate is made of grains of it: move through it and watch it come back together. Your circuits work the same way until you tape them out.</p>
+      <p class="sand__hint" aria-hidden="true"><i></i>Move through the gate</p>
+    </div>
+  </section>
 <div class="marquee" aria-hidden="true"><div class="marquee__track" data-dir="left"><span>NAND</span><span>LATCH</span><span>TAP-02</span><span><em>eval()</em></span><span><em>step()</em></span><span>X Layer</span><span>TapeOut</span><span>NAND</span><span>LATCH</span><span>TAP-02</span><span><em>eval()</em></span><span><em>step()</em></span><span>X Layer</span><span>TapeOut</span><span>NAND</span><span>LATCH</span><span>TAP-02</span><span><em>eval()</em></span><span><em>step()</em></span><span>X Layer</span><span>TapeOut</span><span>NAND</span><span>LATCH</span><span>TAP-02</span><span><em>eval()</em></span><span><em>step()</em></span><span>X Layer</span><span>TapeOut</span></div></div>
 
   <section class="card" data-card data-dark data-chapter="The chip" aria-labelledby="card-chip">
@@ -159,6 +167,15 @@
     </div>
   </section>
 
+  <section class="bp" id="blueprint" data-dark data-chapter="Blueprint" aria-labelledby="bp-h">
+    <div class="bp__stage" data-blueprint data-cursor="Wipe">
+      <img class="bp__fallback" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A blueprint of the ChipSchool board: the chip, its 40 pins, the traces, a clock crystal and the output LED, with dimensions." width="2000" height="1125" loading="lazy">
+    </div>
+    <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
+    <p class="bp__hint" aria-hidden="true"><i></i>Wipe the drawing</p>
+    <p class="bp__note">Every circuit starts as a drawing in the lab. Tape it out and it becomes a part on X Layer that anyone can run.</p>
+  </section>
+
   <section class="card" data-card data-dark data-chapter="The lab" aria-labelledby="card-lab">
     <div class="card__pin">
       <p class="card__num"><span>Chapter</span> III</p>
@@ -248,6 +265,8 @@ if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>impo
   const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}},{rootMargin:'0px 100% 0px 0px'});io.observe(st)}
 const dt=document.querySelector('[data-die3d]');
 if(dt&&!(navigator.connection&&navigator.connection.saveData)){const io2=new IntersectionObserver(([e])=>{if(e.isIntersecting){io2.disconnect();import('./js/die3d.js')}},{rootMargin:'120% 0px'});io2.observe(dt)}
+const lazy=(sel,src)=>{const el=document.querySelector(sel);if(!el||(navigator.connection&&navigator.connection.saveData))return;const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();import(src)}},{rootMargin:'100% 0px'});o.observe(el)};
+lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js');
 </script>
 </body>
 </html>
