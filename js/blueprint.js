@@ -81,7 +81,7 @@ function start() {
           vec3 sharp = c + (c - nb) * 1.1;
           float focus = smoothstep(.15, .85, depth) * (1.0 - uMotion);
           vec3 real = mix(soft, sharp, focus);
-          real = clamp(real * 1.1 + .015, 0.0, 1.0);                   // a touch of lift so the copper reads
+          real = clamp(real * 1.03, 0.0, 1.0);                         // the board stays dark; copper and LEDs carry the light
           // darkness toward the edge (an inner vignette) and a tight shadow right under the sheet
           float sv = texture2D(uMask, vUv + vec2(-.003, .006)).r;
           float shade = 1.0 - smoothstep(.5, .62, sv);
