@@ -202,6 +202,7 @@ def page_home():
       <div><b><span data-count="7">7</span> bytes</b><p>One NAND gate in TAP-02: an opcode and the two signals it reads.</p></div>
       <div><b><span data-count="1">1</span> tx</b><p>Tapes out a whole circuit and gives it an ID on X Layer.</p></div>
       <div><b>eval()</b><p>The free read call that grades a circuit on every input.</p></div>
+      <div><b><span data-count="{SCAN["passing"]}">{SCAN["passing"]}</span></b><p>Circuits already on X Layer that pass a ChipSchool level. <a class="link" href="verify.html#live" style="color:var(--bone)">Check one now</a></p></div>
     </div>
   </section>
 '''
@@ -326,8 +327,24 @@ def page_how():
 '''
     return head("How it works: ChipSchool", "TAP-02 netlists, tape-out on X Layer, eval() grading and the TapeOut contracts ChipSchool uses.") + rail("How it works") + sheet("how-it-works.html") + body + foot() + end()
 
+# Circuits already on X Layer that pass a ChipSchool level, found by a read-only scan of every processor the
+# TapeOut factory made (2 Dec 2026: 205 of 4,025 circuits, on 114 processors) and confirmed with eval() on
+# every input. They belong to other TapeOut projects; ChipSchool only reads them.
+SCAN = dict(date="2 Dec 2026", circuits=4025, passing=205, cpus=114)
+EXAMPLES = [
+    ("not", "0xfb6c4359b3624dd58ffe3ed5d34dbade2782f843", 1, 1, "TapeOut0KX"),
+    ("and", "0x6f74553bae997e896ad76bac27401602a01790e8", 1, 2, "Policy Processor"),
+    ("or", "0xb04eb79d1a5eecaabaaff7b77d7c27578ee693ff", 2, 3, "Cerebr"),
+    ("xor", "0x839bdd6fa7a66416a609a735e11de5411b98574e", 1, 4, "OnlyTestXLayer"),
+    ("half", "0xca6fa40e0b548aba9132f3f5050ee4c4c5eb7340", 2, 5, "SHA-256 IP Core"),
+    ("mux", "0x9e2849c04a513fe64db07521cbe52d078d905c0e", 11, 4, "PULSE Financial Indicators"),
+    ("full", "0xca6fa40e0b548aba9132f3f5050ee4c4c5eb7340", 1, 9, "SHA-256 IP Core"),
+]
+
 def page_verify():
     opts = "".join(f'<option value="{l["id"]}"{" selected" if l["id"] == "xor" else ""}>{i+1:02d} · {l["name"]}</option>' for i, l in enumerate(LEVELS) if l["f"] is not None)
+    lname = {l["id"]: (i + 1, l["name"]) for i, l in enumerate(LEVELS)}
+    examples = "".join(f'<li><button type="button" data-ex-cpu="{c}" data-ex-id="{cid}" data-ex-lvl="{lv}"><span class="ex-n">{lname[lv][0]:02d}</span><b>{lname[lv][1]}</b><span class="ex-m">{html.escape(nm)} · circuit {cid} · {g} gate{"s" if g > 1 else ""}</span><i class="arr" aria-hidden="true"></i></button></li>' for lv, c, cid, g, nm in EXAMPLES)
     body = f'''<main id="main">
   <section class="page-hero" data-first data-chapter="Verify" aria-labelledby="h">
     {disp("Ver", "ify", id_="h", italic_last=True)}
@@ -346,6 +363,10 @@ def page_verify():
         <div class="result" id="result" aria-live="polite"></div>
       </div>
     </div>
+  </section>
+  <section class="sec" id="live" data-chapter="On chain now" aria-labelledby="lv-h">
+    <div class="sec-head">{disp("Live", "on X Layer", tag="h2", id_="lv-h", italic_last=True)}<div class="fade"><h3 class="caps">Real circuits, checked for free.</h3><p class="small">On {SCAN["date"]} ChipSchool read all {SCAN["circuits"]:,} circuits on the {SCAN["cpus"]} TapeOut processors that hold one, and {SCAN["passing"]} of them pass a ChipSchool level. Here is one for each level, made by other TapeOut projects. Pick one and X Layer grades it now, with eval(), at no cost.</p></div></div>
+    <ol class="examples fade">{examples}</ol>
   </section>
 </main>
 '''
@@ -371,8 +392,8 @@ def page_about():
   <section class="sec sec--dark" id="road" data-chapter="Roadmap" data-dark aria-labelledby="rd-h">
     <div class="sec-head">{disp("Road", "map", tag="h2", id_="rd-h")}<div class="fade"><h3 class="caps">Built for X Layer TapeOut Accelerate.</h3><p class="small">ChipSchool is an entry in the OKX Build X series, December 2026.</p></div></div>
     <ol class="road fade" style="color:var(--bone)">
-      <li><b class="now">Now</b><p>Eight levels in the browser lab, graded on every input, with each circuit written as TAP-02 bytes.</p></li>
-      <li><b>Next</b><p>The ChipSchool processor on X Layer mainnet, tape-out from the lab with your wallet, and onchain checks for every level.</p></li>
+      <li><b class="now">Now</b><p>Eight levels in the browser lab, graded on every input, with each circuit written as TAP-02 bytes. Free onchain checks with eval(), shown on {SCAN["passing"]} real circuits already on X Layer.</p></li>
+      <li><b>Next</b><p>The ChipSchool processor on X Layer mainnet. Tape-out from the lab with your wallet is built and switches on as soon as the processor exists.</p></li>
       <li><b>Next</b><p>The site on DeWEB, and a TapeSend message to your circuit when it passes.</p></li>
       <li><b>Later</b><p>More levels: counters, a 4-bit adder and a small ALU built by reusing your own taped-out circuits.</p></li>
     </ol>
@@ -664,6 +685,9 @@ def page_teach():
 '''
     return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each: warm-up questions, pass conditions and suggested times for a class.") + rail("Teach") + sheet("teach.html") + body + foot() + end()
 
-for name, fn in [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]:
-    (ROOT / name).write_text(fn(), encoding="utf-8", newline="\n")
-    print("built", name)
+BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
+
+if __name__ == "__main__":
+    for name, fn in BUILDS:
+        (ROOT / name).write_text(fn(), encoding="utf-8", newline="\n")
+        print("built", name)

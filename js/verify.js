@@ -28,6 +28,11 @@ const showErr = (id, on) => { const f = document.getElementById(id), e = documen
   if (q.get('cpu')) form.cpu.value = q.get('cpu'); if (q.get('id')) form.cid.value = q.get('id');
   if (q.get('lvl') && LV[q.get('lvl')]) form.lvl.value = q.get('lvl');
   if (q.get('cpu') && q.get('id')) setTimeout(() => form.requestSubmit(), 0); }
+document.querySelectorAll('[data-ex-cpu]').forEach(b => b.addEventListener('click', () => {
+  form.cpu.value = b.dataset.exCpu; form.cid.value = b.dataset.exId; form.lvl.value = b.dataset.exLvl;
+  form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  form.requestSubmit();
+}));
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const cpu = form.cpu.value.trim(), cid = form.cid.value.trim(), lv = LV[form.lvl.value];

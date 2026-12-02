@@ -70,6 +70,13 @@ Everything honours `prefers-reduced-motion`, and pointer effects are off on touc
 
 ### Testing
 
+- `python -m unittest discover tests` (stdlib only): build.py and lab.js levels agree, real chain netlists
+  pass every level at its `best` gate count, pages are not stale, nothing loads from another server.
+  Importing build.py no longer writes pages; only `python build.py` does.
+- Verify page "Live on X Layer": `EXAMPLES`/`SCAN` in build.py. A read-only scan (2 Dec 2026) of all 4,025
+  circuits on the factory's processors found 205 that pass a ChipSchool level; one per level, confirmed
+  with eval(). They belong to other TapeOut projects. This is the zero-cost onchain demo.
+- The owner has no budget for fees: don't plan work that needs BEM or OKB unless they say so.
 - On the owner's Windows PC: Git and Python 3.12 are installed (winget); run
   `%LOCALAPPDATA%\Programs\Python\Python312\python.exe build.py`. build.py writes UTF-8 with LF.
 - Serve with `python3 -m http.server`, then drive Chrome with Playwright (`/usr/bin/google-chrome`,
