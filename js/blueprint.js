@@ -83,7 +83,7 @@ function start() {
       }
       uni.uPar.value.set(mouse.x * -.006, mouse.y * .006);
     }
-    if (failed || !uni.uReal.value) return;
+    if (failed || !uni.uReal.value) { raf = 0; return; }
     renderer.render(scene, camera); stage.classList.add('is-live');
     raf = visible && !reduced ? requestAnimationFrame(loop) : 0;
   };
