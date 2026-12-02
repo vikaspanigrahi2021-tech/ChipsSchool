@@ -738,3 +738,8 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 80; pointer-ev
   .js .sand__h .ln, .js .sand__side, .js .bp__h span { opacity: 1; transform: none; clip-path: none; }
   .sand__hint i::after, .bp__hint i::after { animation: none; }
 }
+@media (min-width: 900px) and (max-height: 780px) {
+  .sand__side { bottom: 6vh; width: min(26ch, 30vw); }
+  .sand__p { font-size: 13px; line-height: 1.65; margin-bottom: 14px; }
+  .sand__h { bottom: 7vh; font-size: clamp(44px, 5.2vw, 84px); }
+}

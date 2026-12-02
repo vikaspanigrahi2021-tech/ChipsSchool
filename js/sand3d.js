@@ -1,6 +1,7 @@
-// "Nothing is set in silicon": a NAND gate made of sand grains. The cursor blows through it and the
-// grains drift back. On arrival the grains gather out of a loose cloud; a thin stream keeps falling
-// from the base. Before anyone touches it, a ghost hand sweeps through now and then.
+// "Nothing is set in silicon": a NAND gate made of sand. Every grain has its own velocity: the cursor
+// carries the grains it passes through, so they stream behind it in ribbons; a soft spring brings each
+// grain home over a few seconds. A still cursor disturbs nothing. On arrival the grains gather in
+// from a loose cloud under the same physics; a thin stream keeps falling from the base.
 import * as THREE from '../vendor/three.module.js';
 
 const stage = document.querySelector('[data-sand]');
@@ -16,12 +17,12 @@ function start() {
   const dpr = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(dpr);
   let failed = false; renderer.debug.onShaderError = () => { failed = true; canvas.remove(); };
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 9);
+  const camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 11);
 
   // ---- sample the gate: D-shaped body, bubble, three wires, a falling stream ----
-  const N = small ? 18000 : 46000;
-  const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), rnd = new Float32Array(N * 4), kind = new Float32Array(N);
-  const R = 1.25, X0 = -1.7, D = .5;
+  const N = small ? 24000 : 64000;
+  const rest = new Float32Array(N * 3), nor = new Float32Array(N * 3), rnd = new Float32Array(N * 4), kind = new Float32Array(N);
+  const R = 1.25, X0 = -1.7, D = .5, SHIFT = -.3;
   const inside = (x, y) => (x >= X0 && x <= 0 && Math.abs(y) <= R) || (x > 0 && x * x + y * y <= R * R);
   const per = [1.7, Math.PI * R, 1.7, 2 * R]; const perT = per.reduce((a, b) => a + b);
   const edge = () => { let u = Math.random() * perT;
@@ -30,9 +31,10 @@ function start() {
     if ((u -= per[2]) < 0) return [-(u + per[2]), R, 0, 1];
     return [X0, -R + u, -1, 0]; };
   const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * .02;
+  const ry = -.32, cy = Math.cos(ry), sy = Math.sin(ry);
   for (let i = 0; i < N; i++) {
     const t = Math.random(); let x, y, z, nx = 0, ny = 0, nz = 0, k = 0;
-    if (t < .42) { const [ex, ey, enx, eny] = edge(); const zz = (Math.random() * 2 - 1) * D; const bev = Math.max(0, Math.abs(zz) - D + .12) / .12; x = ex - enx * bev * .1; y = ey - eny * bev * .1; z = zz; nx = enx; ny = eny; nz = Math.sign(zz) * bev; }
+    if (t < .4) { const [ex, ey, enx, eny] = edge(); const zz = (Math.random() * 2 - 1) * D; const bev = Math.max(0, Math.abs(zz) - D + .12) / .12; x = ex - enx * bev * .1; y = ey - eny * bev * .1; z = zz; nx = enx; ny = eny; nz = Math.sign(zz) * bev; }
     else if (t < .74) { do { x = X0 + Math.random() * (1.7 + R); y = (Math.random() * 2 - 1) * R; } while (!inside(x, y)); z = Math.random() < .5 ? -D : D; nz = Math.sign(z); }
     else if (t < .8) { do { x = X0 + Math.random() * (1.7 + R); y = (Math.random() * 2 - 1) * R; } while (!inside(x, y)); z = (Math.random() * 2 - 1) * D; nx = Math.random() - .5; ny = Math.random() - .5; nz = Math.random() - .5; }
     else if (t < .87) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2; const cx = R + .27, rr = .2, tube = .075;
@@ -41,99 +43,141 @@ function start() {
       if (w < .33) { x = -3.5 + Math.random() * 1.8; y = .62; } else if (w < .66) { x = -3.5 + Math.random() * 1.8; y = -.62; } else { x = R + .55 + Math.random() * 1.9; y = 0; }
       y += Math.cos(a) * rr; z = Math.sin(a) * rr; ny = Math.cos(a); nz = Math.sin(a); }
     else { x = -1.2 + Math.random() * 2.2; y = -R; z = (Math.random() * 2 - 1) * D * .8; k = 2; ny = -1; }
-    pos.set([x + g(), y + g(), z + g()], i * 3);
-    const l = Math.hypot(nx, ny, nz) || 1; nor.set([nx / l, ny / l, nz / l], i * 3);
+    // the gate stands three-quarters on to the viewer, like a statue on a plinth
+    const X = x + g() + SHIFT, Y = y + g(), Z = z + g();
+    rest.set([X * cy + Z * sy, Y, -X * sy + Z * cy], i * 3);
+    const l = Math.hypot(nx, ny, nz) || 1; nor.set([(nx * cy + nz * sy) / l, ny / l, (-nx * sy + nz * cy) / l], i * 3);
     rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4); kind[i] = k;
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aNormal', new THREE.BufferAttribute(nor, 3));
-  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 4)); geo.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
-  geo.translate(-.3, 0, 0); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 8);
 
-  const T = 8;
-  const uni = { uTime: { value: 0 }, uSize: { value: small ? 34 : 30 }, uPix: { value: dpr }, uGather: { value: reduced ? 1 : 0 },
-    uTrail: { value: Array.from({ length: T }, () => new THREE.Vector3(99, 99, 0)) }, uTrailV: { value: Array.from({ length: T }, () => new THREE.Vector3()) }, uTrailS: { value: new Array(T).fill(0) } };
+  // ---- per-grain physics state (world units) ----
+  const off = new Float32Array(N * 3), vel = new Float32Array(N * 3);
+  if (!reduced) for (let i = 0; i < N; i++) { if (kind[i] > 1.5) continue; // start as a loose cloud and gather in
+    off[i * 3] = (Math.random() - .5) * 12; off[i * 3 + 1] = (Math.random() - .5) * 7 + 1.5; off[i * 3 + 2] = (Math.random() - .5) * 5; }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(rest, 3));
+  const offAttr = new THREE.BufferAttribute(off, 3); offAttr.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aOff', offAttr);
+  geo.setAttribute('aNormal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 4)); geo.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30);
+
+  const uni = { uTime: { value: 0 }, uSize: { value: small ? 30 : 26 }, uPix: { value: dpr } };
   const mat = new THREE.ShaderMaterial({ uniforms: uni, transparent: true, depthWrite: false,
     vertexShader: `
-      uniform float uTime, uSize, uPix, uGather; uniform vec3 uTrail[${T}]; uniform vec3 uTrailV[${T}]; uniform float uTrailS[${T}];
-      attribute vec4 aRand; attribute vec3 aNormal; attribute float aKind;
+      uniform float uTime, uSize, uPix;
+      attribute vec4 aRand; attribute vec3 aNormal, aOff; attribute float aKind;
       varying float vLight; varying float vAlpha; varying float vRed;
       void main() {
         vec3 p = position; vAlpha = 1.0;
         if (aKind > 1.5) { float t = fract(uTime * (.12 + .1 * aRand.x) + aRand.y); p.y -= t * 3.4; p.x += sin(t * 5.0 + aRand.z * 6.28) * .06; p.z += cos(t * 4.0 + aRand.w * 6.28) * .05; vAlpha = (1.0 - t) * .8; }
-        p += aNormal * sin(uTime * 1.2 + aRand.w * 40.0) * .008;
-        // gathering out of a loose cloud
-        float gth = clamp(uGather * 1.6 - aRand.x * .6, 0.0, 1.0); gth = gth * gth * (3.0 - 2.0 * gth);
-        vec3 cloud = (aRand.xyz - .5) * vec3(11.0, 7.0, 6.0) + vec3(0.0, 1.5, 0.0);
-        p = mix(cloud, p, gth);
-        vec4 wp = modelMatrix * vec4(p, 1.0);
-        vec3 off = vec3(0.0);
-        for (int i = 0; i < ${T}; i++) {
-          float s = uTrailS[i];
-          if (s < .01) continue;
-          vec2 d = wp.xy - uTrail[i].xy; float dist = length(d);
-          float f = s * smoothstep(1.25, 0.0, dist);
-          vec3 away = normalize(vec3(d, (aRand.z - .5) * 1.6) + 1e-4);
-          off += (away * 1.5 + uTrailV[i] * 2.6 + vec3(0.0, .25, 0.0)) * f * (.35 + aRand.x * 1.1);
-        }
-        wp.xyz += off;
-        vec4 mv = viewMatrix * wp;
+        p += aNormal * sin(uTime * 1.1 + aRand.w * 40.0) * .006;
+        p += aOff;
+        vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = uSize * (.45 + aRand.y * .9) * uPix / -mv.z;
-        vec3 n = normalize(mat3(modelMatrix) * aNormal);
-        vLight = .28 + .8 * max(dot(n, normalize(vec3(-.55, .75, .6))), 0.0) + .18 * aRand.z + min(length(off), 1.0) * .35;
+        float moved = min(length(aOff), 1.5);
+        gl_PointSize = uSize * (.45 + aRand.y * .9) * uPix / -mv.z * (1.0 - moved * .12);
+        vLight = .26 + .82 * max(dot(aNormal, normalize(vec3(-.55, .75, .6))), 0.0) + .16 * aRand.z + moved * .35;
         vRed = step(.988, aRand.w);
       }`,
     fragmentShader: `
       varying float vLight; varying float vAlpha; varying float vRed;
       void main() {
         vec2 c = gl_PointCoord - .5; float d = length(c); if (d > .5) discard;
-        float a = smoothstep(.5, .15, d) * vAlpha;
-        vec3 sand = vec3(.88, .84, .77) * vLight;
+        float a = smoothstep(.5, .12, d) * vAlpha;
+        vec3 sand = vec3(.9, .85, .76) * vLight;
         vec3 col = mix(sand, vec3(.93, .16, .11) * (.7 + vLight * .5), vRed);
         gl_FragColor = vec4(col, a);
       }` });
   const gate = new THREE.Points(geo, mat); scene.add(gate);
 
-  // ---- the trail the cursor leaves ----
-  const trail = uni.uTrail.value, trailV = uni.uTrailV.value, trailS = uni.uTrailS.value;
-  let head = 0, lastP = null, touched = false;
+  // ---- the cursor in world space (on the plane through the gate) ----
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
-  const push = (cx, cy) => {
-    const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(ndc, camera); if (!ray.ray.intersectPlane(plane, hit)) return;
-    const v = lastP ? hit.clone().sub(lastP) : new THREE.Vector3(); if (v.length() > .7) v.setLength(.7);
-    if (lastP && hit.distanceTo(lastP) < .06) return;
-    trail[head].copy(hit); trailV[head].copy(v); trailS[head] = 1; head = (head + 1) % T; lastP = hit.clone();
-  };
+  const cur = { x: 99, y: 99, px: 99, py: 99, vx: 0, vy: 0, on: false };
+  let touched = false;
+  const aim = (cx, cy) => { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera); if (ray.ray.intersectPlane(plane, hit)) { cur.x = hit.x; cur.y = hit.y; cur.on = true; } };
   if (!reduced) {
-    stage.addEventListener('pointermove', e => { touched = true; push(e.clientX, e.clientY); });
-    stage.addEventListener('pointerleave', () => { lastP = null; });
+    stage.addEventListener('pointermove', e => { touched = true; aim(e.clientX, e.clientY); });
+    stage.addEventListener('pointerleave', () => { cur.on = false; });
   }
+
+  // ---- physics: grains the cursor passes through are caught and stream along its path ----
+  // Each caught grain follows the point where the cursor was a moment ago (its own lag, 0 to 0.6 s),
+  // so the caught sand lays itself out along the cursor's path as a ribbon. After about a second it
+  // lets go and a soft spring brings it home. A cursor that is not moving catches nothing.
+  const RAD = small ? .62 : .5, K = 2.2, DAMP = 2.0, BINS = 16, LAG = .6;
+  const cap = new Float32Array(N).fill(-1), lagBin = new Uint8Array(N), hold = new Float32Array(N), jx = new Float32Array(N), jy = new Float32Array(N), eligible = new Uint8Array(N);
+  for (let i = 0; i < N; i++) { lagBin[i] = Math.min(BINS - 1, rnd[i * 4 + 1] * BINS | 0); hold[i] = .75 + Math.random() * .5; jx[i] = (Math.random() - .5) * .32; jy[i] = (Math.random() - .5) * .32; eligible[i] = Math.random() < .85 ? 1 : 0; }
+  const hist = []; const tx = new Float32Array(BINS), ty = new Float32Array(BINS);
+  const at = (tq, k) => { // where the cursor was at time tq
+    if (!hist.length) return;
+    let i = hist.length - 1; while (i > 0 && hist[i].t > tq) i--;
+    const h0 = hist[i], h1 = hist[Math.min(i + 1, hist.length - 1)]; const span = h1.t - h0.t;
+    const a = span > 1e-6 ? Math.min(1, Math.max(0, (tq - h0.t) / span)) : 0;
+    tx[k] = h0.x + (h1.x - h0.x) * a; ty[k] = h0.y + (h1.y - h0.y) * a; };
+  let simT = 0, anyHeld = false;
+  const step = (dt, sx, sy, ex, ey, moving) => {
+    simT += dt;
+    if (moving) { hist.push({ t: simT, x: ex, y: ey }); while (hist.length > 2 && hist[0].t < simT - LAG - .15) hist.shift(); }
+    if (anyHeld || moving) for (let k = 0; k < BINS; k++) at(simT - k / (BINS - 1) * LAG, k);
+    const segx = ex - sx, segy = ey - sy, seg2 = Math.max(segx * segx + segy * segy, 1e-8), R2 = RAD * RAD;
+    const damp = Math.exp(-DAMP * dt), hdamp = Math.exp(-9 * dt), pull = 38 * dt;
+    anyHeld = false;
+    for (let i = 0; i < N; i++) {
+      if (kind[i] > 1.5) continue;
+      const j = i * 3;
+      let ox = off[j], oy = off[j + 1], oz = off[j + 2], vx = vel[j], vy = vel[j + 1], vz = vel[j + 2];
+      const px = rest[j] + ox, py = rest[j + 1] + oy;
+      if (moving && cap[i] < 0 && eligible[i]) {
+        let t = ((px - sx) * segx + (py - sy) * segy) / seg2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = px - (sx + segx * t), dy = py - (sy + segy * t);
+        if (dx * dx + dy * dy < R2) cap[i] = simT;
+      }
+      if (cap[i] >= 0 && simT - cap[i] > hold[i]) cap[i] = -1;
+      if (cap[i] >= 0) {
+        anyHeld = true; const k = lagBin[i];
+        vx = (vx + (tx[k] + jx[i] - px) * pull) * hdamp; vy = (vy + (ty[k] + jy[i] - py) * pull) * hdamp;
+        vz = (vz + ((rnd[i * 4 + 2] - .5) * .5 - oz) * pull * .5) * hdamp;
+      } else {
+        vx = (vx - ox * K * dt) * damp; vy = (vy - oy * K * dt) * damp; vz = (vz - oz * K * dt) * damp;
+      }
+      off[j] = ox + vx * dt; off[j + 1] = oy + vy * dt; off[j + 2] = oz + vz * dt; vel[j] = vx; vel[j + 1] = vy; vel[j + 2] = vz;
+    }
+  };
+  // advance by a real time span in sub-steps of at most 1/60 s
+  const advance = (span) => {
+    const on = cur.on && cur.px < 90, speed = on ? Math.hypot(cur.x - cur.px, cur.y - cur.py) / span : 0, moving = on && speed > .8;
+    const n = Math.min(6, Math.ceil(span / (1 / 60))), h = span / n;
+    for (let k = 0; k < n; k++) {
+      const a = k / n, b = (k + 1) / n;
+      step(h, on ? cur.px + (cur.x - cur.px) * a : 0, on ? cur.py + (cur.y - cur.py) * a : 0, on ? cur.px + (cur.x - cur.px) * b : 0, on ? cur.py + (cur.y - cur.py) * b : 0, moving);
+    }
+    cur.px = cur.on ? cur.x : 99; cur.py = cur.on ? cur.y : 99;
+    offAttr.needsUpdate = true;
+  };
 
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.position.z = w / h < 1 ? 15.5 : 11; camera.fov = w / h < 1 ? 52 : 34;
-    if (w / h > 1.2) camera.setViewOffset(w, h, -w * .1, -h * .06, w, h); else if (w / h < 1) camera.setViewOffset(w, h, 0, h * .1, w, h); else camera.clearViewOffset();
+    if (w / h > 1.2) camera.setViewOffset(w, h, -w * .1, h * .05, w, h); else if (w / h < 1) camera.setViewOffset(w, h, 0, h * .1, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
 
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
-  let raf = 0, visible = false, last = performance.now(), time = 0, seen = 0, ghostAt = 2.2;
+  // the camera drifts a touch with the pointer; the gate itself stays put, like a statue
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  addEventListener('pointermove', e => { look.tx = e.clientX / innerWidth - .5; look.ty = e.clientY / innerHeight - .5; }, { passive: true });
+
+  let raf = 0, visible = false, last = performance.now(), time = 0, seen = 0, ghostAt = 3.2;
+  // until someone tries it, a ghost hand stirs an S through the gate every few seconds
+  const ghost = k => { const e = k * k * (3 - 2 * k); cur.x = -2.8 + e * 5; cur.y = Math.sin(e * Math.PI * 2) * .85 + .1; cur.on = true; };
   const loop = now => {
-    const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt; seen += dt;
+    const dt = Math.min(.1, Math.max(1 / 240, (now - last) / 1000)); last = now; time += dt; seen += dt;
     uni.uTime.value = time;
-    if (!reduced) uni.uGather.value = Math.min(1, uni.uGather.value + dt / 2.6);
-    for (let i = 0; i < T; i++) trailS[i] *= Math.pow(.38, dt);
-    // a ghost hand sweeps through until someone tries it
-    if (!reduced && !touched && seen > ghostAt) {
-      const k = (seen - ghostAt) / 1.3;
-      if (k > 1) { ghostAt = seen + 4.5; lastP = null; }
-      else { const r = canvas.getBoundingClientRect(); push(r.left + r.width * (.42 + k * .5), r.top + r.height * (.35 + Math.sin(k * Math.PI) * .25)); }
+    if (!reduced) {
+      if (!touched && seen > ghostAt) { const k = (seen - ghostAt) / 1.7; if (k > 1) { ghostAt = seen + 5; cur.on = false; cur.px = 99; } else ghost(k); }
+      advance(dt);
+      look.x += (look.tx - look.x) * .04; look.y += (look.ty - look.y) * .04;
+      camera.position.x = look.x * .5; camera.position.y = -look.y * .3; camera.lookAt(look.x * .2, -look.y * .1, 0);
     }
-    mouse.x += (mouse.tx - mouse.x) * .04; mouse.y += (mouse.ty - mouse.y) * .04;
-    gate.rotation.y = (reduced ? -.3 : Math.sin(time * .22) * .38 - .18) + mouse.x * .3;
-    gate.rotation.x = .1 + mouse.y * .15;
     if (failed) return;
     renderer.render(scene, camera); stage.classList.add('is-live');
     raf = visible && !reduced ? requestAnimationFrame(loop) : 0;
