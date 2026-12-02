@@ -14,7 +14,7 @@ function start() {
   if (!(canvas.getContext('webgl2') || canvas.getContext('webgl'))) return;
   stage.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
-  const dpr = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(dpr);
+  const dpr = Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2); renderer.setPixelRatio(dpr);
   let failed = false; renderer.debug.onShaderError = () => { failed = true; canvas.remove(); };
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 11);

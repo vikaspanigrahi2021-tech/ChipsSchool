@@ -160,6 +160,8 @@ async function tapeOut() {
 }
 btn.addEventListener('click', tapeOut);
 refresh();
-('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(cost);
+// read the cost only when the lab comes near the screen, so visitors who never reach it make no RPC calls
+const costIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { costIO.disconnect(); cost(); } }, { rootMargin: '400px 0px' });
+costIO.observe(box);
 }
 }

@@ -13,7 +13,7 @@ function start() {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const gl2 = canvas.getContext('webgl2'); if (!gl2) return; // float targets need WebGL2; the drawing stays as an image
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl2, antialias: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2));
   let failed = false; renderer.debug.onShaderError = () => { failed = true; canvas.remove(); stage.classList.remove('is-live'); };
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadGeo = new THREE.PlaneGeometry(2, 2);
   const vert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';

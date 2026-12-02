@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#cfcecb">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/BodoniModa.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="fonts/Montserrat.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/BodoniModa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.replace('no-js','js')</script>
 <link rel="stylesheet" href="css/site.css">
 </head>
@@ -289,7 +289,9 @@ if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>impo
   const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}},{rootMargin:'0px 100% 0px 0px'});io.observe(st)}
 const dt=document.querySelector('[data-die3d]');
 if(dt&&!(navigator.connection&&navigator.connection.saveData)){const io2=new IntersectionObserver(([e])=>{if(e.isIntersecting){io2.disconnect();import('./js/die3d.js')}},{rootMargin:'120% 0px'});io2.observe(dt)}
-const lazy=(sel,src)=>{const el=document.querySelector(sel);if(!el||(navigator.connection&&navigator.connection.saveData))return;const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();import(src)}},{rootMargin:'100% 0px'});o.observe(el)};
+const idle=f=>('requestIdleCallback' in window)?requestIdleCallback(f,{timeout:1500}):setTimeout(f,300);
+/* heavy 3D waits for the page to finish loading and the main thread to be idle, so text and taps come first on phones */
+const lazy=(sel,src)=>{const el=document.querySelector(sel);if(!el||(navigator.connection&&navigator.connection.saveData))return;const go=()=>{const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();idle(()=>import(src))}},{rootMargin:'100% 0px'});o.observe(el)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})};
 lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js');
 </script>
 </body>

@@ -44,7 +44,11 @@ so it can also be hosted on chain with DeWEB.
 
 Editorial look modelled on venus-story.com:
 - Colours: paper `#cfcecb`, ink `#0b0b0b`, bone `#f0efed`, red `#e3241b`. The blueprint section uses `#1c4694`.
-- Type: Bodoni Moda (display, italic for accents), Montserrat, JetBrains Mono. Self-hosted WOFF subsets.
+- Type: Bodoni Moda (display, italic for accents), Montserrat, JetBrains Mono. Self-hosted WOFF2 subsets
+  (converted from WOFF with fontTools, Dec 2026).
+- Phones: `vendor/three.*.js` is the r188dev build minified with rjsmin (licence header kept; shaders are
+  `\n` strings, so minifying is safe). 3D canvases cap the pixel ratio at 1.5 under 760 px wide; home 3D
+  modules import only after `load` and an idle callback; the tape-out cost RPC runs only when the lab is near.
 - A left vertical rail shows the current chapter in a red block. `data-chapter` on sections feeds it,
   and `data-dark` turns the rail dark.
 

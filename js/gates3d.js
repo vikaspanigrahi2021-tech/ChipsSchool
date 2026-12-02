@@ -12,7 +12,7 @@ function start() {
   if (!(canvas.getContext('webgl2') || canvas.getContext('webgl'))) return;
   stage.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   let failed = false; renderer.debug.onShaderError = () => { failed = true; canvas.remove(); };
 
   const RED = new THREE.Color(0xe3241b), GREY = new THREE.Color(0x3b3b3b), BONE = new THREE.Color(0xf0efed);
