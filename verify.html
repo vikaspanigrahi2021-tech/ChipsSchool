@@ -44,7 +44,8 @@
           <div class="field"><label for="lvl">Level to check against</label><select id="lvl" name="lvl"><option value="not">01 · NOT</option><option value="and">02 · AND</option><option value="or">03 · OR</option><option value="xor" selected>04 · XOR</option><option value="half">05 · Half adder</option><option value="mux">06 · Multiplexer</option><option value="full">07 · Full adder</option><option value="mem">08 · 1-bit memory</option></select></div>
           <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Check on X Layer <i class="arr" aria-hidden="true"></i></button></div>
         </form>
-        <div class="result" id="result" aria-live="polite"></div>
+        <p class="visually-hidden" id="vstatus" role="status"></p>
+        <div class="result" id="result" tabindex="-1"></div>
       </div>
     </div>
   </section>

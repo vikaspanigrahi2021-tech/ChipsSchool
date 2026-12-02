@@ -100,7 +100,7 @@ $('share').onclick=async()=>{const u=location.origin+location.pathname+'?c='+cur
 $('tt').onclick=e=>{const r=e.target.closest('[data-r]');if(r){selRow=+r.dataset.r;render()}};
 new ResizeObserver(()=>draw(grade())).observe($('sch'));
 setLevel(cur);selRow=1;render();
-$('restore').onclick=()=>{const bak=save.bak&&save.bak[cur.id];if(!bak)return;gates=bak.map(g=>({...g}));delete save.bak[cur.id];render();$('rule').textContent='Your own '+cur.name+' circuit is back.'};
+$('restore').onclick=()=>{const bak=save.bak&&save.bak[cur.id];if(!bak)return;gates=bak.map(g=>({...g}));delete save.bak[cur.id];render();$('share').focus();$('rule').textContent='Your own '+cur.name+' circuit is back.'};
 if(window.__shared){const lv=window.__shared;$('rule').textContent='Opened a shared '+lv.name+' circuit.'+(save.bak&&save.bak[lv.id]?' Your own one is kept: use Restore my circuit.':'')}
 
 

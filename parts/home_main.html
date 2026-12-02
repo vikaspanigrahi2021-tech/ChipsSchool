@@ -90,7 +90,7 @@
             <div class="lab-gates">
               <div id="gates" style="display:grid;gap:8px"></div>
               <div class="lab-tools"><button type="button" id="addNand">Add NAND</button><button type="button" id="addLatch">Add LATCH</button><button type="button" id="hint">Show hint</button><button type="button" id="reset">Clear circuit</button><button type="button" id="share">Copy link</button><button type="button" id="restore" hidden>Restore my circuit</button></div>
-              <p class="lab-rule" id="rule"></p>
+              <p class="lab-rule" id="rule" role="status"></p>
             </div>
           </div>
           <div class="lab-side">
@@ -99,20 +99,21 @@
             <p class="lab-hex" id="hex"></p>
             <p class="lab-chain" id="labChain" hidden></p>
             <div class="lab-tape" id="tape" data-cpu="{{CPU}}">
-              <button type="button" id="tapeBtn" disabled>Tape out on X Layer</button>
+              <button type="button" id="tapeBtn" disabled aria-describedby="tapeMsg tapeCost">Tape out on X Layer</button>
               <p class="lab-tape-msg" id="tapeMsg" aria-live="polite">Pass the level to tape it out with your wallet.</p>
               <p class="lab-tape-cost" id="tapeCost"></p>
               <details class="lab-tape-to" id="tapeTo">
                 <summary>Tape out to another processor</summary>
                 <label for="tapeCpu">Any TapeOut processor on X Layer</label>
-                <input id="tapeCpu" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="tapeCpuHelp">
+                <input id="tapeCpu" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="tapeCpuHelp tapeMsg">
                 <small id="tapeCpuHelp">The factory confirms the address is a TapeOut processor before anything is sent.</small>
               </details>
             </div>
             <div class="lab-cert" id="cert">
               <p class="lab-cert-prog" id="certProg"></p>
+              <p class="visually-hidden" id="certStatus" role="status"></p>
               <div class="lab-cert-row" id="certRow" hidden>
-                <label class="visually-hidden" for="certName">Name on the certificate</label>
+                <label for="certName">Name on the certificate</label>
                 <input id="certName" maxlength="40" autocomplete="name" placeholder="Your name">
                 <button type="button" id="certBtn">Get your certificate</button>
               </div>

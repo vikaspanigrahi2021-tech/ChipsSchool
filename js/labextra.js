@@ -60,6 +60,7 @@ function cert() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b);
     a.download = 'chipschool-certificate.png'; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    const s = document.getElementById('certStatus'); if (s) s.textContent = 'Certificate saved as chipschool-certificate.png.';
   }, 'image/png');
 }
 btn.addEventListener('click', () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(cert));

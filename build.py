@@ -363,7 +363,8 @@ def page_verify():
           <div class="field"><label for="lvl">Level to check against</label><select id="lvl" name="lvl">{opts}</select></div>
           <div class="btn-row"><button class="btn" type="submit" style="color:var(--bone)">Check on X Layer <i class="arr" aria-hidden="true"></i></button></div>
         </form>
-        <div class="result" id="result" aria-live="polite"></div>
+        <p class="visually-hidden" id="vstatus" role="status"></p>
+        <div class="result" id="result" tabindex="-1"></div>
       </div>
     </div>
   </section>

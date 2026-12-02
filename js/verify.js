@@ -13,7 +13,8 @@ const LV = {
 };
 const decTwo = h => { h = h.slice(2); const part = k => { const off = parseInt(h.slice(k * 64, k * 64 + 64), 16) * 2, len = parseInt(h.slice(off, off + 64), 16); const d = h.slice(off + 64, off + 64 + len * 2); const o = []; for (let i = 0; i < d.length; i += 2) o.push(parseInt(d.slice(i, i + 2), 16)); return o; }; return [part(0), part(1)]; };
 const RPC = 'https://rpc.xlayer.tech';
-const form = document.getElementById('vform'), out = document.getElementById('result');
+const form = document.getElementById('vform'), out = document.getElementById('result'), vstatus = document.getElementById('vstatus');
+const status = s => { if (vstatus) vstatus.textContent = s; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = h => h.replace(/^0x/, '').padStart(64, '0'), num = n => pad(BigInt(n).toString(16));
 const hx = b => b.map(x => x.toString(16).padStart(2, '0')).join('');
@@ -39,7 +40,9 @@ const showErr = (id, on) => { const f = document.getElementById(id), e = documen
   if (q.get('cpu')) form.cpu.value = q.get('cpu'); if (q.get('id')) form.cid.value = q.get('id');
   if (q.get('lvl') && LV[q.get('lvl')]) form.lvl.value = q.get('lvl');
   if (q.get('cpu') && q.get('id')) setTimeout(() => form.requestSubmit(), 0); }
+let fromExample = false;
 document.querySelectorAll('[data-ex-cpu]').forEach(b => b.addEventListener('click', () => {
+  fromExample = true;
   form.cpu.value = b.dataset.exCpu; form.cid.value = b.dataset.exId; form.lvl.value = b.dataset.exLvl;
   form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   form.requestSubmit();
@@ -50,7 +53,7 @@ form.addEventListener('submit', async e => {
   const badCpu = !/^0x[0-9a-fA-F]{40}$/.test(cpu), badId = !/^\d+$/.test(cid);
   showErr('cpu', badCpu); showErr('cid', badId);
   if (badCpu) return form.cpu.focus(); if (badId) return form.cid.focus();
-  out.innerHTML = '<p class="verdict">Asking X Layer…</p>';
+  out.innerHTML = '<p class="verdict">Asking X Layer…</p>'; status('Asking X Layer…');
   const n = lv.ins.length, rows = []; let bad = 0;
   try {
     if (lv.seq) {
@@ -71,12 +74,16 @@ form.addEventListener('submit', async e => {
     }
   } catch (err) {
     const m = String(err && err.message || err);
+    status('The check could not reach that circuit.');
     out.innerHTML = `<p class="verdict">The check could not reach that circuit.</p><p class="small">${/fetch|network|Failed/i.test(m) ? 'This page could not reach X Layer from here. Open ChipSchool from its own address, or in a browser with a wallet, and try again.' : 'X Layer answered: ' + esc(m) + '. Check the processor address and that the circuit ID exists on it.'}</p>`;
+    if (fromExample) { fromExample = false; out.focus({ preventScroll: true }); }
     return;
   }
   const head = [...(lv.seq ? ['Beat'] : []), ...lv.ins, ...lv.outs.map(o => o + ' on chain'), 'Want'];
   const unit = lv.seq ? 'beats' : 'inputs';
+  status(bad ? `Circuit ${cid} disagrees on ${bad} of ${rows.length} ${unit}.` : `Circuit ${cid} matches all ${rows.length} ${unit}.`);
   out.innerHTML = `<p class="verdict">${bad ? `Circuit ${esc(cid)} disagrees on ${bad} of ${rows.length} ${unit}.` : `Circuit ${esc(cid)} matches all ${rows.length} ${unit}.`}</p>
   <table class="tt"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.beat ? `<td>${r.beat}</td>` : ''}${r.v.map(b => `<td class="${b ? 'one' : ''}">${b}</td>`).join('')}${r.got.map(b => `<td class="${r.ok ? (b ? 'one' : '') : ''}" style="${r.ok ? '' : 'text-decoration:underline'}">${b}</td>`).join('')}<td>${r.want.join('')}</td></tr>`).join('')}</tbody></table>`;
+  if (fromExample) { fromExample = false; out.focus({ preventScroll: true }); }
 });
 }

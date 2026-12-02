@@ -175,7 +175,7 @@ main, footer { margin-left: var(--rail); }
 .lab-verdict { font: italic 400 22px/1.25 var(--serif); margin: 18px 0 8px; }
 .lab-hex { font: 11px/1.6 var(--mono); word-break: break-all; color: var(--l-mute); margin: 0; }
 .lab-tape { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--l-line); }
-.lab-tape button { font: 500 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; min-height: 44px; padding: 0 18px; border: 1px solid var(--red); background: var(--red); color: var(--bone); cursor: pointer; transition: opacity .3s; }
+.lab-tape button { font: 500 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; min-height: 44px; padding: 0 18px; border: 1px solid #c81e16; background: #c81e16; color: #fff; cursor: pointer; transition: opacity .3s; }
 .lab-tape button:disabled { background: none; border-color: var(--l-line); color: var(--l-mute); cursor: not-allowed; }
 .lab-tape-msg { font: 12px/1.6 var(--sans); color: var(--l-mute); margin: 10px 0 0; overflow-wrap: anywhere; }
 .lab-tape.busy .lab-tape-msg { color: var(--l-ink); }
@@ -183,17 +183,19 @@ main, footer { margin-left: var(--rail); }
 .lab-tape-cost { font: 11px/1.6 var(--sans); color: var(--l-mute); margin: 8px 0 0; }
 .lab-tape-to { margin-top: 10px; font: 12px/1.5 var(--sans); color: var(--l-mute); }
 .lab-tape-to summary { cursor: pointer; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; font-weight: 500; min-height: 32px; display: flex; align-items: center; }
-.lab-tape-to label { display: block; margin: 8px 0 6px; }
+.lab-tape-to label, .lab-cert label { display: block; margin: 8px 0 6px; font: 12px/1.5 var(--sans); color: var(--l-mute); }
+.lab-tape button[aria-disabled="true"] { opacity: .6; cursor: progress; }
 .lab-tape-to input, .lab-cert input { width: 100%; box-sizing: border-box; min-height: 40px; padding: 0 10px; border: 1px solid var(--l-line); background: none; color: var(--l-ink); font: 12px/1 var(--mono); }
 .lab-tape-to input:focus, .lab-cert input:focus { outline: 1px solid var(--red); border-color: var(--red); }
 .lab-tape-to small { display: block; margin-top: 6px; font-size: 11px; }
 .lab-chain { margin: 14px 0 0; padding: 12px 14px; border-left: 2px solid var(--red); background: var(--l-fill); font: 12px/1.6 var(--sans); color: var(--l-ink); overflow-wrap: anywhere; }
-.lab-chain a { color: var(--red); }
+.lab-chain a { color: #ff6a5f; }
 .lab-tools button[hidden] { display: none; }
 .lab-cert { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--l-line); }
 .lab-cert-prog { position: relative; margin: 0; padding-bottom: 10px; font: 12px/1.6 var(--sans); color: var(--l-mute); }
 .lab-cert-prog::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--p, 0) * 100%); background: var(--red); transition: width .6s; }
-.lab-cert-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
+.lab-cert-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l l" "i b"; gap: 0 8px; margin-top: 12px; }
+.lab-cert-row label { grid-area: l; } .lab-cert-row input { grid-area: i; } .lab-cert-row button { grid-area: b; }
 .lab-cert-row[hidden] { display: none; }
 .lab-cert button { font: 500 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; min-height: 40px; padding: 0 14px; border: 1px solid var(--l-ink); background: none; color: var(--l-ink); cursor: pointer; }
 .lab-cert button:hover { border-color: var(--red); color: var(--red); }
@@ -329,8 +331,9 @@ main, footer { margin-left: var(--rail); }
 .signals .out { border-color: var(--red); }
 .examples { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .examples button { width: 100%; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "n b a" "n m a"; align-items: center; column-gap: 18px; row-gap: 4px; padding: 18px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; cursor: pointer; transition: color .3s, padding .4s; }
-.examples button:hover, .examples button:focus-visible { color: var(--red); padding-left: 8px; }
-.examples .ex-n { grid-area: n; font: 400 34px/1 var(--serif); color: var(--red); }
+.examples button:hover, .examples button:focus-visible { color: #b01810; padding-left: 8px; }
+.examples button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.examples .ex-n { grid-area: n; font: 400 34px/1 var(--serif); color: #b01810; }
 .examples b { grid-area: b; font: 500 13px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 .examples .ex-m { grid-area: m; font: 12px/1.5 var(--mono); color: var(--mute); overflow-wrap: anywhere; }
 .examples .arr { grid-area: a; }

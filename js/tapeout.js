@@ -27,7 +27,7 @@ const big = h => BigInt(h && h !== '0x' ? h : 0);
 const fmt = (v, d) => { const s = v.toString().padStart(d + 1, '0'); const i = s.slice(0, -d) || '0', f = s.slice(-d).replace(/0+$/, ''); return f ? i + '.' + f : i; };
 const eth = (method, params = []) => window.ethereum.request({ method, params });
 const call = (to, data) => eth('eth_call', [{ to, data }, 'latest']);
-const say = (html, busy) => { msg.innerHTML = html; box.classList.toggle('busy', !!busy); };
+const say = (html, busy) => { if (msg.innerHTML !== html) msg.innerHTML = html; box.classList.toggle('busy', !!busy); };  // unchanged text is not re-announced
 let state = window.ChipLab || null, running = false;
 
 /* Live cost, read from the chain with no wallet: the tape-out fee of the target processor (or a reference one,
@@ -64,13 +64,14 @@ async function pickCpu() {
   const v = cpuIn.value.trim();
   cpuOk = false; btn.disabled = true;  // no tape-out to the old target while the new one is being checked
   if (!v) { CPU = HOME; cpuOk = !!HOME; refresh(); cost(); return; }
-  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { cpuOk = false; refresh(); say('Write the processor address as 0x followed by 40 hex characters.'); return; }
+  cpuIn.removeAttribute('aria-invalid');
+  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { cpuOk = false; cpuIn.setAttribute('aria-invalid', 'true'); refresh(); say('Write the processor address as 0x followed by 40 hex characters.'); return; }
   say('Asking the TapeOut factory about that address…');
   try {
     const ok = big(await rpc(FACTORY, '0x5f5a364f' + pad(v))) === 1n;
     if (cpuIn.value.trim() !== v) return;  // the field changed while we asked; its own check decides
     cpuOk = ok; CPU = v;
-    refresh(); if (!cpuOk) say('The TapeOut factory did not make that address, so the lab will not send to it.'); else cost();
+    refresh(); if (!cpuOk) { cpuIn.setAttribute('aria-invalid', 'true'); } if (!cpuOk) say('The TapeOut factory did not make that address, so the lab will not send to it.'); else cost();
   } catch (e) { if (cpuIn.value.trim() !== v) return; cpuOk = false; refresh(); say('Could not reach X Layer to check that address. Try again.'); }
 }
 cpuIn && cpuIn.addEventListener('change', pickCpu);
@@ -105,10 +106,11 @@ async function chain() {
 }
 
 async function tapeOut() {
+  if (running) return;
   if (!window.ethereum) { say('Tape-out needs a wallet in this browser, such as OKX Wallet.'); return; }
   const snap = { ...state, bytes: [...state.bytes] };
   const CPU = cpuTarget();  // fixed for the whole flow, even if the field is edited
-  running = true; btn.disabled = true; if (cpuIn) cpuIn.disabled = true;
+  running = true; btn.setAttribute('aria-disabled', 'true'); if (cpuIn) cpuIn.disabled = true;  // keeps focus on the button
   try {
     say('Connecting your wallet…', true);
     const [me] = await eth('eth_requestAccounts');
@@ -154,7 +156,7 @@ async function tapeOut() {
   } catch (e) {
     const m = String(e && (e.message || e.reason) || e);
     say(e && e.code === 4001 ? 'You cancelled in the wallet. Nothing more was sent.' : esc(m.slice(0, 220)));
-  } finally { running = false; if (cpuIn) cpuIn.disabled = false; btn.disabled = !(cpuOk && state && state.ok); }
+  } finally { running = false; btn.removeAttribute('aria-disabled'); if (cpuIn) cpuIn.disabled = false; btn.disabled = !(cpuOk && state && state.ok); }
 }
 btn.addEventListener('click', tapeOut);
 refresh();
