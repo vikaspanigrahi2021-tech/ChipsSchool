@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds every ChipSchool page from shared parts, so the head, rail, menu and footer stay identical."""
-import re, html, pathlib
+import re, html, json, pathlib
 ROOT = pathlib.Path(__file__).parent
 
 # The ChipSchool processor on X Layer. Empty until it is created through the factory (see processor.html);
@@ -182,6 +182,8 @@ def toc(link_prefix="levels.html#"):
 # ---------------- pages ----------------
 def page_home():
     main = (ROOT / "parts" / "home_main.html").read_text(encoding="utf-8").replace("{{CPU}}", CPU_ADDR)
+    ex = json.dumps({lv: dict(cpu=c, id=cid, gates=g, name=nm) for lv, c, cid, g, nm in EXAMPLES}, separators=(",", ":"))
+    main = main.replace('id="labChain"', f'id="labChain" data-ex="{html.escape(ex)}"', 1)
     levels_sec = f'''
   <section class="sec" id="curriculum" data-chapter="Levels" aria-labelledby="levels-h">
     <div class="sec-head">
@@ -231,7 +233,7 @@ lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js'
 </script>
 '''
     return (head("ChipSchool: chip design lessons on X Layer", "Eight browser levels from NOT to a full adder, wired from NAND gates. Tape each circuit out on X Layer, where eval() grades it.")
-            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n' + chip))
+            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n<script src="js/labextra.js"></script>\n' + chip))
 
 def page_levels():
     chapters = ""

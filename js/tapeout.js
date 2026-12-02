@@ -8,8 +8,12 @@
 {
 const box = document.getElementById('tape');
 if (box) {
-const CPU = (box.dataset.cpu || '').trim();
+const HOME = (box.dataset.cpu || '').trim();
+let CPU = HOME, cpuOk = !!HOME;
 const btn = document.getElementById('tapeBtn'), msg = document.getElementById('tapeMsg');
+const costEl = document.getElementById('tapeCost'), cpuIn = document.getElementById('tapeCpu');
+const FACTORY = '0x1f09DAeFA827f02CBb40967cc91b259763760761', REF_CPU = '0x82a4e3c07fa0a95aaca99c2296986416dbe08f17';
+const rpc = async (to, data) => { const r = await fetch('https://rpc.xlayer.tech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to, data }, 'latest'] }) }); const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result; };
 const CHAIN = '0xc4', EXPLORER = 'https://www.oklink.com/xlayer';
 const S = { transistors: '0x6fbd1719', fee: '0xadfb2b69', tapeout: '0x7bd3ac1d', mint: '0x1b2ef1ca', mintPrice: '0x6817c76c',
   protocolFee: '0xb0e21e8a', bem: '0x65bcc02b', bal1155: '0x00fdd58e', bal20: '0x70a08231', allowance: '0xdd62ed3e', approve: '0x095ea7b3', decimals: '0x313ce567' };
@@ -26,9 +30,51 @@ const call = (to, data) => eth('eth_call', [{ to, data }, 'latest']);
 const say = (html, busy) => { msg.innerHTML = html; box.classList.toggle('busy', !!busy); };
 let state = window.ChipLab || null, running = false;
 
+/* Live cost, read from the chain with no wallet: the tape-out fee of the target processor (or a reference one,
+   they share the factory default) and the protocol fee each mint call takes, in BEM. */
+/* Two transistor-contract versions are live: current ones take the mint fee in the BEM token (ERC-20, needs an
+   approve); early ones have no BEM() and take it in OKB as msg.value. */
+async function fees(cpu, read) {
+  const tr = addr(await read(cpu, S.transistors));
+  const [tapeFee, price, pFee] = (await Promise.all([read(cpu, S.fee), read(tr, S.mintPrice), read(tr, S.protocolFee)])).map(big);
+  let bem = null, dec = 18, unit = 'OKB';
+  try { const b = await read(tr, S.bem); if (b && b.length >= 42) { bem = addr(b); dec = Number(big(await read(bem, S.decimals))); unit = 'BEM'; } } catch (e) {}
+  return { tr, tapeFee, price, pFee, bem, dec, unit };
+}
+/* Run each transaction as a free eth_call first, so a revert shows its reason before the wallet asks to pay gas. */
+async function preflight(from, to, data, value, label) {
+  try { await eth('eth_call', [{ from, to, data, ...(value ? { value: '0x' + value.toString(16) } : {}) }, 'latest']); }
+  catch (e) {
+    const raw = String((e && (e.data && (e.data.data || e.data) || e.message)) || e);
+    const m = raw.match(/08c379a0[0-9a-f]{64}([0-9a-f]{64})([0-9a-f]*)/i);  // Error(string): offset, length, text
+    let why = '';
+    if (m) why = (m[2].slice(0, parseInt(m[1], 16) * 2).match(/../g) || []).map(x => String.fromCharCode(parseInt(x, 16))).join('');
+    else if (/execution reverted:\s*(.+)/i.test(raw)) why = raw.match(/execution reverted:\s*(.+)/i)[1];
+    throw new Error(`${label} would fail on X Layer${why ? ': ' + why : ''}. Nothing was sent.`);
+  }
+}
+async function cost() {
+  try {
+    const f = await fees(cpuOk ? CPU : REF_CPU, rpc);
+    costEl.textContent = `Cost, read from X Layer now: ${fmt(f.tapeFee, 18)} OKB tape-out fee, ${fmt(f.pFee, f.dec)} ${f.unit} for each mint${f.price ? ` plus ${fmt(f.price, f.dec)} ${f.unit} per transistor` : ''}, and gas. Transistors you already hold are reused. Learning in the lab stays free.`;
+  } catch (e) { costEl.textContent = 'Tape-out costs a small OKB fee and a mint fee, read from the chain when you start. Learning in the lab is free.'; }
+}
+async function pickCpu() {
+  const v = cpuIn.value.trim();
+  cpuOk = false; btn.disabled = true;  // no tape-out to the old target while the new one is being checked
+  if (!v) { CPU = HOME; cpuOk = !!HOME; refresh(); cost(); return; }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { cpuOk = false; refresh(); say('Write the processor address as 0x followed by 40 hex characters.'); return; }
+  say('Asking the TapeOut factory about that address…');
+  try {
+    cpuOk = big(await rpc(FACTORY, '0x5f5a364f' + pad(v))) === 1n; CPU = v;
+    refresh(); if (!cpuOk) say('The TapeOut factory did not make that address, so the lab will not send to it.'); else cost();
+  } catch (e) { cpuOk = false; refresh(); say('Could not reach X Layer to check that address. Try again.'); }
+}
+cpuIn && cpuIn.addEventListener('change', pickCpu);
+
 function refresh() {
   if (running) return;
-  if (!CPU) { btn.disabled = true; say('Wallet tape-out opens once the ChipSchool processor is live on X Layer.'); return; }
+  if (!cpuOk) { btn.disabled = true; say(HOME ? 'Pick a processor to tape out to.' : 'The ChipSchool processor is not live yet. You can tape out to any other TapeOut processor below, with your own wallet and fees.'); return; }
   const ok = state && state.ok && state.bytes.length;
   btn.disabled = !ok;
   say(ok ? `Ready: ${state.nand} NAND${state.latch ? ' and ' + state.latch + ' LATCH' : ''}. Your wallet will ask you to approve each step.` : 'Pass the level to tape it out with your wallet.');
@@ -63,44 +109,50 @@ async function tapeOut() {
     const [me] = await eth('eth_requestAccounts');
     await chain();
     say('Reading fees from the processor…', true);
-    const tr = addr(await call(CPU, S.transistors));
-    const [tapeFee, price, pFee, bem] = await Promise.all([call(CPU, S.fee), call(tr, S.mintPrice), call(tr, S.protocolFee), call(tr, S.bem)]).then(([a, b, c, d]) => [big(a), big(b), big(c), addr(d)]);
-    const dec = Number(big(await call(bem, S.decimals)));
-    const need = [[0, snap.nand], [1, snap.latch]];
+    const fx = await fees(CPU, call);
+    const { tr, tapeFee, price, pFee, bem, dec, unit } = fx;
     const mints = [];
-    for (const [id, n] of need) {
+    for (const [id, n] of [[0, snap.nand], [1, snap.latch]]) {
       if (!n) continue;
       const have = big(await call(tr, S.bal1155 + pad(me) + num(id)));
       if (have < BigInt(n)) mints.push([id, BigInt(n) - have]);
     }
-    const bemCost = mints.reduce((t, [, k]) => t + pFee + k * price, 0n);
+    const mintCost = mints.reduce((t, [, k]) => t + pFee + k * price, 0n);
     const okb = big(await eth('eth_getBalance', [me, 'latest']));
-    if (okb < tapeFee) throw new Error(`You need ${fmt(tapeFee, 18)} OKB for the tape-out fee, plus a little for gas.`);
-    if (bemCost) {
+    const okbNeed = tapeFee + (bem ? 0n : mintCost);
+    if (okb < okbNeed) throw new Error(`This tape-out needs ${fmt(okbNeed, 18)} OKB plus a little gas, and this wallet holds ${fmt(okb, 18)}.`);
+    const steps = mints.length + 1 + (bem && mintCost ? 1 : 0);
+    let step = 1;
+    if (bem && mintCost) {
       const bal = big(await call(bem, S.bal20 + pad(me)));
-      if (bal < bemCost) throw new Error(`Minting the transistors costs ${fmt(bemCost, dec)} BEM, and this wallet holds ${fmt(bal, dec)}.`);
+      if (bal < mintCost) throw new Error(`Minting the transistors costs ${fmt(mintCost, dec)} ${unit}, and this wallet holds ${fmt(bal, dec)}.`);
       const allowed = big(await call(bem, S.allowance + pad(me) + pad(tr)));
-      if (allowed < bemCost) {
-        say(`Step 1 of ${mints.length + 2}: approve ${fmt(bemCost, dec)} BEM for the transistor mint…`, true);
-        await wait(await send(me, bem, S.approve + pad(tr) + num(bemCost)), 'Approval');
+      if (allowed < mintCost) {
+        say(`Step ${step} of ${steps}: approve ${fmt(mintCost, dec)} BEM for the transistor mint…`, true);
+        await wait(await send(me, bem, S.approve + pad(tr) + num(mintCost)), 'Approval');
       }
-      for (const [i, [id, k]] of mints.entries()) {
-        say(`Step ${i + 2} of ${mints.length + 2}: mint ${k} ${id ? 'LATCH' : 'NAND'} transistor${k > 1n ? 's' : ''}…`, true);
-        await wait(await send(me, tr, S.mint + num(id) + num(k)), 'Mint');
-      }
+      step++;
     }
-    say(`Last step: tapeout(), with the ${fmt(tapeFee, 18)} OKB tape-out fee…`, true);
+    for (const [id, k] of mints) {
+      const value = bem ? 0n : pFee + k * price, data = S.mint + num(id) + num(k);
+      await preflight(me, tr, data, value, 'Mint');
+      say(`Step ${step++} of ${steps}: mint ${k} ${id ? 'LATCH' : 'NAND'} transistor${k > 1n ? 's' : ''}…`, true);
+      await wait(await send(me, tr, data, value), 'Mint');
+    }
     const data = S.tapeout + num(96) + num(snap.nIn) + num(snap.nOut) + dynBytes(snap.bytes);
+    await preflight(me, CPU, data, tapeFee, 'Tape-out');
+    say(`Step ${step} of ${steps}: tapeout(), with the ${fmt(tapeFee, 18)} OKB tape-out fee…`, true);
     const r = await wait(await send(me, CPU, data, tapeFee), 'Tape-out');
     const log = (r.logs || []).find(l => l.address.toLowerCase() === CPU.toLowerCase() && l.topics[0] === TRANSFER && l.topics.length === 4);
     const id = log ? BigInt(log.topics[3]).toString() : null;
-    say(`Taped out${id ? `: circuit <b>${esc(id)}</b> on the ChipSchool processor` : ''}. <a class="link" href="${EXPLORER}/tx/${r.transactionHash}" target="_blank" rel="noopener">Transaction</a>${id ? ` · <a class="link" href="verify.html?cpu=${CPU}&amp;id=${id}&amp;lvl=${encodeURIComponent(snap.level)}">Check it with eval()</a>` : ''}`);
+    say(`Taped out${id ? `: circuit <b>${esc(id)}</b> on ${CPU === HOME ? 'the ChipSchool processor' : 'that processor'}` : ''}. <a class="link" href="${EXPLORER}/tx/${r.transactionHash}" target="_blank" rel="noopener">Transaction</a>${id ? ` · <a class="link" href="verify.html?cpu=${CPU}&amp;id=${id}&amp;lvl=${encodeURIComponent(snap.level)}">Check it with eval()</a>` : ''}`);
   } catch (e) {
     const m = String(e && (e.message || e.reason) || e);
     say(e && e.code === 4001 ? 'You cancelled in the wallet. Nothing more was sent.' : esc(m.slice(0, 220)));
-  } finally { running = false; btn.disabled = !(state && state.ok); }
+  } finally { running = false; btn.disabled = !(cpuOk && state && state.ok); }
 }
 btn.addEventListener('click', tapeOut);
 refresh();
+('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(cost);
 }
 }

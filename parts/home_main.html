@@ -97,9 +97,25 @@
             <div id="tt"></div>
             <p class="lab-verdict" id="verdict" aria-live="polite"></p>
             <p class="lab-hex" id="hex"></p>
+            <p class="lab-chain" id="labChain" hidden></p>
             <div class="lab-tape" id="tape" data-cpu="{{CPU}}">
               <button type="button" id="tapeBtn" disabled>Tape out on X Layer</button>
               <p class="lab-tape-msg" id="tapeMsg" aria-live="polite">Pass the level to tape it out with your wallet.</p>
+              <p class="lab-tape-cost" id="tapeCost"></p>
+              <details class="lab-tape-to" id="tapeTo">
+                <summary>Tape out to another processor</summary>
+                <label for="tapeCpu">Any TapeOut processor on X Layer</label>
+                <input id="tapeCpu" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="tapeCpuHelp">
+                <small id="tapeCpuHelp">The factory confirms the address is a TapeOut processor before anything is sent.</small>
+              </details>
+            </div>
+            <div class="lab-cert" id="cert">
+              <p class="lab-cert-prog" id="certProg"></p>
+              <div class="lab-cert-row" id="certRow" hidden>
+                <label class="visually-hidden" for="certName">Name on the certificate</label>
+                <input id="certName" maxlength="40" autocomplete="name" placeholder="Your name">
+                <button type="button" id="certBtn">Get your certificate</button>
+              </div>
             </div>
           </div>
         </div>
