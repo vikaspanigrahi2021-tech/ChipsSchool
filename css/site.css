@@ -178,9 +178,31 @@ main, footer { margin-left: var(--rail); }
 .lab-top b { font: 400 26px/1 var(--serif); }
 .lab-top span { color: var(--l-mute); font-size: 13px; }
 .lab-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-.lab-main { display: grid; grid-template-rows: 300px auto; border-right: 1px solid var(--l-line); }
+.lab-main { display: grid; grid-template-rows: 440px auto; border-right: 1px solid var(--l-line); }
 .lab-sch { position: relative; background: var(--l-fill); }
-.lab-sch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lab-sch svg { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+/* the editable canvas */
+#sch .gate { cursor: grab; touch-action: none; }
+#sch .gate:active { cursor: grabbing; }
+#sch .gate.is-sel path, #sch .gate.is-sel rect { filter: drop-shadow(0 0 6px rgba(255,106,95,.55)); }
+#sch .port { fill: #121212; stroke: #8f8d88; stroke-width: 1.2; cursor: crosshair; touch-action: none; transition: r .15s, stroke .15s, fill .15s; }
+#sch .port:hover { stroke: #ff6a5f; fill: #ff6a5f; r: 7; }
+#sch .src { cursor: pointer; touch-action: none; }
+#sch .src.in-pin:hover > circle:first-child { stroke: #ff6a5f; stroke-width: 2; }
+#sch .pin-out { cursor: crosshair; touch-action: none; }
+#sch .wire-hit { cursor: pointer; pointer-events: stroke; }
+#sch .wire.is-sel { stroke-width: 2.8; }
+#sch .out-dot.on { filter: drop-shadow(0 0 8px rgba(227,36,27,.9)); }
+.lab-sch__tip { position: absolute; right: 14px; bottom: 10px; text-align: right; margin: 0; font: 500 9px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #6f6d69; pointer-events: none; }
+.lab-sch__tip b { color: #ff6a5f; font-weight: 500; }
+.lab-ghost { position: fixed; left: 0; top: 0; z-index: 96; padding: 8px 12px; background: var(--bone); color: var(--ink); border: 1px solid var(--ink); font: 500 11px/1 var(--sans); letter-spacing: .12em; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.lab-tools .lab-part { touch-action: none; border-style: dashed; }
+/* why it fails, in words */
+.lab-why { margin: 4px 0 10px; padding: 12px 14px; border-left: 2px solid #ff6a5f; background: var(--l-fill); font: 13px/1.6 var(--sans); color: var(--l-ink); }
+.lab-why[hidden] { display: none; }
+.lab-why p { margin: 0 0 6px; } .lab-why p:last-child { margin: 0; }
+.lab-why__n { color: var(--l-mute); }
+.lab-why__h button { background: none; border: 0; padding: 0; color: #ff6a5f; font: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }
 .lab-gates { padding: 14px 18px; display: grid; gap: 8px; align-content: start; }
 .lab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
 .lab-row code { width: 30px; font-family: var(--mono); }
@@ -275,7 +297,7 @@ main, footer { margin-left: var(--rail); }
   .lab-list li { flex: 1 1 140px; }
   .lab-list small { display: none; }
   .lab-body { grid-template-columns: minmax(0, 1fr); }
-  .lab-main { border-right: 0; grid-template-rows: 260px auto; }
+  .lab-main { border-right: 0; grid-template-rows: 340px auto; }
   .lab-side { border-top: 1px solid var(--l-line); }
 }
 @media (max-width: 560px) {
@@ -884,3 +906,11 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
   .pitch__n { grid-column: 2; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .chips__card.is-in { animation: none; } }
+/* lab toolbar: parts (with their symbols), then editing, then help, set apart by a hairline */
+.lab-tools #undo, .lab-tools #hint { margin-left: 14px; position: relative; }
+.lab-tools #undo::before, .lab-tools #hint::before { content: ""; position: absolute; left: -11px; top: 8px; bottom: 8px; width: 1px; background: var(--l-line); }
+.lab-tools .lab-part { display: inline-flex; align-items: center; gap: 8px; }
+.lab-tools .lab-part::before { content: ""; width: 18px; height: 12px; background: currentColor; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; opacity: .85; }
+#addNand { --sym: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1 1h8a7 7 0 0 1 0 14H1z' fill='none' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='8' r='2.4' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E"); }
+#addLatch { --sym: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Crect x='4' y='1' width='14' height='14' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M4 11l3-3-3-3' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E"); }
+@media (max-width: 899px) { .lab-tools #undo, .lab-tools #hint { margin-left: 0; } .lab-tools #undo::before, .lab-tools #hint::before { display: none; } }

@@ -87,16 +87,17 @@
         <div class="lab-top"><b id="lvTitle"></b><span id="lvTeach"></span></div>
         <div class="lab-body">
           <div class="lab-main">
-            <div class="lab-sch"><svg id="sch" role="img" aria-label="Schematic of your circuit"></svg></div>
+            <div class="lab-sch"><svg id="sch" role="img" aria-label="Schematic of your circuit. Drag gates to move them, drag from a gate's right side to another gate's left side to wire them. The list below does the same with the keyboard."></svg><p class="lab-sch__tip" aria-hidden="true">Drag gates · drag from <b>●</b> to wire · click an input to flip it</p></div>
             <div class="lab-gates">
               <div id="gates" style="display:grid;gap:8px"></div>
-              <div class="lab-tools"><button type="button" id="addNand">Add NAND</button><button type="button" id="addLatch">Add LATCH</button><button type="button" id="hint">Show hint</button><button type="button" id="reset">Clear circuit</button><button type="button" id="share">Copy link</button><button type="button" id="restore" hidden>Restore my circuit</button><button type="button" id="tourBtn">Show me how</button></div>
+              <div class="lab-tools"><button type="button" id="addNand" class="lab-part" data-add="NAND" title="Click to add, or drag onto the canvas">Add NAND</button><button type="button" id="addLatch" class="lab-part" data-add="LATCH" title="Click to add, or drag onto the canvas">Add LATCH</button><button type="button" id="undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">Undo</button><button type="button" id="redo" aria-keyshortcuts="Control+Shift+Z" title="Redo (Ctrl+Shift+Z)">Redo</button><button type="button" id="hint">Show hint</button><button type="button" id="reset">Clear circuit</button><button type="button" id="share">Copy link</button><button type="button" id="restore" hidden>Restore my circuit</button><button type="button" id="tourBtn">Show me how</button></div>
               <p class="lab-rule" id="rule" role="status"></p>
             </div>
           </div>
           <div class="lab-side">
             <div id="tt"></div>
             <p class="lab-verdict" id="verdict" aria-live="polite"></p>
+            <div class="lab-why" id="why" hidden></div>
             <p class="lab-hex" id="hex"></p>
             <p class="lab-chain" id="labChain" hidden></p>
             <div class="lab-tape" id="tape" data-cpu="{{CPU}}">
