@@ -12,6 +12,28 @@ const L=[
  {id:'full',name:'Full adder',ins:['A','B','Cin'],outs:['Sum','Cout'],f:v=>{const s=v[0]+v[1]+v[2];return[s&1,s>>1]},teach:'Add three bits: the adder inside every processor.',hint:'Nine NANDs: XOR(A,B), XOR with Cin, Cout from the two first-stage gates.',best:9},
  {id:'mem',name:'1-bit memory',ins:['D'],outs:['Q'],seq:[1,0,1,1,0,0,1],teach:'Each beat, Q shows what D was on the beat before.',hint:'One LATCH whose D is the input D.',best:1}
 ];
+/* What each level teaches, in plain words, and two practice challenges the lab checks by itself once the level
+   passes. A challenge test gets the gates and b (the first gate's signal number) and looks at the circuit itself. */
+const readBy=(G,s)=>G.filter(g=>g.a===s||(g.op==='NAND'&&g.b===s)).length;
+const deps=(G,b,j,seen=new Set())=>{const g=G[j];if(!g||seen.has(j))return seen;seen.add(j);if(g.op==='NAND')[g.a,g.b].forEach(s=>{if(s>=b)deps(G,b,s-b,seen)});return seen};
+const LEARN={
+ not:{obj:'Turn a signal upside down.',why:'A NAND gives 0 only when both of its inputs are 1. Feed it the same signal twice and it only ever sees 1 and 1, or 0 and 0, so it flips that signal.',
+  ch:[['Pass with one gate',(G)=>G.length<=1],['Use the constant 1 instead of reading A twice',(G)=>G.some(g=>g.op==='NAND'&&((g.a===2&&g.b===1)||(g.a===1&&g.b===2)))]]},
+ and:{obj:'Make Y 1 only when both conditions hold.',why:'NAND is AND with a NOT on the end. Put a second NAND after it, used as an inverter, and the two NOTs cancel.',
+  ch:[['Pass with two gates',(G)=>G.length<=2],['Make the last gate an inverter: both inputs on the same wire',(G)=>{const g=G[G.length-1];return g&&g.op==='NAND'&&g.a===g.b}]]},
+ or:{obj:'Make Y 1 when either condition holds.',why:'De Morgan\'s law: A OR B is the same as NOT(NOT A AND NOT B). Invert each input, then NAND the two, and you have OR.',
+  ch:[['Pass with three gates',(G)=>G.length<=3],['Invert both inputs before combining them',(G)=>G.some(g=>g.op==='NAND'&&g.a===2&&g.b===2)&&G.some(g=>g.op==='NAND'&&g.a===3&&g.b===3)]]},
+ xor:{obj:'Detect a difference between two signals.',why:'XOR is 1 when the inputs differ. The neat way uses one NAND(A, B) and feeds its result to two other gates, one per input. One shared gate does the work of two.',
+  ch:[['Pass with four gates',(G)=>G.length<=4],['Share one gate: read the same gate\'s output in two places',(G,b)=>G.some((_,j)=>readBy(G,b+j)>=2)]]},
+ half:{obj:'Add two bits.',why:'In binary, 1 + 1 = 10: a sum of 0 and a carry of 1. Sum is XOR and Carry is AND, and the two can share the first NAND.',
+  ch:[['Pass with five gates',(G)=>G.length<=5],['Let Sum and Carry share a gate',(G,b)=>{const n=G.length,s=deps(G,b,n-2),c=deps(G,b,n-1);return[...s].some(j=>c.has(j))}]]},
+ mux:{obj:'Choose which signal reaches the output.',why:'When S is 0, A should pass; when S is 1, B should. Gate A with NOT S, gate B with S, and combine the two. In NANDs that is four gates.',
+  ch:[['Pass with four gates',(G)=>G.length<=4],['Use S both plain and inverted',(G)=>readBy(G,2)>=2&&G.some(g=>g.op==='NAND'&&g.a===2&&g.b===2)]]},
+ full:{obj:'Add three bits: the cell every adder is made of.',why:'Two half adders in a row: add A and B, then add Cin to that sum. The carry out is 1 if either step carried.',
+  ch:[['Pass with twelve gates or fewer',(G)=>G.length<=12],['Pass with nine gates, the fewest',(G)=>G.length<=9]]},
+ mem:{obj:'Remember one bit for one beat.',why:'A LATCH stores what its D input was on the beat before and shows it now. Chains of them are registers; grids of them are memory.',
+  ch:[['Pass with one gate',(G)=>G.length<=1],['Pass with no NAND at all',(G)=>G.every(g=>g.op==='LATCH')]]},
+};
 const $=id=>document.getElementById(id);
 let save={};try{save=JSON.parse(localStorage.getItem('chipschool2')||'{}')}catch(e){}
 const persist=()=>{try{localStorage.setItem('chipschool2',JSON.stringify(save))}catch(e){}};
@@ -162,6 +184,12 @@ function render(){const res=grade();renderGates();
   const bad=res.rows.filter(r=>!r.pass).length;
   $('verdict').textContent=res.ok?(gates.length<=cur.best?'Passed, with the fewest gates.':'Passed. The best answer uses '+cur.best+'; you used '+gates.length+'.'):(res.rows.length?bad+' row'+(bad>1?'s':'')+' wrong, underlined.':'');
   if(res.ok)save.done[cur.id]=Math.min(save.done[cur.id]??Infinity,gates.length);
+  // goal, how it works, and the challenges (checked by the lab once the level passes; a done challenge stays done)
+  const ln=LEARN[cur.id],lw=$('learn');if(ln&&lw){save.ch=save.ch||{};const had=new Set(save.ch[cur.id]||[]),got=new Set(had);
+    if(res.ok)ln.ch.forEach(([,t],i)=>{try{if(t(gates,base()))got.add(i)}catch(e){}});save.ch[cur.id]=[...got];
+    const h=`<p class="lab-learn__obj"><b>Goal</b>${ln.obj}</p><details class="lab-learn__why"><summary>How it works</summary><p>${ln.why}</p></details><ul class="lab-learn__ch" aria-label="Challenges">${ln.ch.map(([t],i)=>`<li class="${got.has(i)?'is-done':''}${got.has(i)&&!had.has(i)?' is-new':''}"><i aria-hidden="true"></i>${t}<span class="visually-hidden">${got.has(i)?' (done)':' (not yet)'}</span></li>`).join('')}</ul>`;
+    if(lw.dataset.h!==h){const open=lw.querySelector('details')&&lw.querySelector('details').open;lw.innerHTML=h;lw.dataset.h=h;if(open)lw.querySelector('details').open=true;
+      if([...got].some(i=>!had.has(i)))say(`Challenge done: ${ln.ch[[...got].find(i=>!had.has(i))][0]}.`)}}
   const why=$('why');if(why){const h=explain(res);if(why.innerHTML!==h)why.innerHTML=h;why.hidden=!h}
   const b=encode();$('hex').textContent=b.length?'Netlist, '+b.length+' bytes: 0x'+hx(b):'';
   window.ChipLab={level:cur.id,name:cur.name,ok:res.ok,bytes:b,nIn:nIn(),nOut:cur.outs.length,nand:gates.filter(g=>g.op==='NAND').length,latch:gates.filter(g=>g.op==='LATCH').length,gates:gates.length,best:cur.best,done:{...save.done},levels:L.map(l=>({id:l.id,name:l.name,best:l.best}))};

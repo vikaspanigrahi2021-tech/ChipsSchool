@@ -151,7 +151,7 @@ LEVELS = [
     dict(id="not", name="NOT", ins=["A"], outs=["Y"], f=lambda v: [1 - v[0]], best=1, learn="A NAND gate with both inputs tied together turns a 1 into a 0. Every other circuit starts here.", idea="Inversion"),
     dict(id="and", name="AND", ins=["A", "B"], outs=["Y"], f=lambda v: [v[0] & v[1]], best=2, learn="NAND is “not AND”, so a second gate undoes the “not”. You chain gates for the first time.", idea="Chaining"),
     dict(id="or", name="OR", ins=["A", "B"], outs=["Y"], f=lambda v: [v[0] | v[1]], best=3, learn="Invert both inputs, then NAND them. De Morgan's law, built by hand.", idea="De Morgan"),
-    dict(id="xor", name="XOR", ins=["A", "B"], outs=["Y"], f=lambda v: [v[0] ^ v[1]], best=4, learn="The classic four-gate puzzle: one gate's output feeds three others. Reuse is how real chips save area.", idea="Reuse"),
+    dict(id="xor", name="XOR", ins=["A", "B"], outs=["Y"], f=lambda v: [v[0] ^ v[1]], best=4, learn="The classic four-gate puzzle: one gate's output feeds two others. Reuse is how real chips save area.", idea="Reuse"),
     dict(id="half", name="Half adder", ins=["A", "B"], outs=["Sum", "Carry"], f=lambda v: [v[0] ^ v[1], v[0] & v[1]], best=5, learn="Two outputs at once: the sum bit and the carry. The last two gates are the pins, in order.", idea="Two outputs"),
     dict(id="mux", name="Multiplexer", ins=["S", "A", "B"], outs=["Y"], f=lambda v: [v[2] if v[0] else v[1]], best=4, learn="A select line chooses which input reaches the output. This is how a processor picks between signals.", idea="Selection"),
     dict(id="full", name="Full adder", ins=["A", "B", "Cin"], outs=["Sum", "Cout"], f=lambda v: [(v[0] + v[1] + v[2]) & 1, (v[0] + v[1] + v[2]) >> 1], best=9, learn="Three bits in, a sum and a carry out. Chain eight of these and you have the adder in a CPU.", idea="Arithmetic"),
@@ -254,7 +254,7 @@ lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js'
 </script>
 '''
     return (head("ChipSchool: chip design lessons on X Layer", "Eight browser levels from NOT to a full adder, wired from NAND gates. Tape each circuit out on X Layer, where eval() grades it.")
-            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n<script src="js/labextra.js"></script>\n<script src="js/tour.js"></script>\n' + chip))
+            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n<script src="js/labextra.js"></script>\n<script src="js/tour.js"></script>\n<script src="js/primer.js"></script>\n' + chip))
 
 def page_levels():
     chapters = ""

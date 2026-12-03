@@ -78,13 +78,14 @@
   <section class="lab-sec" id="lab" data-chapter="The lab" aria-labelledby="lab-h">
     <div class="lab-head">
       <h2 class="display reveal" id="lab-h"><span class="ln l1"><span>The</span></span><span class="ln l2"><span><i>lab</i></span></span></h2>
-      <div class="fade"><h3 class="caps">Eight levels, live.</h3><p class="small">Pick a level, add NAND gates and choose what each one reads. Click a row of the truth table to see which wires carry a 1.</p></div>
+      <div class="fade"><h3 class="caps">Eight levels, live.</h3><p class="small">Pick a level, add NAND gates and choose what each one reads. Click a row of the truth table to see which wires carry a 1.</p><button type="button" class="pr-open" id="primerBtn">New to logic? <i>The 60-second primer</i></button></div>
     </div>
     <div class="lab" aria-label="ChipSchool lab">
       <ol class="lab-list" id="levels"></ol>
       <div class="lab-open">
         <div class="lab-asg" id="asgBar" role="status" hidden></div>
         <div class="lab-top"><b id="lvTitle"></b><span id="lvTeach"></span></div>
+        <div class="lab-learn" id="learn"></div>
         <div class="lab-body">
           <div class="lab-main">
             <div class="lab-sch"><svg id="sch" role="img" aria-label="Schematic of your circuit. Drag gates to move them, drag from a gate's right side to another gate's left side to wire them. The list below does the same with the keyboard."></svg><p class="lab-sch__tip" aria-hidden="true">Drag gates · drag from <b>●</b> to wire · click an input to flip it</p></div>
@@ -124,6 +125,32 @@
         </div>
       </div>
     </div>
+      <dialog class="pr" id="primer" aria-labelledby="pr-h1">
+      <div class="pr__top"><p class="pr__k">Before level 1</p><span class="pr__count">1 / 3</span><button type="button" class="pr__x" data-close aria-label="Close the primer">Close</button></div>
+      <section data-step>
+        <h3 id="pr-h1">A bit is a wire that is <i>on</i> or <i>off</i>.</h3>
+        <p>1 means on, 0 means off. Every chip, however large, only ever moves 1s and 0s around. Flip the switch.</p>
+        <div class="pr__stage"><button type="button" class="pr__sw" data-bit aria-pressed="false">Switch <b>0</b></button><span class="pr__wire" aria-hidden="true"></span><span class="pr__lamp" data-lamp1 aria-hidden="true"></span></div>
+        <p class="pr__say" data-bit-say aria-live="polite">The wire is off: 0.</p>
+      </section>
+      <section data-step hidden>
+        <h3>A gate <i>decides</i>.</h3>
+        <p>A gate looks at its inputs and sets its output. A NAND gives 0 only when both inputs are 1. Try all four pairs.</p>
+        <div class="pr__stage pr__stage--gate">
+          <div class="pr__ins"><button type="button" class="pr__sw" data-in="a" aria-pressed="false">A <b>0</b></button><button type="button" class="pr__sw" data-in="b" aria-pressed="false">B <b>0</b></button></div>
+          <svg class="pr__gate" viewBox="0 0 120 60" aria-hidden="true"><path d="M0 18H32M0 42H32M78 30H120" stroke="currentColor" stroke-width="1.5"/><path d="M32 6h22a24 24 0 0 1 0 48H32z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="82" cy="30" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="pr__out">Y <b data-y aria-live="polite">1</b><span class="pr__lamp" data-lamp2 aria-hidden="true"></span></span>
+        </div>
+        <table class="pr__tt" aria-label="NAND truth table"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr data-row="00"><td>0</td><td>0</td><td>1</td></tr><tr data-row="01"><td>0</td><td>1</td><td>1</td></tr><tr data-row="10"><td>1</td><td>0</td><td>1</td></tr><tr data-row="11"><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+        <p class="pr__say" data-tried aria-live="polite">1 of 4 input pairs tried.</p>
+      </section>
+      <section data-step hidden>
+        <h3>Wire gates into <i>answers</i>.</h3>
+        <p>Join gates with wires and you can build any logic at all: that is why NAND is enough. In the lab, the last gate drives the output. Level 1 asks for NOT, and it takes one NAND with A on both inputs.</p>
+        <svg class="pr__not" viewBox="0 0 260 80" aria-label="A wired to both inputs of one NAND, whose output is Y"><text x="0" y="45" font-family="Bodoni Moda, serif" font-size="20" fill="currentColor">A</text><path d="M20 40H58M58 40V26H92M58 40V54H92M148 40H220" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="58" cy="40" r="3" fill="currentColor"/><path d="M92 14h26a26 26 0 0 1 0 52H92z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="148" cy="40" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="228" y="45" font-family="Bodoni Moda, serif" font-size="20" fill="currentColor">Y</text></svg>
+      </section>
+      <div class="pr__nav"><span class="pr__dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span><button type="button" data-prev disabled>Back</button><button type="button" class="pr__go" data-next>Next</button><button type="button" class="pr__go" data-start hidden>Start level 1</button></div>
+    </dialog>
   </section>
 
   <section class="faq-sec" id="questions" data-chapter="Questions" data-dark aria-labelledby="faq-h">
