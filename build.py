@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).parent
 # then paste its address here and rebuild. It feeds the lab tape-out, how-it-works and verify.
 CPU_ADDR = ""
 
-PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("gates.html", "Gates"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
+PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("progress.html", "Progress"), ("gates.html", "Gates"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
 def head(title, desc, extra=""):
     return f'''<!doctype html>
@@ -739,6 +739,90 @@ def level_data():
         out.append(d)
     return json.dumps(out, separators=(",", ":"))
 
+BADGES = [
+    ("first", "First light", "Pass any level."),
+    ("not", "Inverter", "Pass level 1, NOT."),
+    ("half", "Halfway", "Pass four levels."),
+    ("full", "Adder", "Pass the full adder."),
+    ("mem", "Memory", "Pass the 1-bit memory."),
+    ("min", "Minimalist", "Pass all eight with the fewest gates."),
+    ("ch", "Challenger", "Finish all sixteen challenges."),
+    ("streak", "On a roll", "Work in the lab three days in a row."),
+    ("daily", "Daily", "Finish a daily challenge on its day."),
+]
+
+def page_progress():
+    badges = "".join(f'<li class="badge" data-badge="{k}"><span class="badge__mark" aria-hidden="true"></span><b>{n}</b><small>{d}</small><span class="visually-hidden" data-badge-state>not earned yet</span></li>' for k, n, d in BADGES)
+    body = f'''<main id="main" data-progress-page data-levels="{html.escape(level_data())}">
+  <section class="page-hero pg-hero" data-first data-chapter="Progress" aria-labelledby="h">
+    {disp("Your", "progress", id_="h", italic_last=True)}
+    <div class="fade">
+      <p class="pg-local"><i aria-hidden="true"></i>Local profile · kept in this browser only, never sent anywhere</p>
+      <div class="field pg-name"><label for="pgName">Your name</label><input id="pgName" maxlength="40" autocomplete="name" placeholder="Used on your certificate"></div>
+      <a class="btn btn--fill" id="pgContinue" href="index.html#lab">Continue learning <i class="arr" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <section class="sec sec--dark pg-board" data-chapter="Board" data-dark aria-label="Your numbers">
+    <dl class="pg-stats">
+      <div><dt>XP</dt><dd data-stat="xp">0</dd></div>
+      <div><dt>Levels passed</dt><dd><span data-stat="passed">0</span><small> / 8</small></dd></div>
+      <div><dt>Fewest gates</dt><dd><span data-stat="fewest">0</span><small> / 8</small></dd></div>
+      <div><dt>Challenges</dt><dd><span data-stat="ch">0</span><small> / 16</small></dd></div>
+      <div><dt>Day streak</dt><dd data-stat="streak">0</dd></div>
+    </dl>
+    <p class="pg-rank">Rank: <b data-stat="rank">Just arrived</b></p>
+    <details class="pg-how"><summary>How XP is counted</summary><p>100 for each level passed, 50 more when it passes with the fewest gates, and 25 for each challenge. Everything is worked out from what you have done in the lab in this browser; nothing is made up, and there is no leaderboard because ChipSchool keeps no server.</p></details>
+  </section>
+
+  <section class="sec" id="levels-progress" data-chapter="Levels" aria-labelledby="pl-h">
+    <div class="sec-head">{disp("Eight", "levels", tag="h2", id_="pl-h", italic_last=True)}<div class="fade"><h3 class="caps">Where you are.</h3><p class="small">Each level shows the gates you used and the challenges you finished.</p></div></div>
+    <ol class="pg-levels" id="pgLevels"></ol>
+  </section>
+
+  <section class="sec sec--dark" id="daily" data-chapter="Today" data-dark aria-labelledby="dy-h">
+    <div class="twocol">
+      {disp("Today's", "challenge", tag="h2", id_="dy-h", italic_last=True)}
+      <div class="fade pg-daily" id="pgDaily"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="badges" data-chapter="Badges" aria-labelledby="bd-h">
+    <div class="sec-head">{disp("Badges", tag="h2", id_="bd-h")}<div class="fade"><h3 class="caps">Earned by doing.</h3><p class="small">Each one is checked against your lab history.</p></div></div>
+    <ul class="pg-badges">{badges}</ul>
+  </section>
+
+  <section class="sec sec--dark" id="certificate" data-chapter="Certificate" data-dark aria-labelledby="ct-h">
+    <div class="twocol">
+      {disp("Certi", "ficate", tag="h2", id_="ct-h", italic_last=True)}
+      <div class="fade pg-cert" id="pgCert" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="activity" data-chapter="Activity" aria-labelledby="ac-h">
+    <div class="sec-head">{disp("Recent", "work", tag="h2", id_="ac-h", italic_last=True)}<div class="fade"><p class="small">The last things you did in the lab.</p><button type="button" class="link pg-clear" id="pgClear">Clear my progress</button></div></div>
+    <ol class="pg-activity" id="pgActivity"></ol>
+  </section>
+</main>
+'''
+    return head("Your progress · ChipSchool", "Your local ChipSchool profile: levels passed, XP, badges, streak, today's challenge and your certificate.") + rail("Progress") + sheet("progress.html") + body + foot() + end('<script src="js/progress.js"></script>\n')
+
+def page_certificate():
+    body = f'''<main id="main" class="cert-page" data-cert-page data-levels="{html.escape(level_data())}">
+  <section class="cert-check" data-first data-chapter="Certificate" aria-live="polite" id="certCheck"><p class="small">Checking this certificate…</p></section>
+  <article class="cert" id="cert" hidden aria-labelledby="cert-name">
+    <p class="cert__k">ChipSchool · Certificate of completion</p>
+    <h1 class="cert__name" id="cert-name"></h1>
+    <p class="cert__line">wired every circuit from NAND and LATCH gates, from NOT to a full adder and a 1-bit memory, each one graded on every input.</p>
+    <ol class="cert__levels" id="certLevels"></ol>
+    <dl class="cert__meta"><div><dt>Issued</dt><dd id="certDate"></dd></div><div><dt>Certificate ID</dt><dd id="certId"></dd></div><div><dt>Check it at</dt><dd>chipschool-tawny.vercel.app/certificate</dd></div></dl>
+  </article>
+  <div class="cert-actions" id="certActions" hidden><button type="button" class="btn btn--fill" id="certPrint">Print or save as PDF <i class="arr" aria-hidden="true"></i></button> <button type="button" class="btn" id="certCopy">Copy link</button></div>
+  <p class="small cert-note" id="certNote" hidden>What this check means: the ID is a fingerprint (SHA-256) of the name, date and gate counts written in this link, so any change to them shows. ChipSchool keeps no server, so the check cannot prove who did the work; a teacher can ask for the answer links and mark them on the Teach page.</p>
+</main>
+'''
+    return head("Certificate · ChipSchool", "Check a ChipSchool certificate of completion, and print it.") + rail("Certificate") + sheet("") + body + foot() + end('<script src="js/certificate.js"></script>\n')
+
 def page_teach():
     rows = ""
     for i, l in enumerate(LEVELS):
@@ -806,7 +890,7 @@ def page_teach():
 '''
     return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.") + rail("Teach") + sheet("teach.html") + body + foot() + end('<script src="js/teach.js"></script>\n')
 
-BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
+BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("progress.html", page_progress), ("certificate.html", page_certificate), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
 
 if __name__ == "__main__":
     for name, fn in BUILDS:

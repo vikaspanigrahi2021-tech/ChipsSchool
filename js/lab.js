@@ -38,7 +38,10 @@ const $=id=>document.getElementById(id);
 let save={};try{save=JSON.parse(localStorage.getItem('chipschool2')||'{}')}catch(e){}
 const persist=()=>{try{localStorage.setItem('chipschool2',JSON.stringify(save))}catch(e){}};
 save.done=save.done||{};save.c=save.c||{};
-if(!save.cur){save.cur='xor';save.c.xor=[{op:'NAND',a:2,b:3},{op:'NAND',a:2,b:4},{op:'NAND',a:3,b:4},{op:'NAND',a:5,b:6}]}
+if(!save.cur){save.cur='xor';save.c.xor=[{op:'NAND',a:2,b:3},{op:'NAND',a:2,b:4},{op:'NAND',a:3,b:4},{op:'NAND',a:5,b:6}];save.demoXor=true}
+/* real activity only: what the student did, with the date (for streaks, the daily challenge and the Progress page) */
+const logEv=(t,d)=>{save.log=save.log||[];save.log.push({t,lv:cur.id,at:Date.now(),...d});if(save.log.length>300)save.log.splice(0,save.log.length-300)};
+const isDemo=()=>cur.id==='xor'&&save.demoXor;
 /* A teacher's assignment arrives as ?as=<level,level>&cls=<name>&few=1 (made on the Teach page). It is kept in
    this browser until the student hides it, and opens on its first level not yet passed. */
 (()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}const as=q.get('as');if(!as)return;
@@ -154,7 +157,7 @@ const outsNow=()=>gates.length>=cur.outs.length?cur.outs.map((_,k)=>gates.length
 
 /* ---------- history: every edit can be undone ---------- */
 const hist={};const H_=()=>hist[cur.id]||(hist[cur.id]={back:[],fwd:[]});
-function snap(){const h=H_();h.back.push(JSON.stringify(gates));if(h.back.length>100)h.back.shift();h.fwd=[]}
+function snap(){if(cur.id==='xor')delete save.demoXor;const h=H_();h.back.push(JSON.stringify(gates));if(h.back.length>100)h.back.shift();h.fwd=[]}
 function undo(){const h=H_();if(!h.back.length)return say('Nothing to undo.');h.fwd.push(JSON.stringify(gates));gates=JSON.parse(h.back.pop());sel=null;render();say('Undone.')}
 function redo(){const h=H_();if(!h.fwd.length)return say('Nothing to redo.');h.back.push(JSON.stringify(gates));gates=JSON.parse(h.fwd.pop());sel=null;render();say('Redone.')}
 function say(t){$('rule').textContent=t}
@@ -183,10 +186,11 @@ function render(){const res=grade();renderGates();
   $('tt').innerHTML=res.rows.length?`<table><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}${cur.outs.map(o=>`<th>${o}</th>`).join('')}<th>Want</th></tr></thead><tbody>${res.rows.map((r,i)=>`<tr data-r="${i}" class="${i===selRow?'sel':''}">${cur.seq?`<td>${r.beat+1}</td>`:''}${r.inp.map(v=>`<td class="${v?'v1':''}">${v}</td>`).join('')}${r.out.map(v=>`<td class="${r.pass?(v?'v1':''):'bad'}">${v}</td>`).join('')}<td>${r.exp.join('')}</td></tr>`).join('')}</tbody></table>`:`<p class="lab-rule">${res.why}</p>`;
   const bad=res.rows.filter(r=>!r.pass).length;
   $('verdict').textContent=res.ok?(gates.length<=cur.best?'Passed, with the fewest gates.':'Passed. The best answer uses '+cur.best+'; you used '+gates.length+'.'):(res.rows.length?bad+' row'+(bad>1?'s':'')+' wrong, underlined.':'');
-  if(res.ok)save.done[cur.id]=Math.min(save.done[cur.id]??Infinity,gates.length);
+  if(res.ok&&!isDemo())save.done[cur.id]=Math.min(save.done[cur.id]??Infinity,gates.length);
   // goal, how it works, and the challenges (checked by the lab once the level passes; a done challenge stays done)
   const ln=LEARN[cur.id],lw=$('learn');if(ln&&lw){save.ch=save.ch||{};const had=new Set(save.ch[cur.id]||[]),got=new Set(had);
-    if(res.ok)ln.ch.forEach(([,t],i)=>{try{if(t(gates,base()))got.add(i)}catch(e){}});save.ch[cur.id]=[...got];
+    if(res.ok&&!isDemo())ln.ch.forEach(([,t],i)=>{try{if(t(gates,base()))got.add(i)}catch(e){}});save.ch[cur.id]=[...got];
+    [...got].filter(i=>!had.has(i)).forEach(i=>logEv('ch',{i}));
     const h=`<p class="lab-learn__obj"><b>Goal</b>${ln.obj}</p><details class="lab-learn__why"><summary>How it works</summary><p>${ln.why}</p></details><ul class="lab-learn__ch" aria-label="Challenges">${ln.ch.map(([t],i)=>`<li class="${got.has(i)?'is-done':''}${got.has(i)&&!had.has(i)?' is-new':''}"><i aria-hidden="true"></i>${t}<span class="visually-hidden">${got.has(i)?' (done)':' (not yet)'}</span></li>`).join('')}</ul>`;
     if(lw.dataset.h!==h){const open=lw.querySelector('details')&&lw.querySelector('details').open;lw.innerHTML=h;lw.dataset.h=h;if(open)lw.querySelector('details').open=true;
       if([...got].some(i=>!had.has(i)))say(`Challenge done: ${ln.ch[[...got].find(i=>!had.has(i))][0]}.`)}}
@@ -196,7 +200,8 @@ function render(){const res=grade();renderGates();
   window.dispatchEvent(new CustomEvent('lab:state',{detail:window.ChipLab}));
   $('restore').hidden=!(save.bak&&save.bak[cur.id]);
   save.c[cur.id]=gates;save.cur=cur.id;persist();renderLevels();draw(res);
-  if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false)celebrate();wasOk=res.ok}
+  if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false){celebrate();if(!isDemo()){logEv('pass',{g:gates.length});persist()}}wasOk=res.ok;
+  if(isDemo()&&res.ok)$('verdict').textContent='This is a worked example. Change it, or clear it and build your own, to count it.'}
 function setLevel(l){sel=null;drag=null;cur=l;gates=(save.c[l.id]||[]).map(g=>({...g}));lastGates=gates.length;wasOk=null;selRow=0;render()}
 $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLevel(L.find(l=>l.id===b.dataset.l))};
 $('asgBar').onclick=e=>{if(e.target.closest('[data-asg-hide]')){delete save.asg;persist();renderLevels();const f=$('levels').querySelector('[aria-current=true]');if(f)f.focus();return}const b=e.target.closest('[data-l]');if(b)setLevel(L.find(l=>l.id===b.dataset.l))};

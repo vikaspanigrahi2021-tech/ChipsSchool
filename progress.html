@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your progress · ChipSchool</title>
+<meta name="description" content="Your local ChipSchool profile: levels passed, XP, badges, streak, today's challenge and your certificate.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your progress · ChipSchool">
+<meta property="og:description" content="Your local ChipSchool profile: levels passed, XP, badges, streak, today's challenge and your certificate.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">Progress</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html">Levels</a></li><li><a href="progress.html" aria-current="page">Progress</a></li><li><a href="gates.html">Gates</a></li><li><a href="chips.html">Chips</a></li><li><a href="stack.html">Stack</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="decode.html">Decoder</a></li><li><a href="verify.html">Verify</a></li><li><a href="teach.html">Teach</a></li><li><a href="about.html">About</a></li></ol></nav>
+<main id="main" data-progress-page data-levels="[{&quot;id&quot;:&quot;not&quot;,&quot;name&quot;:&quot;NOT&quot;,&quot;ins&quot;:1,&quot;outs&quot;:1,&quot;best&quot;:1,&quot;want&quot;:[[1],[0]]},{&quot;id&quot;:&quot;and&quot;,&quot;name&quot;:&quot;AND&quot;,&quot;ins&quot;:2,&quot;outs&quot;:1,&quot;best&quot;:2,&quot;want&quot;:[[0],[0],[0],[1]]},{&quot;id&quot;:&quot;or&quot;,&quot;name&quot;:&quot;OR&quot;,&quot;ins&quot;:2,&quot;outs&quot;:1,&quot;best&quot;:3,&quot;want&quot;:[[0],[1],[1],[1]]},{&quot;id&quot;:&quot;xor&quot;,&quot;name&quot;:&quot;XOR&quot;,&quot;ins&quot;:2,&quot;outs&quot;:1,&quot;best&quot;:4,&quot;want&quot;:[[0],[1],[1],[0]]},{&quot;id&quot;:&quot;half&quot;,&quot;name&quot;:&quot;Half adder&quot;,&quot;ins&quot;:2,&quot;outs&quot;:2,&quot;best&quot;:5,&quot;want&quot;:[[0,0],[1,0],[1,0],[0,1]]},{&quot;id&quot;:&quot;mux&quot;,&quot;name&quot;:&quot;Multiplexer&quot;,&quot;ins&quot;:3,&quot;outs&quot;:1,&quot;best&quot;:4,&quot;want&quot;:[[0],[0],[1],[1],[0],[1],[0],[1]]},{&quot;id&quot;:&quot;full&quot;,&quot;name&quot;:&quot;Full adder&quot;,&quot;ins&quot;:3,&quot;outs&quot;:2,&quot;best&quot;:9,&quot;want&quot;:[[0,0],[1,0],[1,0],[0,1],[1,0],[0,1],[0,1],[1,1]]},{&quot;id&quot;:&quot;mem&quot;,&quot;name&quot;:&quot;1-bit memory&quot;,&quot;ins&quot;:1,&quot;outs&quot;:1,&quot;best&quot;:1,&quot;seq&quot;:[1,0,1,1,0,0,1]}]">
+  <section class="page-hero pg-hero" data-first data-chapter="Progress" aria-labelledby="h">
+    <h1 class="display reveal" id="h"><span class="ln l1"><span>Your</span></span><span class="ln l2"><span><i>progress</i></span></span></h1>
+    <div class="fade">
+      <p class="pg-local"><i aria-hidden="true"></i>Local profile · kept in this browser only, never sent anywhere</p>
+      <div class="field pg-name"><label for="pgName">Your name</label><input id="pgName" maxlength="40" autocomplete="name" placeholder="Used on your certificate"></div>
+      <a class="btn btn--fill" id="pgContinue" href="index.html#lab">Continue learning <i class="arr" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <section class="sec sec--dark pg-board" data-chapter="Board" data-dark aria-label="Your numbers">
+    <dl class="pg-stats">
+      <div><dt>XP</dt><dd data-stat="xp">0</dd></div>
+      <div><dt>Levels passed</dt><dd><span data-stat="passed">0</span><small> / 8</small></dd></div>
+      <div><dt>Fewest gates</dt><dd><span data-stat="fewest">0</span><small> / 8</small></dd></div>
+      <div><dt>Challenges</dt><dd><span data-stat="ch">0</span><small> / 16</small></dd></div>
+      <div><dt>Day streak</dt><dd data-stat="streak">0</dd></div>
+    </dl>
+    <p class="pg-rank">Rank: <b data-stat="rank">Just arrived</b></p>
+    <details class="pg-how"><summary>How XP is counted</summary><p>100 for each level passed, 50 more when it passes with the fewest gates, and 25 for each challenge. Everything is worked out from what you have done in the lab in this browser; nothing is made up, and there is no leaderboard because ChipSchool keeps no server.</p></details>
+  </section>
+
+  <section class="sec" id="levels-progress" data-chapter="Levels" aria-labelledby="pl-h">
+    <div class="sec-head"><h2 class="display reveal" id="pl-h"><span class="ln l1"><span>Eight</span></span><span class="ln l2"><span><i>levels</i></span></span></h2><div class="fade"><h3 class="caps">Where you are.</h3><p class="small">Each level shows the gates you used and the challenges you finished.</p></div></div>
+    <ol class="pg-levels" id="pgLevels"></ol>
+  </section>
+
+  <section class="sec sec--dark" id="daily" data-chapter="Today" data-dark aria-labelledby="dy-h">
+    <div class="twocol">
+      <h2 class="display reveal" id="dy-h"><span class="ln l1"><span>Today's</span></span><span class="ln l2"><span><i>challenge</i></span></span></h2>
+      <div class="fade pg-daily" id="pgDaily"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="badges" data-chapter="Badges" aria-labelledby="bd-h">
+    <div class="sec-head"><h2 class="display reveal" id="bd-h"><span class="ln l1"><span>Badges</span></span></h2><div class="fade"><h3 class="caps">Earned by doing.</h3><p class="small">Each one is checked against your lab history.</p></div></div>
+    <ul class="pg-badges"><li class="badge" data-badge="first"><span class="badge__mark" aria-hidden="true"></span><b>First light</b><small>Pass any level.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="not"><span class="badge__mark" aria-hidden="true"></span><b>Inverter</b><small>Pass level 1, NOT.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="half"><span class="badge__mark" aria-hidden="true"></span><b>Halfway</b><small>Pass four levels.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="full"><span class="badge__mark" aria-hidden="true"></span><b>Adder</b><small>Pass the full adder.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="mem"><span class="badge__mark" aria-hidden="true"></span><b>Memory</b><small>Pass the 1-bit memory.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="min"><span class="badge__mark" aria-hidden="true"></span><b>Minimalist</b><small>Pass all eight with the fewest gates.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="ch"><span class="badge__mark" aria-hidden="true"></span><b>Challenger</b><small>Finish all sixteen challenges.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="streak"><span class="badge__mark" aria-hidden="true"></span><b>On a roll</b><small>Work in the lab three days in a row.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li><li class="badge" data-badge="daily"><span class="badge__mark" aria-hidden="true"></span><b>Daily</b><small>Finish a daily challenge on its day.</small><span class="visually-hidden" data-badge-state>not earned yet</span></li></ul>
+  </section>
+
+  <section class="sec sec--dark" id="certificate" data-chapter="Certificate" data-dark aria-labelledby="ct-h">
+    <div class="twocol">
+      <h2 class="display reveal" id="ct-h"><span class="ln l1"><span>Certi</span></span><span class="ln l2"><span><i>ficate</i></span></span></h2>
+      <div class="fade pg-cert" id="pgCert" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="activity" data-chapter="Activity" aria-labelledby="ac-h">
+    <div class="sec-head"><h2 class="display reveal" id="ac-h"><span class="ln l1"><span>Recent</span></span><span class="ln l2"><span><i>work</i></span></span></h2><div class="fade"><p class="small">The last things you did in the lab.</p><button type="button" class="link pg-clear" id="pgClear">Clear my progress</button></div></div>
+    <ol class="pg-activity" id="pgActivity"></ol>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="progress.html">Progress</a><a class="link" href="gates.html">Gates</a><a class="link" href="chips.html">Chips</a><a class="link" href="stack.html">Stack</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="decode.html">Decoder</a><a class="link" href="verify.html">Verify</a><a class="link" href="teach.html">Teach</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/site.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/progress.js"></script>
+</body>
+</html>
