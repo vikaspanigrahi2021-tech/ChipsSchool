@@ -20,7 +20,8 @@ function start(stage) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   // a shader that a strict GPU rejects: drop the canvas so the poster still shows
   let failed = false;
   renderer.debug.onShaderError = () => { failed = true; canvas.remove(); stage.classList.remove('is-live'); };
@@ -32,14 +33,19 @@ function start(stage) {
   const camera = new THREE.PerspectiveCamera(32, 2, 0.1, 100);
   const target = new THREE.Vector3(0.4, 0.2, 0);
 
-  // light
-  scene.add(new THREE.HemisphereLight(0xf0efed, 0x050a14, 0.55));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-5, 9, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xf0efed, 1.2); rim.position.set(7, 4, -6); scene.add(rim);
+  // studio light: soft boxes, prefiltered for reflections (as on the Chips page), plus a key that casts shadows
+  const env = new THREE.Scene(); env.background = new THREE.Color(0x040405);
+  const box = (w, h, x, y, z, c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  box(30, 10, -20, 30, 8, 0xffffff, 2.2); box(24, 24, 30, 14, -24, 0xdfe6ff, .6); box(50, 5, 0, 5, 45, 0xffe6d0, .8); box(6, 24, -45, 10, -14, 0xe3241b, .8);
+  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(env, .04).texture;
+  scene.add(new THREE.HemisphereLight(0xf0efed, 0x050a14, 0.25));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(-5, 9, 6); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 4; key.shadow.bias = -.0005; Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbfd0ff, 1.6); rim.position.set(7, 4, -6); scene.add(rim);
 
-  // board
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55, metalness: 0.1 }));
-  board.rotation.x = -Math.PI / 2; scene.add(board);
+  // board: matte black solder mask
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0x0d100f, roughness: 0.78, metalness: 0, envMapIntensity: .35 }));
+  board.rotation.x = -Math.PI / 2; board.receiveShadow = true; scene.add(board);
 
   // chip body with a soft bevel (rounded box from an extruded rounded rect)
   const shape = new THREE.Shape(); const w = 4, r = 0.25, h = w / 2;
@@ -47,28 +53,31 @@ function start(stage) {
   shape.quadraticCurveTo(h, h, h - r, h); shape.lineTo(-h + r, h); shape.quadraticCurveTo(-h, h, -h, h - r); shape.lineTo(-h, -h + r); shape.quadraticCurveTo(-h, -h, -h + r, -h);
   const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.55, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 8 });
   bodyGeo.rotateX(-Math.PI / 2);
-  const body = new THREE.Mesh(bodyGeo, new THREE.MeshPhysicalMaterial({ color: 0x0c0d10, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.35 }));
-  body.position.y = 0.12; scene.add(body);
+  const body = new THREE.Mesh(bodyGeo, new THREE.MeshPhysicalMaterial({ color: 0x1b1d22, roughness: 0.55, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.4 }));
+  body.position.y = 0.12; body.castShadow = true; scene.add(body);
 
   // the die label: NAND, drawn on a canvas, glows when a pulse arrives
   const lc = document.createElement('canvas'); lc.width = 512; lc.height = 512;
   const g = lc.getContext('2d');
   const drawLabel = (glow) => {
     g.clearRect(0, 0, 512, 512);
-    g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 6; g.strokeRect(70, 70, 372, 372);
-    g.font = '600 118px "Montserrat", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.shadowColor = `rgba(227,36,27,${0.35 + glow * 0.65})`; g.shadowBlur = 12 + glow * 40;
-    g.fillStyle = glow > 0.05 ? `rgb(${Math.round(240 - 13 * glow)},${Math.round(239 - 203 * glow)},${Math.round(237 - 210 * glow)})` : '#f0efed';
-    g.fillText('NAND', 256, 262);
+    // the frame of the marking area lights up red as a pulse arrives
+    g.shadowColor = 'rgba(227,36,27,.9)'; g.shadowBlur = 18 * glow; g.strokeStyle = `rgba(227,36,27,${0.06 + glow * 0.8})`; g.lineWidth = 3; g.strokeRect(64, 64, 384, 384); g.shadowBlur = 0;
+    // pin-1 LED
+    g.beginPath(); g.arc(104, 104, 12, 0, 7); g.fillStyle = `rgba(227,36,27,${0.25 + glow * 0.75})`; g.shadowColor = 'rgba(227,36,27,1)'; g.shadowBlur = 30 * glow; g.fill(); g.shadowBlur = 0;
+    // laser marking: light grey, crisp, like the parts on the Chips page
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(214,214,212,.9)';
+    g.font = '600 104px "Montserrat", system-ui, sans-serif'; g.fillText('NAND', 256, 236);
+    g.font = '500 30px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(214,214,212,.6)'; g.fillText('CS-01 · 4 × 2-INPUT', 256, 318);
   };
   drawLabel(0);
   const labelTex = new THREE.CanvasTexture(lc); labelTex.colorSpace = THREE.SRGBColorSpace; labelTex.anisotropy = 8;
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, toneMapped: false }));
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   label.rotation.x = -Math.PI / 2; label.position.y = 0.74; scene.add(label);
 
   // gold pins, 10 a side (instanced)
   const pinGeo = new THREE.BoxGeometry(0.16, 0.07, 0.62);
-  const pinMat = new THREE.MeshStandardMaterial({ color: 0xbdbab3, metalness: 1, roughness: 0.3 });
+  const pinMat = new THREE.MeshStandardMaterial({ color: 0xd9d6cf, metalness: 0.8, roughness: 0.36, envMapIntensity: 1.8 });
   const pins = new THREE.InstancedMesh(pinGeo, pinMat, 40);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1);
   const ends = []; let k = 0;
@@ -80,10 +89,10 @@ function start(stage) {
       ends.push({ x: x + dx * 0.32, z: z + dz * 0.32, dx, dz });
     }
   }
-  scene.add(pins);
+  pins.castShadow = true; scene.add(pins);
 
   // traces from every pin outwards, with a right-angle bend like a real board
-  const traceMat = new THREE.MeshStandardMaterial({ color: 0x2e2e2e, metalness: 0.6, roughness: 0.4 });
+  const traceMat = new THREE.MeshStandardMaterial({ color: 0x8a5a33, metalness: 0.9, roughness: 0.38, envMapIntensity: 1.2 });
   const paths = [];
   const rnd = mulberry(7);
   for (const e of ends) {
@@ -112,12 +121,13 @@ function start(stage) {
   const pulses = [];
   for (let i = 0; i < 18; i++) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
-    sp.scale.set(0.75, 0.75, 1); scene.add(sp);
+    sp.scale.set(0.34, 0.34, 1); scene.add(sp);
     pulses.push({ sp, path: paths[(i * 7) % paths.length], t: rnd(), speed: 0.12 + rnd() * 0.14, tail: [] });
   }
   // a lit copy of the trace under each pulse's path: short trailing segments
-  const lit = new THREE.MeshBasicMaterial({ color: 0xe3241b, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  for (const p of pulses) for (let j = 0; j < 6; j++) { const tm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.28), lit.clone()); scene.add(tm); p.tail.push(tm); }
+  const lit = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const TAIL = 14;
+  for (const p of pulses) for (let j = 0; j < TAIL; j++) { const tm = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.024, 0.2), lit.clone()); scene.add(tm); p.tail.push(tm); }
 
   const pointAt = (path, t) => { // t 0 = far end, 1 = at the pin
     const lens = [], P = [...path].reverse(); let total = 0;
@@ -153,10 +163,10 @@ function start(stage) {
       if (playing) p.t += dt * p.speed;
       if (p.t >= 1) { p.t = 0; arrived++; p.path = paths[Math.floor(rnd() * paths.length)]; }
       const { pos, dir } = pointAt(p.path, p.t);
-      p.sp.position.set(pos.x, 0.4, pos.z);
+      p.sp.position.set(pos.x, 0.06, pos.z);
       const fade = Math.min(1, p.t * 6) * Math.min(1, (1 - p.t) * 10);
       p.sp.material.opacity = fade;
-      p.tail.forEach((tm, j) => { const q2 = pointAt(p.path, Math.max(0, p.t - (j + 1) * 0.012)); tm.position.set(q2.pos.x, 0.03, q2.pos.z); tm.lookAt(q2.pos.x + q2.dir.x, 0.03, q2.pos.z + q2.dir.z); tm.material.opacity = 0.5 * fade * (1 - j / 6); });
+      p.tail.forEach((tm, j) => { const q2 = pointAt(p.path, Math.max(0, p.t - (j + 1) * 0.009)); tm.position.set(q2.pos.x, 0.03, q2.pos.z); tm.lookAt(q2.pos.x + q2.dir.x, 0.03, q2.pos.z + q2.dir.z); tm.material.opacity = 0.85 * fade * Math.pow(1 - j / TAIL, 1.6); });
     }
     glow = Math.max(0, glow - dt * 1.4) + arrived * 0.45; glow = Math.min(1, glow);
     drawLabel(glow); labelTex.needsUpdate = true;

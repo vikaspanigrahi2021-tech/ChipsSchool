@@ -175,8 +175,27 @@ def truth(lv):
     th = "".join(f"<th>{h}</th>" for h in head_)
     return f'<table class="tt"><thead><tr>{th}</tr></thead><tbody>{body}</tbody><caption>{cap}</caption></table>'
 
+def level_card(l, i):
+    """The hover card for a level: the question, never the answer. Its truth table (or memory beats) and the target."""
+    if l["f"] is None:
+        seq = MEM_SEQ
+        head = "<tr><th>Beat</th>" + "".join(f"<td>{k+1}</td>" for k in range(len(seq))) + "</tr>"
+        body = "<tr><th>D</th>" + "".join(f'<td class="{"one" if d else ""}">{d}</td>' for d in seq) + "</tr>"
+        body += "<tr><th>Q</th>" + "".join(f'<td class="{"one" if q else ""}">{q}</td>' for q in [0] + seq[:-1]) + "</tr>"
+        table = f'<table class="lc__t lc__t--seq">{head}{body}</table>'
+    else:
+        n = len(l["ins"])
+        rows = ""
+        for x in range(1 << n):
+            v = [(x >> (n - 1 - k)) & 1 for k in range(n)]; o = l["f"](v)
+            rows += "<tr>" + "".join(f'<td class="{"one" if b else ""}">{b}</td>' for b in v) + '<td class="sep"></td>' + "".join(f'<td class="o {"one" if b else ""}">{b}</td>' for b in o) + "</tr>"
+        table = f'<table class="lc__t"><tr>{"".join(f"<th>{h}</th>" for h in l["ins"])}<th class="sep"></th>{"".join(f"<th>{h}</th>" for h in l["outs"])}</tr>{rows}</table>'
+    part = "LATCH" if l["f"] is None else "NAND"
+    return (f'<span class="lc" aria-hidden="true"><span class="lc__k">Level {i+1:02d} · {l["idea"]}</span>{table}'
+            f'<span class="lc__f">Best: {l["best"]} {part}{"s" if l["best"] > 1 else ""}</span></span>')
+
 def toc(link_prefix="levels.html#"):
-    rows = "".join(f'''<li><a href="{link_prefix}level-{l["id"]}" data-cursor="Open"><span class="n">{i+1:02d}</span><span class="t">{l["name"]}</span><span class="d">{l["learn"].split(". ")[0].rstrip(".")}.</span><span class="g">{l["best"]} gate{"s" if l["best"] > 1 else ""}</span><i class="a" aria-hidden="true"></i></a></li>''' for i, l in enumerate(LEVELS))
+    rows = "".join(f'''<li><a href="{link_prefix}level-{l["id"]}" data-cursor="Open"><span class="n">{i+1:02d}</span><span class="t">{l["name"]}</span><span class="d">{l["learn"].split(". ")[0].rstrip(".")}.</span><span class="g">{l["best"]} gate{"s" if l["best"] > 1 else ""}</span><i class="a" aria-hidden="true"></i>{level_card(l, i)}</a></li>''' for i, l in enumerate(LEVELS))
     return f'<ol class="toc">{rows}</ol>'
 
 # ---------------- pages ----------------

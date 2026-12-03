@@ -30,7 +30,13 @@ function start() {
   scene.fog = new THREE.Fog(INK, 16, 34);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
 
-  scene.add(new THREE.HemisphereLight(0xf0efed, 0x060606, 0.5));
+  // the same studio as the Chips page: soft boxes prefiltered for reflections on the metal and silicon
+  const env = new THREE.Scene(); env.background = new THREE.Color(0x040405);
+  const sb = (w, h, x, y, z, c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  sb(30, 10, -20, 30, 8, 0xffffff, 2); sb(24, 24, 30, 14, -24, 0xdfe6ff, .6); sb(50, 5, 0, 5, 45, 0xffe6d0, .8); sb(6, 24, -45, 10, -14, 0xe3241b, .9);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .04).texture;
+  renderer.toneMappingExposure = 1.1;
+  scene.add(new THREE.HemisphereLight(0xf0efed, 0x060606, 0.3));
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-6, 10, 5); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffd9d4, 1.1); rim.position.set(7, 3, -7); scene.add(rim);
   const redLight = new THREE.PointLight(0xe3241b, 0, 9, 1.6); redLight.position.set(0, 2.2, 0); scene.add(redLight);
@@ -44,7 +50,7 @@ function start() {
   board.rotation.x = -Math.PI / 2; scene.add(board);
 
   // lead frame under the die
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(4.6, .08, 4.6), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: .7, roughness: .35 }));
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(4.6, .08, 4.6), new THREE.MeshStandardMaterial({ color: 0xb87a46, metalness: .95, roughness: .34, envMapIntensity: 1.3 }));   // copper die paddle
   frame.position.y = .04; scene.add(frame);
 
   // the die: a bright silicon square with a hairline border
@@ -54,7 +60,7 @@ function start() {
     g.fillStyle = 'rgba(240,239,237,.8)'; for (let i = 0; i < 10; i++) { const t = 40 + i * 48; [[t, 22], [t, 478], [22, t], [478, t]].forEach(([x, y]) => g.fillRect(x - 7, y - 7, 14, 14)); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
   const DIE = 3;
-  const die = new THREE.Mesh(new THREE.BoxGeometry(DIE, .14, DIE), [null, null, new THREE.MeshStandardMaterial({ map: dieTex, metalness: .85, roughness: .28 }), null, null, null].map(m => m || new THREE.MeshStandardMaterial({ color: 0x3a3a3c, metalness: .8, roughness: .3 })));
+  const die = new THREE.Mesh(new THREE.BoxGeometry(DIE, .14, DIE), [null, null, new THREE.MeshPhysicalMaterial({ map: dieTex, metalness: .55, roughness: .3, envMapIntensity: .9, iridescence: .45, iridescenceIOR: 1.5, iridescenceThicknessRange: [220, 520] }), null, null, null].map(m => m || new THREE.MeshStandardMaterial({ color: 0x4a4c52, metalness: .8, roughness: .32, envMapIntensity: 1.2 })));
   die.position.y = .15; scene.add(die);
 
   // the gate grid: 16 x 16 cells on the die
@@ -77,7 +83,7 @@ function start() {
   shape.lineTo(-h + r, h); shape.quadraticCurveTo(-h, h, -h, h - r); shape.lineTo(-h, -h + r); shape.quadraticCurveTo(-h, -h, -h + r, -h);
   const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: .62, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 4, curveSegments: 8 });
   bodyGeo.rotateX(-Math.PI / 2);
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x0d0d0f, roughness: .4, metalness: .15, clearcoat: .7, clearcoatRoughness: .3, transparent: true });
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x1b1d22, roughness: .55, metalness: 0, clearcoat: .45, clearcoatRoughness: .4, transparent: true });
   const lid = new THREE.Group(); scene.add(lid);
   const body = new THREE.Mesh(bodyGeo, bodyMat); body.position.y = .08; lid.add(body);
   const printTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
@@ -89,14 +95,14 @@ function start() {
   print.rotation.x = -Math.PI / 2; print.position.y = .78; lid.add(print);
 
   // pins, 10 a side
-  const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(.17, .07, .66), new THREE.MeshStandardMaterial({ color: 0xc9c6bf, metalness: 1, roughness: .28 }), 40);
+  const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(.17, .07, .66), new THREE.MeshStandardMaterial({ color: 0xd9d6cf, metalness: .8, roughness: .36, envMapIntensity: 1.8 }), 40);
   const pinBase = []; const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < 10; i++) { const t = -1.6 + 3.2 * i / 9;
     for (const [x, z, rot, dx, dz] of [[t, 2.42, 0, 0, 1], [t, -2.42, 0, 0, -1], [2.42, t, Math.PI / 2, 1, 0], [-2.42, t, Math.PI / 2, -1, 0]]) pinBase.push({ x, z, rot, dx, dz }); }
   scene.add(pins);
 
   // bond wires: thin arcs from the die's pads to every pin
-  const wireMat = new THREE.MeshStandardMaterial({ color: 0xe8d9b0, metalness: 1, roughness: .25, transparent: true, opacity: 0 });
+  const wireMat = new THREE.MeshStandardMaterial({ color: 0xffc56a, metalness: 1, roughness: .22, envMapIntensity: 2, transparent: true, opacity: 0 });   // gold bond wire
   const wires = new THREE.Group(); scene.add(wires);
   pinBase.forEach(p => {
     const a = new THREE.Vector3(p.dx ? Math.sign(p.dx) * 1.42 : p.x * .86, .24, p.dz ? Math.sign(p.dz) * 1.42 : p.z * .86);

@@ -155,6 +155,23 @@ else {
     addEventListener('pointerup', () => { down = false; c.classList.remove('is-down'); place(dot, mx, my); wake(); });
   }
 
+  /* ---- level cards: hovering a level in a list brings its question (truth table, target) along with the
+     pointer, leaning a little with the motion, like a card held by its corner. Never the answer. ---- */
+  if (fine) document.querySelectorAll('.toc').forEach(toc => {
+    let x = 0, y = 0, cx = 0, cy = 0, raf = 0, card = null;
+    const step = () => {
+      raf = 0; if (!card) return;
+      const dx = x - cx; cx += dx * .18; cy += (y - cy) * .18;
+      const w = card.offsetWidth, h = card.offsetHeight, left = cx + 64 + w > innerWidth - 16 ? cx - 40 - w : cx + 64;   // clear of the cursor and its tag
+      const top = Math.max(16, Math.min(innerHeight - h - 16, cy - h * .45));
+      card.style.transform = `translate3d(${left}px,${top}px,0) rotate(${Math.max(-7, Math.min(7, dx * .07))}deg)`;
+      if (Math.abs(dx) > .4 || Math.abs(y - cy) > .4) raf = requestAnimationFrame(step);
+    };
+    toc.addEventListener('pointerover', e => { const a = e.target.closest('a'); const c = a && a.querySelector('.lc'); if (c && c !== card) { if (card) card.classList.remove('is-on'); card = c; card.classList.add('is-on'); if (!raf) raf = requestAnimationFrame(step); } });
+    toc.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!cx && !cy) { cx = x; cy = y; } if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+    toc.addEventListener('pointerleave', () => { if (card) card.classList.remove('is-on'); card = null; });
+  });
+
   /* ---- magnetic buttons lean toward the pointer ---- */
   if (fine) document.querySelectorAll('.btn, .menu-btn, .scroll').forEach(b => {
     b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; b.style.transform = `translate(${x * .22}px,${y * .3}px)`; });
