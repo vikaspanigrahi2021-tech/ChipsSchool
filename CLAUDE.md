@@ -36,7 +36,7 @@ so it can also be hosted on chain with DeWEB.
 - `build.py` holds the shared parts (`head`, `rail`, `sheet` menu, `foot`), the `LEVELS` data, helpers
   (`disp` staggered display headings, `chapter_card`, `marquee`, `truth`, `mini_sch`), and one
   `page_*()` function per page. `PAGES` drives the menu and footer.
-- Pages: index (home), levels, gates, stack, how-it-works, decode, verify, teach, about, privacy, 404.
+- Pages: index (home), levels, gates, chips, stack, how-it-works, decode, verify, teach, about, privacy, 404.
 - `css/site.css`: the whole design. Font URLs are `../fonts/...`.
 - `vercel.json`: cleanUrls plus cache headers for fonts and vendor.
 
@@ -64,6 +64,7 @@ Editorial look modelled on venus-story.com:
 | `js/die3d.js` | Home: "Inside a chip" scroll 3D (lid lifts, die, gate wave, XOR rises) |
 | `js/sand3d.js` | Home: **particle scatter**. A NAND gate made of 64k sand grains, with per-grain CPU physics. Grains the cursor passes are caught and follow lagged points on its path, so they form ribbons, then spring home. A ghost hand demos it. |
 | `js/blueprint.js` | Home: **blueprint reveal**, CAD-sheet style (Dec 2026 redesign): GPU ping-pong float mask; speed-sized capsule stamps start above the cut and count down, so a stroke holds then closes cleanly. One crisp 1.5 px cut line, a thin shadow under the edge, the board fully opaque (owner asked for no see-through inside) with a slight parallax, dashed CAD guides and an X/Y mm readout. Section is 16:9 on wide screens. Images are `img/bp-real*.jpg` and `img/bp-draw*.jpg`, rendered from one three.js scene so they line up (that scene is not in the repo). `bp-real` was then finished with `tools/enrich_board.py` (matte black PCB, vias, silkscreen, copper sheen, whole LED glows, no geometry moved); the owner wants the inside **dark and detailed**. Re-run it on the original render if it is ever re-rendered. |
+| `js/chips.js` + `js/chips3d.js` | Chips page (Dec 2026): a studio turntable of six IC packages built in code at true size (DIP-14 74HC00, SOIC-14, TQFP-44 "ChipSchool CS-01", QFN-32, BGA-64, and an open package with die and gold bond wires). PMREM soft-box environment, PCF shadows, an unlit dark floor with a mirrored copy of the chip under it, a light pool, dust. Tabs/spec card are HTML from `CHIPS` in build.py; models prebuild while idle. |
 | `js/gates.js` + `js/gates3d.js` | Gates page: a 3D bench for NAND (transistors visible) and LATCH (beats). Controls emit `gate:state` |
 | `js/decode.js` + `js/bytes3d.js` | Decoder: TAP-02 hex to bytes, gates, schematic and truth table. Preset answers per level. Byte helix in 3D |
 | `js/stack3d.js` | Stack page: four layers taken apart by scroll; tape-out beam down, eval() beam up |

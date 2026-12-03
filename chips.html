@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chips: six IC packages in 3D · ChipSchool</title>
+<meta name="description" content="A 3D studio of six real chip packages built to size, from a DIP-14 with four NAND gates to a BGA and the die inside, with their pins and pitch.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chips: six IC packages in 3D · ChipSchool">
+<meta property="og:description" content="A 3D studio of six real chip packages built to size, from a DIP-14 with four NAND gates to a BGA and the die inside, with their pins and pitch.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfcecb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BodoniModa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail" id="rail">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open the menu"><i></i></button>
+  <a class="rail__v rail__top rail__name" href="index.html" style="text-decoration:none">ChipSchool · Chip design on X Layer</a>
+  <div class="rail__now" aria-live="polite"><span id="now">Chips</span></div>
+  <span class="rail__v rail__bot">X Layer · TapeOut</span>
+  <svg class="rail__mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v4M14 3v4M18 3v4M10 21v4M14 21v4M18 21v4M3 10h4M3 14h4M3 18h4M21 10h4M21 14h4M21 18h4" stroke="currentColor" stroke-width="1.4"/></svg>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><ol><li><a href="index.html">Home</a></li><li><a href="levels.html">Levels</a></li><li><a href="gates.html">Gates</a></li><li><a href="chips.html" aria-current="page">Chips</a></li><li><a href="stack.html">Stack</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="decode.html">Decoder</a></li><li><a href="verify.html">Verify</a></li><li><a href="teach.html">Teach</a></li><li><a href="about.html">About</a></li></ol></nav>
+<main id="main">
+  <section class="chips" id="showroom" data-first data-dark data-chapter="Chips" aria-labelledby="h">
+    <div class="chips__stage" data-chips3d data-start="dip14" data-cursor="Drag"></div>
+    <div class="chips__head"><h1 class="display reveal" id="h"><span class="ln l1"><span>The</span></span><span class="ln l2"><span><i>chips</i></span></span></h1><p class="chips__lede">Six real packages, built to size. Every one holds the same idea you wire in the lab: gates, joined by wires, reaching the world through pins.</p></div>
+    <div class="chips__card is-in" id="chipCard" role="tabpanel" aria-labelledby="tab-dip14">
+      <p class="chips__line" data-f="line">Dual in-line · through-hole</p>
+      <h2 class="chips__name" data-f="name">74HC00</h2>
+      <dl class="chips__dl"><div><dt>Pins</dt><dd data-f="pins">14</dd></div><div><dt>Pitch</dt><dd data-f="pitch">2.54 mm</dd></div><div><dt>Body</dt><dd data-f="body">19.3 × 6.35 mm</dd></div></dl>
+      <p class="chips__link" data-f="link">Four NAND gates in one package: the same four you wire for XOR in level 4. Logic like this has shipped in DIPs since the 1960s.</p>
+    </div>
+    <div class="chips__tabs" id="chipTabs" role="tablist" aria-label="Package"><button type="button" role="tab" id="tab-dip14" aria-controls="chipCard" aria-selected="true" tabindex="0" data-chip="dip14" data-name="74HC00" data-line="Dual in-line · through-hole" data-pins="14" data-pitch="2.54 mm" data-body="19.3 × 6.35 mm" data-link="Four NAND gates in one package: the same four you wire for XOR in level 4. Logic like this has shipped in DIPs since the 1960s."><span>01</span>DIP-14</button><button type="button" role="tab" id="tab-soic14" aria-controls="chipCard" aria-selected="false" tabindex="-1" data-chip="soic14" data-name="74HC00" data-line="Small outline · surface mount" data-pins="14" data-pitch="1.27 mm" data-body="8.65 × 3.9 mm" data-link="The same four NANDs at half the pitch. Gull-wing leads sit on the board&#x27;s surface instead of going through it."><span>02</span>SOIC-14</button><button type="button" role="tab" id="tab-tqfp44" aria-controls="chipCard" aria-selected="false" tabindex="-1" data-chip="tqfp44" data-name="ChipSchool CS‑01" data-line="Thin quad flat pack · illustrative" data-pins="44" data-pitch="0.8 mm" data-body="10 × 10 mm" data-link="The chip of our story: the circuits you pass in the lab, taped out on X Layer. Leads on all four sides make room for more pins."><span>03</span>TQFP-44</button><button type="button" role="tab" id="tab-qfn32" aria-controls="chipCard" aria-selected="false" tabindex="-1" data-chip="qfn32" data-name="QFN-32" data-line="Quad flat no-lead" data-pins="32 + pad" data-pitch="0.5 mm" data-body="5 × 5 mm" data-link="No legs at all: pads on the edges and a large pad underneath that carries heat into the board. Small and fast."><span>04</span>QFN-32</button><button type="button" role="tab" id="tab-bga64" aria-controls="chipCard" aria-selected="false" tabindex="-1" data-chip="bga64" data-name="BGA-64" data-line="Ball grid array" data-pins="64" data-pitch="0.8 mm" data-body="9 × 9 mm" data-link="The connections move under the chip as a grid of solder balls, so pins grow with the area, not the edge. Processors live here."><span>05</span>BGA-64</button><button type="button" role="tab" id="tab-inside" aria-controls="chipCard" aria-selected="false" tabindex="-1" data-chip="inside" data-name="Inside a package" data-line="Die, bond wires, lead frame" data-pins="44" data-pitch="0.8 mm" data-body="die 3.4 × 3.4 mm" data-link="Under the mould: a silicon die on a copper paddle, its pads tied to the leads by gold wires thinner than a hair. The die is where the NANDs are."><span>06</span>Inside</button></div>
+    <p class="chips__hint" aria-hidden="true"><i></i>Drag to turn</p>
+  </section>
+
+  <section class="sec" id="pitch" data-chapter="Pitch" aria-labelledby="pt-h">
+    <div class="sec-head"><h2 class="display reveal" id="pt-h"><span class="ln l1"><span>Closer</span></span><span class="ln l2"><span><i>together</i></span></span></h2><div class="fade"><h3 class="caps">The same 10 mm, five packages.</h3><p class="small">Pitch is the distance from one pin to the next. As it shrinks, more of a chip's gates can reach the board.</p></div></div>
+    <ol class="pitch fade"><li><div class="pitch__name"><b>2.54 mm</b><span>DIP</span></div><svg viewBox="0 -2 308 40" role="img" aria-label="4 pins along 10 mm at 2.54 mm pitch" preserveAspectRatio="xMinYMid meet"><rect x="0.0" y="0" width="34.3" height="36" rx="1"/><rect x="76.2" y="0" width="34.3" height="36" rx="1"/><rect x="152.4" y="0" width="34.3" height="36" rx="1"/><rect x="228.6" y="0" width="34.3" height="36" rx="1"/></svg><span class="pitch__n">4 in 10 mm</span></li><li><div class="pitch__name"><b>1.27 mm</b><span>SOIC</span></div><svg viewBox="0 -2 308 40" role="img" aria-label="8 pins along 10 mm at 1.27 mm pitch" preserveAspectRatio="xMinYMid meet"><rect x="0.0" y="0" width="17.1" height="36" rx="1"/><rect x="38.1" y="0" width="17.1" height="36" rx="1"/><rect x="76.2" y="0" width="17.1" height="36" rx="1"/><rect x="114.3" y="0" width="17.1" height="36" rx="1"/><rect x="152.4" y="0" width="17.1" height="36" rx="1"/><rect x="190.5" y="0" width="17.1" height="36" rx="1"/><rect x="228.6" y="0" width="17.1" height="36" rx="1"/><rect x="266.7" y="0" width="17.1" height="36" rx="1"/></svg><span class="pitch__n">8 in 10 mm</span></li><li><div class="pitch__name"><b>0.8 mm</b><span>TQFP</span></div><svg viewBox="0 -2 308 40" role="img" aria-label="13 pins along 10 mm at 0.8 mm pitch" preserveAspectRatio="xMinYMid meet"><rect x="0.0" y="0" width="10.8" height="36" rx="1"/><rect x="24.0" y="0" width="10.8" height="36" rx="1"/><rect x="48.0" y="0" width="10.8" height="36" rx="1"/><rect x="72.0" y="0" width="10.8" height="36" rx="1"/><rect x="96.0" y="0" width="10.8" height="36" rx="1"/><rect x="120.0" y="0" width="10.8" height="36" rx="1"/><rect x="144.0" y="0" width="10.8" height="36" rx="1"/><rect x="168.0" y="0" width="10.8" height="36" rx="1"/><rect x="192.0" y="0" width="10.8" height="36" rx="1"/><rect x="216.0" y="0" width="10.8" height="36" rx="1"/><rect x="240.0" y="0" width="10.8" height="36" rx="1"/><rect x="264.0" y="0" width="10.8" height="36" rx="1"/><rect x="288.0" y="0" width="10.8" height="36" rx="1"/></svg><span class="pitch__n">13 in 10 mm</span></li><li><div class="pitch__name"><b>0.8 mm</b><span>BGA</span></div><svg viewBox="0 -2 308 40" role="img" aria-label="13 pins along 10 mm at 0.8 mm pitch" preserveAspectRatio="xMinYMid meet"><rect x="0.0" y="0" width="10.8" height="36" rx="1"/><rect x="24.0" y="0" width="10.8" height="36" rx="1"/><rect x="48.0" y="0" width="10.8" height="36" rx="1"/><rect x="72.0" y="0" width="10.8" height="36" rx="1"/><rect x="96.0" y="0" width="10.8" height="36" rx="1"/><rect x="120.0" y="0" width="10.8" height="36" rx="1"/><rect x="144.0" y="0" width="10.8" height="36" rx="1"/><rect x="168.0" y="0" width="10.8" height="36" rx="1"/><rect x="192.0" y="0" width="10.8" height="36" rx="1"/><rect x="216.0" y="0" width="10.8" height="36" rx="1"/><rect x="240.0" y="0" width="10.8" height="36" rx="1"/><rect x="264.0" y="0" width="10.8" height="36" rx="1"/><rect x="288.0" y="0" width="10.8" height="36" rx="1"/></svg><span class="pitch__n">13 in 10 mm</span></li><li><div class="pitch__name"><b>0.5 mm</b><span>QFN</span></div><svg viewBox="0 -2 308 40" role="img" aria-label="21 pins along 10 mm at 0.5 mm pitch" preserveAspectRatio="xMinYMid meet"><rect x="0.0" y="0" width="6.8" height="36" rx="1"/><rect x="15.0" y="0" width="6.8" height="36" rx="1"/><rect x="30.0" y="0" width="6.8" height="36" rx="1"/><rect x="45.0" y="0" width="6.8" height="36" rx="1"/><rect x="60.0" y="0" width="6.8" height="36" rx="1"/><rect x="75.0" y="0" width="6.8" height="36" rx="1"/><rect x="90.0" y="0" width="6.8" height="36" rx="1"/><rect x="105.0" y="0" width="6.8" height="36" rx="1"/><rect x="120.0" y="0" width="6.8" height="36" rx="1"/><rect x="135.0" y="0" width="6.8" height="36" rx="1"/><rect x="150.0" y="0" width="6.8" height="36" rx="1"/><rect x="165.0" y="0" width="6.8" height="36" rx="1"/><rect x="180.0" y="0" width="6.8" height="36" rx="1"/><rect x="195.0" y="0" width="6.8" height="36" rx="1"/><rect x="210.0" y="0" width="6.8" height="36" rx="1"/><rect x="225.0" y="0" width="6.8" height="36" rx="1"/><rect x="240.0" y="0" width="6.8" height="36" rx="1"/><rect x="255.0" y="0" width="6.8" height="36" rx="1"/><rect x="270.0" y="0" width="6.8" height="36" rx="1"/><rect x="285.0" y="0" width="6.8" height="36" rx="1"/><rect x="300.0" y="0" width="6.8" height="36" rx="1"/></svg><span class="pitch__n">21 in 10 mm</span></li></ol>
+  </section>
+
+  <section class="cta-sec" data-chapter="Build" aria-labelledby="cta-h">
+    <h2 class="display reveal" id="cta-h"><span class="ln l1"><span>Fill one</span></span><span class="ln l2"><span><i>yourself</i></span></span></h2>
+    <p class="fade"><a class="btn btn--fill" href="index.html#lab">Open the lab <i class="arr" aria-hidden="true"></i></a> <a class="btn" href="gates.html">See a NAND inside <i class="arr" aria-hidden="true"></i></a></p>
+  </section>
+</main>
+<footer class="foot">
+  <span>© 2026 ChipSchool · Chip design lessons on X Layer</span>
+  <nav aria-label="Footer"><a class="link" href="levels.html">Levels</a><a class="link" href="gates.html">Gates</a><a class="link" href="chips.html">Chips</a><a class="link" href="stack.html">Stack</a><a class="link" href="how-it-works.html">How it works</a><a class="link" href="decode.html">Decoder</a><a class="link" href="verify.html">Verify</a><a class="link" href="teach.html">Teach</a><a class="link" href="about.html">About</a><a class="link" href="privacy.html">Privacy</a></nav>
+</footer>
+<script src="vendor/anime.min.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/site.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/chips.js"></script>
+<script type="module">
+/* the showroom loads once its stage is near and the page has settled, and not on a data-saving connection */
+const st=document.querySelector('[data-chips3d]');
+if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>{const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();(('requestIdleCallback' in window)?requestIdleCallback:setTimeout)(()=>import('./js/chips3d.js'),{timeout:800})}},{rootMargin:'50% 0px'});o.observe(st)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})}
+</script>
+</body>
+</html>

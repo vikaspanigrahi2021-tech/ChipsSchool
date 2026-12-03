@@ -833,3 +833,54 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
   .sand__p { font-size: 13px; line-height: 1.65; margin-bottom: 14px; }
   .sand__h { bottom: 7vh; font-size: clamp(44px, 5.2vw, 84px); }
 }
+
+/* ===== Chips: 3D showroom of IC packages ===== */
+.chips { position: relative; min-height: max(680px, 100svh); background: #0a0b0d; color: var(--bone); overflow: hidden; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); grid-template-rows: auto 1fr auto; padding: 12vh var(--pad) 5vh; gap: 3vh 4vw; }
+.chips__stage { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
+.chips__stage.is-drag { cursor: grabbing; }
+.chips__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+.chips__stage.is-live canvas { opacity: 1; }
+.chips > :not(.chips__stage) { position: relative; z-index: 1; }
+.chips__head { grid-column: 1; grid-row: 1; pointer-events: none; }
+.chips__head .display { font-size: clamp(56px, 8vw, 140px); }
+.chips__head .display .l2 { padding-left: .6em; }
+.chips__lede { max-width: 38ch; margin: 2.4vh 0 0; font-size: 14px; line-height: 1.7; color: rgba(240,239,237,.72); }
+.chips__card { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 26px 26px 22px; background: rgba(10,11,13,.62); border: 1px solid rgba(240,239,237,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.chips__card.is-in { animation: chipcard .7s var(--ease); }
+@keyframes chipcard { from { opacity: 0; transform: translateY(14px); } }
+.chips__line { margin: 0 0 10px; font: 500 10px/1.4 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #ff6a5f; }
+.chips__name { margin: 0 0 18px; font: 400 clamp(30px, 2.8vw, 44px)/1.05 var(--serif); }
+.chips__dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 18px; border-top: 1px solid rgba(240,239,237,.14); }
+.chips__dl div { padding: 12px 0 0; }
+.chips__dl dt { font: 500 9px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute-n); margin-bottom: 8px; }
+.chips__dl dd { margin: 0; font: 500 14px/1.2 var(--mono); }
+.chips__link { margin: 0; font-size: 13px; line-height: 1.7; color: rgba(240,239,237,.82); }
+.chips__tabs { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 6px; justify-self: start; }
+.chips__tabs button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; background: rgba(10,11,13,.55); border: 1px solid rgba(240,239,237,.16); color: rgba(240,239,237,.78); font: 500 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: border-color .3s, color .3s, background .3s; backdrop-filter: blur(6px); }
+.chips__tabs button span { font: 400 16px/1 var(--serif); letter-spacing: 0; color: var(--mute-n); }
+.chips__tabs button:hover { border-color: rgba(240,239,237,.5); color: var(--bone); }
+.chips__tabs button[aria-selected="true"] { border-color: #ff6a5f; color: var(--bone); background: rgba(227,36,27,.12); }
+.chips__tabs button[aria-selected="true"] span { color: #ff6a5f; }
+.chips__hint { position: absolute; z-index: 1; right: var(--pad); bottom: 5vh; display: flex; align-items: center; gap: 10px; margin: 0; font: 500 10px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(240,239,237,.55); pointer-events: none; }
+.chips__hint i { width: 22px; height: 22px; border: 1px solid currentColor; border-radius: 50%; }
+/* pitch, to scale */
+.pitch { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.pitch li { display: grid; grid-template-columns: 140px minmax(0, 1fr) 120px; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.pitch__name b { display: block; font: 400 28px/1 var(--serif); }
+.pitch__name span { font: 500 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.pitch svg { width: 100%; max-width: 620px; height: 40px; fill: #9a6a3c; }
+.pitch li:nth-child(odd) svg { fill: #b8865a; }
+.pitch__n { font: 12px/1.4 var(--mono); color: var(--mute); text-align: right; }
+@media (max-width: 899px) {
+  .chips { grid-template-columns: 1fr; grid-template-rows: auto 52svh auto auto; padding: 11vh var(--pad) 6vh; }
+  .chips__stage { position: relative; inset: auto; grid-row: 2; height: 52svh; min-height: 300px; margin: 0 calc(var(--pad) * -1); }
+  .chips__head { grid-row: 1; }
+  .chips__card { grid-column: 1; grid-row: 3; align-self: start; }
+  .chips__tabs { grid-row: 4; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 6px; scrollbar-width: none; }
+  .chips__tabs button { flex: 0 0 auto; }
+  .chips__hint { display: none; }
+  .pitch li { grid-template-columns: 90px minmax(0, 1fr); }
+  .pitch__n { grid-column: 2; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .chips__card.is-in { animation: none; } }

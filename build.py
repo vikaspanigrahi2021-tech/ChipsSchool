@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).parent
 # then paste its address here and rebuild. It feeds the lab tape-out, how-it-works and verify.
 CPU_ADDR = ""
 
-PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("gates.html", "Gates"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
+PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("gates.html", "Gates"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
 def head(title, desc, extra=""):
     return f'''<!doctype html>
@@ -197,7 +197,7 @@ def page_home():
   <section class="sec sec--dark" id="built" data-chapter="TapeOut" data-dark aria-labelledby="built-h">
     <div class="sec-head">
       {disp("Built", "on Tape", "Out", tag="h2", id_="built-h")}
-      <div class="fade"><h3 class="caps">The same parts as every TapeOut chip.</h3><p class="small">Your circuit is not a picture of a chip. It is the netlist format, processor and calls that TapeOut uses on X Layer. <a class="link" href="how-it-works.html" style="color:var(--bone)">See how it works</a></p></div>
+      <div class="fade"><h3 class="caps">The same parts as every TapeOut chip.</h3><p class="small">Your circuit is not a picture of a chip. It is the netlist format, processor and calls that TapeOut uses on X Layer. <a class="link" href="how-it-works.html" style="color:var(--bone)">See how it works</a> · <a class="link" href="chips.html" style="color:var(--bone)">Six real chips in 3D</a></p></div>
     </div>
     <div class="facts fade">
       <div><b><span data-count="2">2</span></b><p>Transistor types build every circuit: NAND computes, LATCH remembers.</p></div>
@@ -555,6 +555,64 @@ def page_gates():
 '''
     return head("Gates: NAND and LATCH in 3D · ChipSchool", "The two parts every TapeOut circuit is made of, on a 3D bench: flip NAND's inputs, step a LATCH, and see the transistors switch.") + rail("Gates") + sheet("gates.html") + body + foot() + end('<script src="js/gates.js"></script>\n<script type="module" src="js/gates3d.js"></script>\n')
 
+# The packages on the Chips page. Sizes and pitches are the common JEDEC-style values for each package.
+CHIPS = [
+    dict(id="dip14", tab="DIP-14", name="74HC00", line="Dual in-line · through-hole", pins="14", pitch=2.54, body="19.3 × 6.35 mm",
+         link="Four NAND gates in one package: the same four you wire for XOR in level 4. Logic like this has shipped in DIPs since the 1960s."),
+    dict(id="soic14", tab="SOIC-14", name="74HC00", line="Small outline · surface mount", pins="14", pitch=1.27, body="8.65 × 3.9 mm",
+         link="The same four NANDs at half the pitch. Gull-wing leads sit on the board's surface instead of going through it."),
+    dict(id="tqfp44", tab="TQFP-44", name="ChipSchool CS‑01", line="Thin quad flat pack · illustrative", pins="44", pitch=0.8, body="10 × 10 mm",
+         link="The chip of our story: the circuits you pass in the lab, taped out on X Layer. Leads on all four sides make room for more pins."),
+    dict(id="qfn32", tab="QFN-32", name="QFN-32", line="Quad flat no-lead", pins="32 + pad", pitch=0.5, body="5 × 5 mm",
+         link="No legs at all: pads on the edges and a large pad underneath that carries heat into the board. Small and fast."),
+    dict(id="bga64", tab="BGA-64", name="BGA-64", line="Ball grid array", pins="64", pitch=0.8, body="9 × 9 mm",
+         link="The connections move under the chip as a grid of solder balls, so pins grow with the area, not the edge. Processors live here."),
+    dict(id="inside", tab="Inside", name="Inside a package", line="Die, bond wires, lead frame", pins="44", pitch=0.8, body="die 3.4 × 3.4 mm",
+         link="Under the mould: a silicon die on a copper paddle, its pads tied to the leads by gold wires thinner than a hair. The die is where the NANDs are."),
+]
+
+def page_chips():
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{c["id"]}" aria-controls="chipCard" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" data-chip="{c["id"]}" data-name="{c["name"]}" data-line="{c["line"]}" data-pins="{c["pins"]}" data-pitch="{c["pitch"]} mm" data-body="{c["body"]}" data-link="{html.escape(c["link"])}"><span>{i+1:02d}</span>{c["tab"]}</button>' for i, c in enumerate(CHIPS))
+    first = CHIPS[0]
+    # pins drawn to scale along 10 mm, one row per pitch
+    rows = ""
+    for c in sorted({(c["pitch"], c["tab"].split("-")[0] if c["id"] != "inside" else "") for c in CHIPS if c["id"] != "inside"}, reverse=True):
+        p, nm = c; k = 30; n = int(10 / p) + 1
+        bars = "".join(f'<rect x="{i * p * k:.1f}" y="0" width="{max(2.0, p * k * .45):.1f}" height="36" rx="1"/>' for i in range(n))
+        rows += f'<li><div class="pitch__name"><b>{p:g} mm</b><span>{nm}</span></div><svg viewBox="0 -2 {10 * k + 8} 40" role="img" aria-label="{n} pins along 10 mm at {p:g} mm pitch" preserveAspectRatio="xMinYMid meet">{bars}</svg><span class="pitch__n">{n} in 10 mm</span></li>'
+    body = f'''<main id="main">
+  <section class="chips" id="showroom" data-first data-dark data-chapter="Chips" aria-labelledby="h">
+    <div class="chips__stage" data-chips3d data-start="{first["id"]}" data-cursor="Drag"></div>
+    <div class="chips__head">{disp("The", "chips", id_="h", italic_last=True)}<p class="chips__lede">Six real packages, built to size. Every one holds the same idea you wire in the lab: gates, joined by wires, reaching the world through pins.</p></div>
+    <div class="chips__card is-in" id="chipCard" role="tabpanel" aria-labelledby="tab-{first["id"]}">
+      <p class="chips__line" data-f="line">{first["line"]}</p>
+      <h2 class="chips__name" data-f="name">{first["name"]}</h2>
+      <dl class="chips__dl"><div><dt>Pins</dt><dd data-f="pins">{first["pins"]}</dd></div><div><dt>Pitch</dt><dd data-f="pitch">{first["pitch"]} mm</dd></div><div><dt>Body</dt><dd data-f="body">{first["body"]}</dd></div></dl>
+      <p class="chips__link" data-f="link">{first["link"]}</p>
+    </div>
+    <div class="chips__tabs" id="chipTabs" role="tablist" aria-label="Package">{tabs}</div>
+    <p class="chips__hint" aria-hidden="true"><i></i>Drag to turn</p>
+  </section>
+
+  <section class="sec" id="pitch" data-chapter="Pitch" aria-labelledby="pt-h">
+    <div class="sec-head">{disp("Closer", "together", tag="h2", id_="pt-h", italic_last=True)}<div class="fade"><h3 class="caps">The same 10 mm, five packages.</h3><p class="small">Pitch is the distance from one pin to the next. As it shrinks, more of a chip's gates can reach the board.</p></div></div>
+    <ol class="pitch fade">{rows}</ol>
+  </section>
+
+  <section class="cta-sec" data-chapter="Build" aria-labelledby="cta-h">
+    {disp("Fill one", "yourself", tag="h2", id_="cta-h", italic_last=True)}
+    <p class="fade"><a class="btn btn--fill" href="index.html#lab">Open the lab <i class="arr" aria-hidden="true"></i></a> <a class="btn" href="gates.html">See a NAND inside <i class="arr" aria-hidden="true"></i></a></p>
+  </section>
+</main>
+'''
+    lazy = '''<script type="module">
+/* the showroom loads once its stage is near and the page has settled, and not on a data-saving connection */
+const st=document.querySelector('[data-chips3d]');
+if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>{const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();(('requestIdleCallback' in window)?requestIdleCallback:setTimeout)(()=>import('./js/chips3d.js'),{timeout:800})}},{rootMargin:'50% 0px'});o.observe(st)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})}
+</script>
+'''
+    return head("Chips: six IC packages in 3D · ChipSchool", "A 3D studio of six real chip packages built to size, from a DIP-14 with four NAND gates to a BGA and the die inside, with their pins and pitch.") + rail("Chips") + sheet("chips.html") + body + foot() + end('<script src="js/chips.js"></script>\n' + lazy)
+
 def page_decode():
     pres = "".join(f'<button type="button" data-pre="{k}" aria-pressed="false">{n}</button>' for k, n in [("not", "NOT"), ("and", "AND"), ("or", "OR"), ("xor", "XOR"), ("half", "Half adder"), ("mux", "Multiplexer"), ("full", "Full adder"), ("mem", "1-bit memory")])
     body = f'''<main id="main">
@@ -729,7 +787,7 @@ def page_teach():
 '''
     return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.") + rail("Teach") + sheet("teach.html") + body + foot() + end('<script src="js/teach.js"></script>\n')
 
-BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
+BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
 
 if __name__ == "__main__":
     for name, fn in BUILDS:
