@@ -95,6 +95,30 @@ class Levels(unittest.TestCase):
             self.assertEqual(a[-1], prev if t else 0, "beat %d" % t)
             prev = d
 
+    def test_memory_beats_agree_everywhere(self):
+        verify = (ROOT / "js" / "verify.js").read_text(encoding="utf-8")
+        lab = [int(x) for x in re.search(r"id:'mem'.*?seq:\[([\d,]+)\]", LAB).group(1).split(",")]
+        ver = [int(x) for x in re.search(r"mem:.*?seq: \[([\d, ]+)\]", verify).group(1).split(",")]
+        self.assertEqual(build.MEM_SEQ, lab)
+        self.assertEqual(build.MEM_SEQ, ver)
+
+    def test_marking_data_matches_levels(self):
+        import json
+        data = {d["id"]: d for d in json.loads(build.level_data())}
+        for l in build.LEVELS:
+            with self.subTest(level=l["id"]):
+                d = data[l["id"]]
+                self.assertEqual((d["ins"], d["outs"], d["best"]), (len(l["ins"]), len(l["outs"]), l["best"]))
+                if l["f"] is None:
+                    self.assertEqual(d["seq"], build.MEM_SEQ)
+                else:
+                    self.assertEqual(len(d["want"]), 2 ** len(l["ins"]))
+                    gates = parse(CHAIN_NETLISTS[l["id"]])   # a real passing circuit must match every wanted row
+                    for x, want in enumerate(d["want"]):
+                        n = len(l["ins"]); v = [(x >> (n - 1 - i)) & 1 for i in range(n)]
+                        a, _ = sim(gates, v, [])
+                        self.assertEqual(a[len(a) - len(l["outs"]):], want)
+
     def test_every_level_has_a_chain_example(self):
         have = {e[0] for e in build.EXAMPLES}
         self.assertEqual(have, {l["id"] for l in build.LEVELS})

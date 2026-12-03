@@ -139,6 +139,9 @@ Everything honours `prefers-reduced-motion`, and pointer effects are off on touc
    `tapeout()` with the live fee, then links to verify.html?cpu=&id=&lvl= (auto-checks). Tested with a mock
    wallet and eth_call against a live CPU; it stays disabled until `CPU_ADDR` is set.
    Students need BEM for the mint: find out where BEM is obtained and say so on the site.
+   Teach page (Dec 2026): assignment links (`index.html?as=<ids>&cls=<name>&few=1`, shown as a banner in the
+   lab, kept in `save.asg`) and class marking in `js/teach.js` (paste answer links `?c=<level>.<hex>`, graded
+   offline with the lab's rules; level data from `build.level_data()`, memory beats from `build.MEM_SEQ`).
 3. **DeWEB hosting** of the static site; TapeSend message on a pass (planned).
 4. **Demo video** of 3 minutes or less (ffmpeg is available in the cloud workspace) and the **submission form text**.
 

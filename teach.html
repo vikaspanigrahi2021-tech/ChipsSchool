@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teach with ChipSchool</title>
-<meta name="description" content="Eight lessons, one ChipSchool level each: warm-up questions, pass conditions and suggested times for a class.">
+<meta name="description" content="Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Teach with ChipSchool">
-<meta property="og:description" content="Eight lessons, one ChipSchool level each: warm-up questions, pass conditions and suggested times for a class.">
+<meta property="og:description" content="Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.">
 <meta property="og:image" content="share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -40,8 +40,31 @@
       <li><span>01</span><h3>Wire</h3><p>Students add NAND gates in the lab and choose what each one reads.</p></li>
       <li><span>02</span><h3>Pass</h3><p>The lab grades every input. A level passes when the whole truth table matches.</p></li>
       <li><span>03</span><h3>Tape out</h3><p>Optional: the circuit goes on X Layer from the student's own wallet: transistors in BEM, the tape-out fee in OKB.</p></li>
-      <li><span>04</span><h3>Verify</h3><p>With the processor address and circuit ID, you check each student's circuit on the Verify page.</p></li>
+      <li><span>04</span><h3>Mark</h3><p>Students send you their circuit link. Paste the whole class below and every circuit is graded at once. Taped-out circuits can also be checked on X Layer with Verify.</p></li>
     </ol>
+  </section>
+  <section class="sec" id="run" data-chapter="Run a class" aria-labelledby="run-h" data-levels="[{&quot;id&quot;:&quot;not&quot;,&quot;name&quot;:&quot;NOT&quot;,&quot;ins&quot;:1,&quot;outs&quot;:1,&quot;best&quot;:1,&quot;want&quot;:[[1],[0]]},{&quot;id&quot;:&quot;and&quot;,&quot;name&quot;:&quot;AND&quot;,&quot;ins&quot;:2,&quot;outs&quot;:1,&quot;best&quot;:2,&quot;want&quot;:[[0],[0],[0],[1]]},{&quot;id&quot;:&quot;or&quot;,&quot;name&quot;:&quot;OR&quot;,&quot;ins&quot;:2,&quot;outs&quot;:1,&quot;best&quot;:3,&quot;want&quot;:[[0],[1],[1],[1]]},{&quot;id&quot;:&quot;xor&quot;,&quot;name&quot;:&quot;XOR&quot;,&quot;ins&quot;:2,&quot;outs&quot;:1,&quot;best&quot;:4,&quot;want&quot;:[[0],[1],[1],[0]]},{&quot;id&quot;:&quot;half&quot;,&quot;name&quot;:&quot;Half adder&quot;,&quot;ins&quot;:2,&quot;outs&quot;:2,&quot;best&quot;:5,&quot;want&quot;:[[0,0],[1,0],[1,0],[0,1]]},{&quot;id&quot;:&quot;mux&quot;,&quot;name&quot;:&quot;Multiplexer&quot;,&quot;ins&quot;:3,&quot;outs&quot;:1,&quot;best&quot;:4,&quot;want&quot;:[[0],[0],[1],[1],[0],[1],[0],[1]]},{&quot;id&quot;:&quot;full&quot;,&quot;name&quot;:&quot;Full adder&quot;,&quot;ins&quot;:3,&quot;outs&quot;:2,&quot;best&quot;:9,&quot;want&quot;:[[0,0],[1,0],[1,0],[0,1],[1,0],[0,1],[0,1],[1,1]]},{&quot;id&quot;:&quot;mem&quot;,&quot;name&quot;:&quot;1-bit memory&quot;,&quot;ins&quot;:1,&quot;outs&quot;:1,&quot;best&quot;:1,&quot;seq&quot;:[1,0,1,1,0,0,1]}]">
+    <div class="sec-head"><h2 class="display reveal" id="run-h"><span class="ln l1"><span>Run a</span></span><span class="ln l2"><span><i>class</i></span></span></h2><div class="fade"><h3 class="caps">No accounts, no server, no cost.</h3><p class="small">Everything below runs in your browser. Links carry the work; nothing is uploaded.</p></div></div>
+    <div class="run fade">
+      <form class="run__card" id="asg" novalidate>
+        <h3>1 · Set an assignment</h3>
+        <div class="field"><label for="asgName">Class or task name</label><input id="asgName" maxlength="40" autocomplete="off" placeholder="Class 7B · logic week"></div>
+        <fieldset class="run__levels"><legend>Levels</legend><label><input type="checkbox" name="lv" value="not"> 01 NOT</label><label><input type="checkbox" name="lv" value="and"> 02 AND</label><label><input type="checkbox" name="lv" value="or"> 03 OR</label><label><input type="checkbox" name="lv" value="xor" checked> 04 XOR</label><label><input type="checkbox" name="lv" value="half" checked> 05 Half adder</label><label><input type="checkbox" name="lv" value="mux"> 06 Multiplexer</label><label><input type="checkbox" name="lv" value="full"> 07 Full adder</label><label><input type="checkbox" name="lv" value="mem"> 08 1-bit memory</label></fieldset>
+        <label class="run__check"><input type="checkbox" id="asgFew"> Ask for the fewest gates</label>
+        <p class="err" id="asgErr" hidden>Choose at least one level.</p>
+        <div class="btn-row"><button class="btn" type="submit">Make the link <i class="arr" aria-hidden="true"></i></button></div>
+        <div class="run__out" id="asgOut" hidden><input id="asgLink" readonly aria-label="Assignment link"><button type="button" class="run__copy" id="asgCopy">Copy</button></div>
+        <p class="small run__help">Students open the link: the lab shows the task and the levels to pass. When they pass, <b>Copy link</b> in the lab gives them the answer link to send you.</p>
+      </form>
+      <form class="run__card" id="mark" novalidate>
+        <h3>2 · Mark the answers</h3>
+        <div class="field"><label for="markIn">Answer links, one per line</label><textarea id="markIn" rows="7" spellcheck="false" placeholder="Asha: https://chipschool-tawny.vercel.app/?c=xor.0000…&#10;Ravi: https://…?c=half.0000…" aria-describedby="markHelp"></textarea></div>
+        <p class="small" id="markHelp">Put a name and a colon before a link to see it in the table. Each circuit is run on every input in your browser, with the same rules as the lab.</p>
+        <div class="btn-row"><button class="btn btn--fill" type="submit">Mark the class <i class="arr" aria-hidden="true"></i></button></div>
+        <p class="visually-hidden" id="markStatus" role="status"></p>
+        <div class="run__res" id="markOut" tabindex="-1"></div>
+      </form>
+    </div>
   </section>
 
   <section class="card" data-card data-dark data-chapter="Lessons" aria-labelledby="card-lessons">
@@ -80,7 +103,7 @@
       <div class="prose fade">
         <h3>For the lessons</h3><p>A browser on each desk. Progress is kept in that browser, with no accounts and no sign-up.</p>
         <h3>For tape-out</h3><p>A wallet that connects to X Layer, such as OKX Wallet, with a little BEM for the transistor mint and OKB for the tape-out fee and gas. The lab reads every fee from the chain before you pay.</p>
-        <h3>For marking</h3><p>Nothing but each student's circuit ID. The Verify page asks X Layer for every row and shows which match.</p>
+        <h3>For marking</h3><p>The answer links your students send, pasted into “Mark the answers” above. For circuits taped out on X Layer, the processor address and circuit ID on the Verify page.</p>
         <p><a class="btn" href="verify.html" style="color:var(--bone)">Open Verify <i class="arr" aria-hidden="true"></i></a></p>
       </div>
     </div>
@@ -94,5 +117,6 @@
 <script src="js/fx.js"></script>
 <script src="js/site.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/teach.js"></script>
 </body>
 </html>

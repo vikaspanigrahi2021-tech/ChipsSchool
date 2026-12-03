@@ -17,6 +17,13 @@ let save={};try{save=JSON.parse(localStorage.getItem('chipschool2')||'{}')}catch
 const persist=()=>{try{localStorage.setItem('chipschool2',JSON.stringify(save))}catch(e){}};
 save.done=save.done||{};save.c=save.c||{};
 if(!save.cur){save.cur='xor';save.c.xor=[{op:'NAND',a:2,b:3},{op:'NAND',a:2,b:4},{op:'NAND',a:3,b:4},{op:'NAND',a:5,b:6}]}
+/* A teacher's assignment arrives as ?as=<level,level>&cls=<name>&few=1 (made on the Teach page). It is kept in
+   this browser until the student hides it, and opens on its first level not yet passed. */
+(()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}const as=q.get('as');if(!as)return;
+  const lv=as.split(',').map(s=>s.trim()).filter(id=>L.some(l=>l.id===id));if(!lv.length)return;
+  save.asg={lv,cls:(q.get('cls')||'').slice(0,40),few:q.get('few')==='1'};
+  const next=lv.find(id=>!save.done[id])||lv[0];if(!q.get('c'))save.cur=next;
+  if(!q.get('c'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 /* A shared circuit arrives as ?c=<level>.<TAP-02 hex>. A NAND may read constants, inputs or earlier gates (as in the
    editor); a LATCH may read any signal. The student's own circuit for that level is kept to restore. */
 (()=>{let p;try{p=new URLSearchParams(location.search).get('c')}catch(e){}if(!p)return;const m=/^([a-z]+)\.([0-9a-f]{0,1400})$/i.exec(p),lv=m&&L.find(l=>l.id===m[1]);if(!lv)return;
@@ -42,7 +49,11 @@ function grade(){
   return{rows,ok}}
 function encode(){const b=[];const w=v=>b.push(v>>16&255,v>>8&255,v&255);for(const g of gates){if(g.op==='NAND'){b.push(0);w(g.a);w(g.b)}else{b.push(1);w(g.a)}}return b}
 const hx=b=>b.map(x=>x.toString(16).padStart(2,'0')).join('');
-function renderLevels(){$('levels').innerHTML=L.map((l,i)=>`<li class="${save.done[l.id]?'done':''}"><button type="button" data-l="${l.id}" aria-current="${l===cur}"><span class="n">${String(i+1).padStart(2,'0')}</span>${l.name}<small>${l.best} gate${l.best>1?'s':''}</small></button></li>`).join('')}
+function renderAsg(){const bar=$('asgBar'),a=save.asg;if(!bar)return;bar.hidden=!a;if(!a)return;
+  const ok=id=>save.done[id]!=null&&(!a.few||save.done[id]<=L.find(l=>l.id===id).best),n=a.lv.filter(ok).length;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  bar.innerHTML=`<b>Assignment${a.cls?' · '+esc(a.cls):''}</b><span>${a.lv.map(id=>`<button type="button" data-l="${id}" class="${ok(id)?'is-ok':''}">${esc(L.find(l=>l.id===id).name)}</button>`).join('')}</span><span class="lab-asg__n">${n} of ${a.lv.length} passed${a.few?', fewest gates asked':''}. ${n===a.lv.length?'Use Copy link on each level and send the links to your teacher.':'Pass each one, then use Copy link and send it to your teacher.'}</span><button type="button" class="lab-asg__x" data-asg-hide aria-label="Hide the assignment">Hide</button>`}
+function renderLevels(){renderAsg();$('levels').innerHTML=L.map((l,i)=>`<li class="${save.done[l.id]?'done':''}${save.asg&&save.asg.lv.includes(l.id)?' asg':''}"><button type="button" data-l="${l.id}" aria-current="${l===cur}"><span class="n">${String(i+1).padStart(2,'0')}</span>${l.name}<small>${l.best} gate${l.best>1?'s':''}</small></button></li>`).join('')}
 function opts(sel,max,any){let s='';const lim=any?2+nIn()+gates.length:max;for(let i=0;i<lim;i++)s+=`<option value="${i}"${i===sel?' selected':''}>${sigName(i)}</option>`;return s}
 function renderGates(){const first=gates.length-cur.outs.length;
   $('gates').innerHTML=gates.length?gates.map((g,j)=>{const idx=2+nIn()+j,out=j>=first;
@@ -88,6 +99,7 @@ function render(){const res=grade();renderGates();
   if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false)celebrate();wasOk=res.ok}
 function setLevel(l){cur=l;gates=(save.c[l.id]||[]).map(g=>({...g}));lastGates=gates.length;wasOk=null;selRow=0;render()}
 $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLevel(L.find(l=>l.id===b.dataset.l))};
+$('asgBar').onclick=e=>{if(e.target.closest('[data-asg-hide]')){delete save.asg;persist();renderLevels();const f=$('levels').querySelector('[aria-current=true]');if(f)f.focus();return}const b=e.target.closest('[data-l]');if(b)setLevel(L.find(l=>l.id===b.dataset.l))};
 $('gates').onchange=e=>{const t=e.target,j=+t.dataset.j,k=t.dataset.k;if(k==='op'){gates[j].op=t.value;if(t.value==='NAND')gates[j].b=gates[j].b??2}else gates[j][k]=+t.value;render()};
 $('gates').onclick=e=>{const d=e.target.dataset.del;if(d!=null){gates.splice(+d,1);const lim=2+nIn()+gates.length;gates.forEach(g=>{if(g.a>=lim)g.a=2;if(g.b>=lim)g.b=2});render()}};
 $('addNand').onclick=()=>{gates.push({op:'NAND',a:2,b:Math.min(3,1+nIn())});render()};

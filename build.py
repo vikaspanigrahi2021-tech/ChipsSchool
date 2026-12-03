@@ -647,6 +647,21 @@ TEACH = {"not": ("If a NAND's two inputs are the same wire, what does it do to a
          "half": ("Add 1 + 1 in binary. Which two bits come out?", 40), "mux": ("A railway switch sends a train down one of two tracks. Which input is the switch?", 40),
          "full": ("Chain two half adders. Where does the extra carry go?", 60), "mem": ("What does a circuit need to give back last beat's value?", 30)}
 
+MEM_SEQ = [1, 0, 1, 1, 0, 0, 1]   # the 1-bit memory's beats; js/lab.js and js/verify.js use the same (tests check)
+
+def level_data():
+    """Everything the marking tool needs to grade a circuit offline: inputs, outputs, best, and the wanted outputs."""
+    out = []
+    for l in LEVELS:
+        d = dict(id=l["id"], name=l["name"], ins=len(l["ins"]), outs=len(l["outs"]), best=l["best"])
+        if l["f"] is None:
+            d["seq"] = MEM_SEQ
+        else:
+            n = len(l["ins"])
+            d["want"] = [l["f"]([(x >> (n - 1 - i)) & 1 for i in range(n)]) for x in range(1 << n)]
+        out.append(d)
+    return json.dumps(out, separators=(",", ":"))
+
 def page_teach():
     rows = ""
     for i, l in enumerate(LEVELS):
@@ -667,8 +682,31 @@ def page_teach():
       <li><span>01</span><h3>Wire</h3><p>Students add NAND gates in the lab and choose what each one reads.</p></li>
       <li><span>02</span><h3>Pass</h3><p>The lab grades every input. A level passes when the whole truth table matches.</p></li>
       <li><span>03</span><h3>Tape out</h3><p>Optional: the circuit goes on X Layer from the student's own wallet: transistors in BEM, the tape-out fee in OKB.</p></li>
-      <li><span>04</span><h3>Verify</h3><p>With the processor address and circuit ID, you check each student's circuit on the Verify page.</p></li>
+      <li><span>04</span><h3>Mark</h3><p>Students send you their circuit link. Paste the whole class below and every circuit is graded at once. Taped-out circuits can also be checked on X Layer with Verify.</p></li>
     </ol>
+  </section>
+  <section class="sec" id="run" data-chapter="Run a class" aria-labelledby="run-h" data-levels="{html.escape(level_data())}">
+    <div class="sec-head">{disp("Run a", "class", tag="h2", id_="run-h", italic_last=True)}<div class="fade"><h3 class="caps">No accounts, no server, no cost.</h3><p class="small">Everything below runs in your browser. Links carry the work; nothing is uploaded.</p></div></div>
+    <div class="run fade">
+      <form class="run__card" id="asg" novalidate>
+        <h3>1 · Set an assignment</h3>
+        <div class="field"><label for="asgName">Class or task name</label><input id="asgName" maxlength="40" autocomplete="off" placeholder="Class 7B · logic week"></div>
+        <fieldset class="run__levels"><legend>Levels</legend>{"".join(f'<label><input type="checkbox" name="lv" value="{l["id"]}"{" checked" if l["id"] in ("xor", "half") else ""}> {i+1:02d} {l["name"]}</label>' for i, l in enumerate(LEVELS))}</fieldset>
+        <label class="run__check"><input type="checkbox" id="asgFew"> Ask for the fewest gates</label>
+        <p class="err" id="asgErr" hidden>Choose at least one level.</p>
+        <div class="btn-row"><button class="btn" type="submit">Make the link <i class="arr" aria-hidden="true"></i></button></div>
+        <div class="run__out" id="asgOut" hidden><input id="asgLink" readonly aria-label="Assignment link"><button type="button" class="run__copy" id="asgCopy">Copy</button></div>
+        <p class="small run__help">Students open the link: the lab shows the task and the levels to pass. When they pass, <b>Copy link</b> in the lab gives them the answer link to send you.</p>
+      </form>
+      <form class="run__card" id="mark" novalidate>
+        <h3>2 · Mark the answers</h3>
+        <div class="field"><label for="markIn">Answer links, one per line</label><textarea id="markIn" rows="7" spellcheck="false" placeholder="Asha: https://chipschool-tawny.vercel.app/?c=xor.0000…&#10;Ravi: https://…?c=half.0000…" aria-describedby="markHelp"></textarea></div>
+        <p class="small" id="markHelp">Put a name and a colon before a link to see it in the table. Each circuit is run on every input in your browser, with the same rules as the lab.</p>
+        <div class="btn-row"><button class="btn btn--fill" type="submit">Mark the class <i class="arr" aria-hidden="true"></i></button></div>
+        <p class="visually-hidden" id="markStatus" role="status"></p>
+        <div class="run__res" id="markOut" tabindex="-1"></div>
+      </form>
+    </div>
   </section>
 {chapter_card("I", [("Eig", 0), ("ht", 1.8), ("less", 3.2), ("ons", 5)], "One idea each, from inversion to memory. Times are suggestions for a class meeting for the first time.", "card-lessons", "Lessons")}
   <section class="sec lessons-sec" id="lessons" data-chapter="Lessons" aria-labelledby="ls-h" data-progress>
@@ -682,14 +720,14 @@ def page_teach():
       <div class="prose fade">
         <h3>For the lessons</h3><p>A browser on each desk. Progress is kept in that browser, with no accounts and no sign-up.</p>
         <h3>For tape-out</h3><p>A wallet that connects to X Layer, such as OKX Wallet, with a little BEM for the transistor mint and OKB for the tape-out fee and gas. The lab reads every fee from the chain before you pay.</p>
-        <h3>For marking</h3><p>Nothing but each student's circuit ID. The Verify page asks X Layer for every row and shows which match.</p>
+        <h3>For marking</h3><p>The answer links your students send, pasted into “Mark the answers” above. For circuits taped out on X Layer, the processor address and circuit ID on the Verify page.</p>
         <p><a class="btn" href="verify.html" style="color:var(--bone)">Open Verify <i class="arr" aria-hidden="true"></i></a></p>
       </div>
     </div>
   </section>
 </main>
 '''
-    return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each: warm-up questions, pass conditions and suggested times for a class.") + rail("Teach") + sheet("teach.html") + body + foot() + end()
+    return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.") + rail("Teach") + sheet("teach.html") + body + foot() + end('<script src="js/teach.js"></script>\n')
 
 BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
 
