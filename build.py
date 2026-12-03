@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).parent
 # then paste its address here and rebuild. It feeds the lab tape-out, how-it-works and verify.
 CPU_ADDR = ""
 
-PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("progress.html", "Progress"), ("gates.html", "Gates"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
+PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("progress.html", "Progress"), ("gates.html", "Gates"), ("sandbox.html", "Sandbox"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
 def head(title, desc, extra=""):
     return f'''<!doctype html>
@@ -633,6 +633,47 @@ if(st&&!(navigator.connection&&navigator.connection.saveData)){const go=()=>{con
 '''
     return head("Chips: six IC packages in 3D · ChipSchool", "A 3D studio of six real chip packages built to size, from a DIP-14 with four NAND gates to a BGA and the die inside, with their pins and pitch.") + rail("Chips") + sheet("chips.html") + body + foot() + end('<script src="js/chips.js"></script>\n' + lazy)
 
+SANDBOX_GATES = [("AND", 2), ("OR", 3), ("NOT", 1), ("NAND", 1), ("NOR", 4), ("XOR", 4), ("XNOR", 5)]   # gate, NANDs it compiles to
+
+def page_sandbox():
+    pal = "".join(f'<button type="button" class="sbx-part" data-add="{t}" title="Click to add, or drag onto the canvas"><b>{t}</b><small>{n} NAND{"s" if n > 1 else ""}</small></button>' for t, n in SANDBOX_GATES)
+    body = f'''<main id="main">
+  <section class="page-hero sbx-hero" data-first data-chapter="Sandbox" aria-labelledby="h">
+    {disp("Sand", "box", id_="h", italic_last=True)}
+    <div class="fade"><p class="lede drop">Seven gates, no levels, no rules but logic. Wire anything you like and watch it run, then see it compiled to the NAND gates a TapeOut processor actually stores.</p><a class="btn btn--fill" href="#sbx">Open the sandbox <i class="arr" aria-hidden="true"></i></a></div>
+  </section>
+  <section class="sbx" id="sbx" data-chapter="Sandbox" data-dark aria-labelledby="sbx-h" tabindex="-1">
+    <h2 class="visually-hidden" id="sbx-h">The sandbox</h2>
+    <div class="sbx-bar">
+      <div class="sbx-pal" role="group" aria-label="Gates">{pal}</div>
+      <div class="sbx-ctl">
+        <span class="sbx-count">Inputs <button type="button" id="sbxInMinus" aria-label="One input fewer">−</button><b id="sbxIn">2</b><button type="button" id="sbxInPlus" aria-label="One more input">+</button></span>
+        <span class="sbx-count">Outputs <button type="button" id="sbxOutMinus" aria-label="One output fewer">−</button><b id="sbxOut">1</b><button type="button" id="sbxOutPlus" aria-label="One more output">+</button></span>
+        <button type="button" id="sbxUndo" title="Undo (Ctrl+Z)">Undo</button><button type="button" id="sbxRedo" title="Redo (Ctrl+Shift+Z)">Redo</button><button type="button" id="sbxClear">Clear</button><button type="button" id="sbxShare">Copy link</button>
+      </div>
+    </div>
+    <div class="sbx-body">
+      <div class="sbx-canvas"><svg id="sbxSvg" role="img" aria-label="Your circuit. Click a switch to flip it, drag from a right side to a left side to wire, drag gates to move them."></svg><p class="sbx-say" id="sbxSay" role="status">Click a switch to flip it. Drag from a gate's right side to another's left side to wire them.</p></div>
+      <aside class="sbx-side">
+        <h3 class="caps">Truth table</h3><div id="sbxTT"></div>
+        <h3 class="caps">On TapeOut</h3><div id="sbxNand" class="sbx-nand"></div>
+      </aside>
+    </div>
+  </section>
+  <section class="sec" id="why-nand" data-chapter="Why NAND" aria-labelledby="wn-h">
+    <div class="twocol">
+      {disp("Why it", "compiles", tag="h2", id_="wn-h", italic_last=True)}
+      <div class="prose fade">
+        <h3>One gate is enough</h3><p>Every gate here can be built from NAND alone, so a TapeOut processor only needs NAND (and LATCH for memory). The Sandbox swaps each gate for its NAND recipe: NOT is one, AND two, OR three, NOR and XOR four, XNOR five.</p>
+        <h3>Checked, not trusted</h3><p>After compiling, the Sandbox runs the NAND netlist on every input and compares it with your circuit, so the bytes it shows do what you built.</p>
+        <p><a class="btn" href="index.html#lab">Learn it in the lab <i class="arr" aria-hidden="true"></i></a></p>
+      </div>
+    </div>
+  </section>
+</main>
+'''
+    return head("Sandbox: any gate, compiled to NAND · ChipSchool", "Wire AND, OR, NOT, NAND, NOR, XOR and XNOR freely, watch the circuit run, and see it compiled and checked as a TapeOut TAP-02 NAND netlist.") + rail("Sandbox") + sheet("sandbox.html") + body + foot() + end('<script src="js/sandbox.js"></script>\n')
+
 def page_decode():
     pres = "".join(f'<button type="button" data-pre="{k}" aria-pressed="false">{n}</button>' for k, n in [("not", "NOT"), ("and", "AND"), ("or", "OR"), ("xor", "XOR"), ("half", "Half adder"), ("mux", "Multiplexer"), ("full", "Full adder"), ("mem", "1-bit memory")])
     body = f'''<main id="main">
@@ -891,7 +932,7 @@ def page_teach():
 '''
     return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.") + rail("Teach") + sheet("teach.html") + body + foot() + end('<script src="js/teach.js"></script>\n')
 
-BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("progress.html", page_progress), ("certificate.html", page_certificate), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
+BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("sandbox.html", page_sandbox), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("progress.html", page_progress), ("certificate.html", page_certificate), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
 
 if __name__ == "__main__":
     for name, fn in BUILDS:

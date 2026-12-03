@@ -184,23 +184,93 @@ function start() {
       out.setAttribute(name, new THREE.BufferAttribute(buf, arrs[0].itemSize)); }
     return out; }
 
+  // ---- labelled parts: points in each model's own millimetres (the BGA's sit in its tilted inner group) ----
+  const HS = {
+    dip14: [[-9.2, 3.82, 0, 'Notch', 'Pin 1 is just to its left, seen from above. Pins count anticlockwise from there.'],
+            [0, 3.86, -.6, 'Laser marking', '74HC00: four 2-input NAND gates in one package.'],
+            [-7.62, .2, 4.53, 'Through-hole leg', '2.54 mm apart. Each leg goes through a hole in the board and is soldered underneath.']],
+    soic14: [[-3.44, 1.64, .9, 'Pin-1 dot', 'Marks where pin 1 is, so the chip goes on the board the right way round.'],
+             [3.81, .08, 2.95, 'Gull-wing lead', '1.27 mm apart, bent to sit flat on a pad on top of the board.']],
+    tqfp44: [[-3.6, 1.12, -3.6, 'Pin-1 dot', 'Pins count anticlockwise from this corner.'],
+             [5.9, .06, 0, 'Gull-wing leads', '44 leads, 11 on each side, 0.8 mm apart.'],
+             [1.4, 1.12, 1.2, 'Laser marking', 'ChipSchool CS-01, the chip of our story.']],
+    qfn32: [[-1.76, .94, -1.76, 'Pin-1 dot', 'The corner where the pad count starts.'],
+            [2.52, .12, .25, 'Edge pad', 'No legs at all: 32 pads sit flush with the sides, 0.5 mm apart.'],
+            [0, .01, 0, 'Exposed pad', 'Underneath, a large pad carries heat straight into the board.']],
+    bga64: [[0, .18, 0, 'Solder balls', '64 of them on a 0.8 mm grid. They melt onto matching pads on the board.'],
+            [4.45, .6, 1.5, 'Substrate', 'A tiny circuit board that fans the die\'s connections out to the balls.'],
+            [0, 1.44, 0, 'Mould cap', 'The silicon die sits under here.'],
+            [-4, .82, -4, 'A1 corner', 'The gold triangle marks ball A1, where the grid is counted from.']],
+    inside: [[.6, .78, .6, 'Silicon die', 'Where the gates live. A real chip like this holds millions of transistors.'],
+             [2.6, 1.3, 0, 'Gold bond wire', 'Thinner than a hair, about 25 µm. One joins each pad on the die to a lead.'],
+             [1.95, .52, 1.95, 'Die paddle', 'Copper under the die: it holds it and carries heat away.'],
+             [-3.6, .58, 0, 'Lead frame', 'Each lead runs from the outside world in toward a pad on the die.'],
+             [-4.6, 1.62, 4.6, 'Mould', 'Made see-through here. In a real chip it is solid black epoxy that seals everything in.']],
+  };
+  function addMarkers(id, g) {
+    const parent = id === 'bga64' ? g.children[0] : g;
+    return (HS[id] || []).map(([x, y, z, t, d]) => { const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o); return { o, t, d }; });
+  }
+
   // ---- show one at a time, with its mirror copy under the floor ----
   const holder = new THREE.Group(), mirror = new THREE.Group(); scene.add(holder); scene.add(mirror);
   mirror.scale.y = -1;
   const cache = {}; let cur = null, curId = '', show = { s: 0, t: 0 }, nextId = '';
   const build = id => cache[id] || (cache[id] = (() => { const m = models[id](); const c = m.g.clone(true);
-    c.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = false; o.receiveShadow = false; } }); return { ...m, copy: c }; })());
+    c.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = false; o.receiveShadow = false; } }); return { ...m, copy: c, hs: addMarkers(id, m.g) }; })());
   function swap(id) {
     if (holder.children[0]) holder.remove(holder.children[0]); if (mirror.children[0]) mirror.remove(mirror.children[0]);
-    cur = build(id); curId = id; holder.add(cur.g); mirror.add(cur.copy); show.t = 0; pool.scale.setScalar(cur.r * 3.2); frameCam(true);
+    cur = build(id); curId = id; holder.add(cur.g); mirror.add(cur.copy); show.t = 0; pool.scale.setScalar(cur.r * 3.2);
+    unfocus(true); view.zoom = 1; frameCam(true); makeDots();
+  }
+
+  // ---- the overlay: numbered dots on the parts, a callout, zoom controls ----
+  const ui = document.createElement('div'); ui.className = 'chips__ui';
+  ui.innerHTML = '<div class="chips__dots" role="group" aria-label="Parts of this chip"></div><div class="chips__call" role="status" hidden><b></b><p></p><button type="button" class="chips__back">Back to the whole chip</button></div>'
+    + '<div class="chips__zoom" role="group" aria-label="Zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset the view">↺</button></div>';
+  stage.append(ui);
+  const dotsEl = ui.querySelector('.chips__dots'), call = ui.querySelector('.chips__call');
+  let dots = [], focused = -1;
+  function makeDots() {
+    dotsEl.innerHTML = cur.hs.map((h, i) => `<button type="button" class="chips__dot" data-i="${i}" aria-label="${i + 1}: ${h.t}"><span>${i + 1}</span><em>${h.t}</em></button>`).join('');
+    dots = [...dotsEl.children];
+  }
+  const tgt = new THREE.Vector3(), tgtNow = new THREE.Vector3(), wp = new THREE.Vector3();
+  function focusOn(i) {
+    if (!cur || !cur.hs[i]) return; focused = i; idle = -1e9;                    // the turntable waits while a part is open
+    cur.hs[i].o.getWorldPosition(tgt); view.zoom = .42; frameCam(false);
+    call.querySelector('b').textContent = `${i + 1} · ${cur.hs[i].t}`; call.querySelector('p').textContent = cur.hs[i].d; call.hidden = false;
+    dots.forEach((d, k) => d.classList.toggle('is-on', k === i)); stage.parentElement.classList.add('is-focus'); kick();
+  }
+  function unfocus(quiet) { focused = -1; idle = 0; call.hidden = true; dots.forEach(d => d.classList.remove('is-on')); stage.parentElement.classList.remove('is-focus'); if (!quiet) { view.zoom = 1; frameCam(false); kick(); } }
+  dotsEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { const i = +b.dataset.i; i === focused ? unfocus() : focusOn(i); } });
+  call.querySelector('.chips__back').addEventListener('click', () => { const f = focused; unfocus(); if (dots[f]) dots[f].focus(); });
+  ui.querySelector('.chips__zoom').addEventListener('click', e => { const z = e.target.closest('[data-z]'); if (!z) return;
+    if (z.dataset.z === 'reset') { unfocus(); view.tYaw = -.6; return; }
+    view.zoom = THREE.MathUtils.clamp(view.zoom * (z.dataset.z === 'in' ? .78 : 1.28), .3, 1.6); frameCam(false); kick(); });
+  // ctrl/⌘ + wheel zooms (a plain wheel still scrolls the page); two fingers pinch
+  stage.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); view.zoom = THREE.MathUtils.clamp(view.zoom * Math.exp(e.deltaY * .002), .3, 1.6); frameCam(false); kick(); }, { passive: false });
+  const touches = new Map(); let pinch0 = 0, zoom0 = 1;
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = view.zoom; } });
+  stage.addEventListener('pointermove', e => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (touches.size === 2 && pinch0) { const [a, b] = [...touches.values()]; view.zoom = THREE.MathUtils.clamp(zoom0 * pinch0 / Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), .3, 1.6); frameCam(false); kick(); } });
+  const lift1 = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; };
+  stage.addEventListener('pointerup', lift1); stage.addEventListener('pointercancel', lift1);
+  // dots follow their parts on screen; the callout sits beside the open one
+  function placeDots() {
+    if (!cur) return; const w = stage.clientWidth, h = stage.clientHeight, shown = (reduced ? 1 : show.s) > .9;
+    cur.hs.forEach((hs, i) => { const d = dots[i]; if (!d) return; hs.o.getWorldPosition(wp); wp.project(camera);
+      const vis = shown && wp.z < 1 && Math.abs(wp.x) < 1.05 && Math.abs(wp.y) < 1.05, x = (wp.x + 1) / 2 * w, y = (1 - wp.y) / 2 * h;
+      d.style.transform = `translate3d(${x}px,${y}px,0)`; d.classList.toggle('is-off', !vis);
+      if (i === focused) { const cw = call.offsetWidth; call.style.transform = `translate3d(${Math.min(w - cw - 12, x + 22)}px,${Math.max(12, y - 30)}px,0)`; } });
   }
 
   // ---- camera framing, drag to turn ----
-  const view = { yaw: -.6, pitch: .55, tYaw: -.6, tPitch: .55, v: 0, dist: 30, tDist: 30 };
+  const view = { yaw: -.6, pitch: .55, tYaw: -.6, tPitch: .55, v: 0, dist: 30, tDist: 30, zoom: 1 };
   function frameCam(snap) { if (!cur) return; const fit = cur.r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.3 : 1.6);
-    view.tDist = fit; view.tPitch = cur.under ? .22 : cur.tilt; if (snap) { view.dist = fit * 1.25; } }
+    view.tDist = fit * view.zoom; if (focused < 0 && snap) view.tPitch = cur.under ? .22 : cur.tilt; if (snap) { view.dist = fit * 1.25; } }
   let drag = null;
-  stage.addEventListener('pointerdown', e => { if (reduced) return; drag = { x: e.clientX, y: e.clientY, yaw: view.tYaw, pitch: view.tPitch }; stage.setPointerCapture(e.pointerId); stage.classList.add('is-drag'); });
+  stage.addEventListener('pointerdown', e => { if (reduced || e.target.closest('.chips__ui button, .chips__call')) return; drag = { x: e.clientX, y: e.clientY, yaw: view.tYaw, pitch: view.tPitch }; stage.setPointerCapture(e.pointerId); stage.classList.add('is-drag'); });
   stage.addEventListener('pointermove', e => { if (!drag) return; view.tYaw = drag.yaw + (e.clientX - drag.x) * .008; view.tPitch = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * .004, .08, 1.2); idle = 0; kick(); });
   const end = () => { drag = null; stage.classList.remove('is-drag'); };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
@@ -226,8 +296,12 @@ function start() {
     const k = 1 - Math.exp(-dt / .18);
     view.yaw += (view.tYaw - view.yaw) * k; view.pitch += (view.tPitch - view.pitch) * k; view.dist += (view.tDist - view.dist) * (1 - Math.exp(-dt / .35));
     const lift = cur && cur.under ? 2.2 : 0;
-    camera.position.set(Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, Math.sin(view.pitch) * view.dist + lift, Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist);
-    camera.lookAt(0, cur ? (cur.look ?? cur.r * .08) + lift * .3 : 0, 0);
+    // orbit around a target: the chip, or the part that is open
+    if (focused >= 0 && cur && cur.hs[focused]) cur.hs[focused].o.getWorldPosition(tgt); else tgt.set(0, cur ? (cur.look ?? cur.r * .08) + lift * .3 : 0, 0);
+    tgtNow.lerp(tgt, 1 - Math.exp(-dt / .3));
+    camera.position.set(tgtNow.x + Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, tgtNow.y + Math.sin(view.pitch) * view.dist + (focused >= 0 ? 0 : lift), tgtNow.z + Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist);
+    camera.lookAt(tgtNow);
+    placeDots();
     dust.rotation.y = time * .01;
     renderer.render(scene, camera); stage.classList.add('is-live');
     raf = visible && !reduced ? requestAnimationFrame(loop) : 0;
