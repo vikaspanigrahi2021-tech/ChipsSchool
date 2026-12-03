@@ -200,7 +200,7 @@
             <div class="lab-sch"><svg id="sch" role="img" aria-label="Schematic of your circuit"></svg></div>
             <div class="lab-gates">
               <div id="gates" style="display:grid;gap:8px"></div>
-              <div class="lab-tools"><button type="button" id="addNand">Add NAND</button><button type="button" id="addLatch">Add LATCH</button><button type="button" id="hint">Show hint</button><button type="button" id="reset">Clear circuit</button><button type="button" id="share">Copy link</button><button type="button" id="restore" hidden>Restore my circuit</button></div>
+              <div class="lab-tools"><button type="button" id="addNand">Add NAND</button><button type="button" id="addLatch">Add LATCH</button><button type="button" id="hint">Show hint</button><button type="button" id="reset">Clear circuit</button><button type="button" id="share">Copy link</button><button type="button" id="restore" hidden>Restore my circuit</button><button type="button" id="tourBtn">Show me how</button></div>
               <p class="lab-rule" id="rule" role="status"></p>
             </div>
           </div>
@@ -283,6 +283,7 @@
 <script src="js/lab.js"></script>
 <script src="js/tapeout.js"></script>
 <script src="js/labextra.js"></script>
+<script src="js/tour.js"></script>
 <script type="module">
 /* the live chip loads once its frame is near, and not on a data-saving connection */
 const st=document.querySelector('[data-chip3d]');

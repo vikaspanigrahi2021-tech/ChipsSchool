@@ -235,7 +235,7 @@ lazy('[data-sand]','./js/sand3d.js');lazy('[data-blueprint]','./js/blueprint.js'
 </script>
 '''
     return (head("ChipSchool: chip design lessons on X Layer", "Eight browser levels from NOT to a full adder, wired from NAND gates. Tape each circuit out on X Layer, where eval() grades it.")
-            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n<script src="js/labextra.js"></script>\n' + chip))
+            + loader + rail("ChipSchool") + sheet("index.html") + main + "\n" + end('<script src="js/lab.js"></script>\n<script src="js/tapeout.js"></script>\n<script src="js/labextra.js"></script>\n<script src="js/tour.js"></script>\n' + chip))
 
 def page_levels():
     chapters = ""
