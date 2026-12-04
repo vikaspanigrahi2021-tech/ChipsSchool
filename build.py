@@ -100,7 +100,7 @@ def chapter_card(num, lines, text, id_, chapter):
 BLUEPRINT = '''
   <section class="bp" id="blueprint" data-dark data-chapter="Blueprint" aria-labelledby="bp-h">
     <div class="bp__stage" data-blueprint>
-      <img class="bp__fallback" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A blueprint of the ChipSchool board: the chip, its 40 pins, the traces, a clock crystal and the output LED, with dimensions." width="2000" height="1125" loading="lazy">
+      <img class="bp__fallback" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A blueprint of the ChipSchool board: the CS7400N chip with its 40 leads, the traces, a clock crystal, capacitors and two output LEDs, with callouts, a dimension and a title block." width="2000" height="1125" loading="lazy">
     </div>
     <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
     <p class="bp__hint" aria-hidden="true"><i></i>Wipe the drawing</p>
