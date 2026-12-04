@@ -1177,3 +1177,14 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
 .sbx-hex { margin: 0 0 10px; font: 11px/1.6 var(--mono); color: var(--l-mute); word-break: break-all; } .sbx-hex code { color: var(--l-ink); }
 .sbx-nand .link { color: #ff6a5f; font-size: 12px; }
 @media (max-width: 899px) { .sbx-body { grid-template-columns: 1fr; } .sbx-side { border-left: 0; border-top: 1px solid var(--l-line); max-height: none; } .sbx-canvas { height: 62svh; min-height: 360px; } }
+
+/* ---- reading text (Dec 2026): Bodoni stays for headings and numbers; anything read as sentences uses Montserrat,
+   a touch larger, so hairline serifs never carry a paragraph ---- */
+.page-hero .lede { font: 400 clamp(17px, 1.35vw, 20px)/1.65 var(--sans); max-width: 46ch; }
+.road p { font: 400 17px/1.65 var(--sans); }
+.prose p { font-size: 16px; line-height: 1.75; }
+.small { font-size: 14px; line-height: 1.7; }
+.faq__a p { font-size: 15px; line-height: 1.7; }
+.lab-verdict, .result .verdict, .run__sum, .cert-verdict { font-family: var(--sans); font-style: normal; font-weight: 500; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; }
+.tt caption, .bench__auto, .pg-daily__s, .lesson__idea { font-family: var(--sans); font-style: normal; font-size: 14px; line-height: 1.5; }
+.run__levels label, .lab-asg span button { font-family: var(--sans); font-size: 14px; }
