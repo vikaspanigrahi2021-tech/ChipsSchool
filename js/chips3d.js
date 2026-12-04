@@ -1,6 +1,6 @@
 // Chips page: a studio turntable of six real IC packages, built in code at true size (1 unit = 1 mm).
-// Studio light comes from an environment made of soft boxes (PMREM), a key light casts soft shadows, and the
-// floor is a dark mirror: a flipped copy of the chip sits under a translucent floor, fading with distance.
+// Studio light comes from an environment made of soft boxes (PMREM) and a key light casts a soft contact shadow.
+// The chip sits on an inspection bench: a millimetre grid that fades out, on a transparent canvas, so the page shows through.
 // One WebGL context, lazy-loaded, paused off screen; drag turns the chip; reduced motion shows it still.
 // The tabs and spec card are plain HTML (js/chips.js); this listens for 'chip:select'.
 import * as THREE from '../vendor/three.module.js';
@@ -12,52 +12,42 @@ function start() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 760;
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   if (!(canvas.getContext('webgl2') || canvas.getContext('webgl'))) return;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   let failed = false; renderer.debug.onShaderError = () => { failed = true; canvas.remove(); stage.classList.remove('is-live'); };
   stage.append(canvas);
 
-  const scene = new THREE.Scene(), BG = 0x0a0b0d;
-  scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 150, 320);
+  const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 2, .5, 400);
 
   // ---- studio environment: three soft boxes and a dim room, prefiltered for reflections ----
   const env = new THREE.Scene(); env.background = new THREE.Color(0x050506);
   const box = (w, h, x, y, z, ry, c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
   box(40, 14, -30, 40, 10, 0, 0xffffff, 2.1);     // key strip, above left
-  box(30, 30, 40, 20, -30, 0, 0xdfe6ff, .55);     // cool fill, back right (kept low: the floor mirrors it)
-  box(60, 6, 0, 6, 60, 0, 0xffe6d0, 1.0);         // low warm bar in front, for edge highlights
-  box(8, 30, -60, 15, -20, 0, 0xe3241b, .9);      // a faint red card, the brand in the reflections
+  box(30, 30, 40, 20, -30, 0, 0xe6ebf2, .6);      // neutral fill, back right
+  box(60, 6, 0, 6, 60, 0, 0xfff2e6, .8);          // low bar in front, for edge highlights
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(env, .04).texture;
 
-  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(-18, 34, 14); key.castShadow = true;
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-18, 34, 14); key.castShadow = true;
   key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.radius = 6; key.shadow.bias = -.0004; key.shadow.normalBias = .02;
   Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 }); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbfd0ff, 2.2); rim.position.set(20, 10, -24); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xdfe6f0, 1.4); rim.position.set(20, 10, -24); scene.add(rim);
 
-  // ---- the floor: a dark mirror. The reflection is a flipped copy of the chip under a translucent floor ----
-  const fadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    const gr = x.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,.80)'); gr.addColorStop(.55, 'rgba(255,255,255,.93)'); gr.addColorStop(1, 'rgba(255,255,255,1)');
-    x.fillStyle = gr; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); return t; })();
-  // unlit, so the room stays dark at any camera angle; the shadow and the light pool are their own layers
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(260, 96), new THREE.MeshBasicMaterial({ color: BG, transparent: true, alphaMap: fadeTex, opacity: 1 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 1; scene.add(floor);
-  const shadowFloor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.ShadowMaterial({ opacity: .55 }));
+  // ---- the bench: a millimetre grid (major line every 10 mm) fading out from the chip, and a soft contact shadow ----
+  const grid = (() => { const N = 1024, MM = 120, px = N / MM, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+    for (let i = 0; i <= MM; i++) { const major = i % 10 === 0; x.fillStyle = major ? 'rgba(240,239,237,.1)' : 'rgba(240,239,237,.035)'; const p = Math.round(i * px); x.fillRect(p, 0, major ? 2 : 1, N); x.fillRect(0, p, N, major ? 2 : 1); }
+    // fade out from the centre, so the bench has no edge
+    x.globalCompositeOperation = 'destination-in'; const gr = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+    gr.addColorStop(0, '#000'); gr.addColorStop(.42, 'rgba(0,0,0,.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, N, N);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(MM, MM), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 1; scene.add(m); return m; })();
+  const shadowFloor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.ShadowMaterial({ opacity: .6 }));
   shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = .01; shadowFloor.receiveShadow = true; shadowFloor.renderOrder = 2; scene.add(shadowFloor);
-  // a soft pool of light on the floor under the chip, so a dark part reads against a dark room (sized per chip)
-  const pool = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(150,160,180,.55)'); gr.addColorStop(.45, 'rgba(90,96,110,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    m.rotation.x = -Math.PI / 2; m.position.y = .02; m.renderOrder = 3; scene.add(m); return m; })();
-  // fine dust in the light, for depth
-  const dust = (() => { const n = small ? 140 : 320, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 90; p[i * 3 + 1] = Math.random() * 40 + 2; p[i * 3 + 2] = (Math.random() - .5) * 70 - 10; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: .18, transparent: true, opacity: .25, depthWrite: false })); })();
-  scene.add(dust);
+
 
   // ---- materials ----
   const M = {
@@ -212,15 +202,13 @@ function start() {
     return (HS[id] || []).map(([x, y, z, t, d]) => { const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o); return { o, t, d }; });
   }
 
-  // ---- show one at a time, with its mirror copy under the floor ----
-  const holder = new THREE.Group(), mirror = new THREE.Group(); scene.add(holder); scene.add(mirror);
-  mirror.scale.y = -1;
+  // ---- show one at a time ----
+  const holder = new THREE.Group(); scene.add(holder);
   const cache = {}; let cur = null, curId = '', show = { s: 0, t: 0 }, nextId = '';
-  const build = id => cache[id] || (cache[id] = (() => { const m = models[id](); const c = m.g.clone(true);
-    c.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = false; o.receiveShadow = false; } }); return { ...m, copy: c, hs: addMarkers(id, m.g) }; })());
+  const build = id => cache[id] || (cache[id] = (() => { const m = models[id](); return { ...m, hs: addMarkers(id, m.g) }; })());
   function swap(id) {
-    if (holder.children[0]) holder.remove(holder.children[0]); if (mirror.children[0]) mirror.remove(mirror.children[0]);
-    cur = build(id); curId = id; holder.add(cur.g); mirror.add(cur.copy); show.t = 0; pool.scale.setScalar(cur.r * 3.2);
+    if (holder.children[0]) holder.remove(holder.children[0]);
+    cur = build(id); curId = id; holder.add(cur.g); show.t = 0; grid.scale.setScalar(Math.max(.6, cur.r / 9));
     unfocus(true); view.zoom = 1; frameCam(true); makeDots();
   }
 
@@ -269,7 +257,7 @@ function start() {
   const touches = new Map();
   const view = { yaw: -.6, pitch: .55, tYaw: -.6, tPitch: .55, v: 0, dist: 30, tDist: 30, zoom: 1 };
   function frameCam(snap) { if (!cur) return; const fit = cur.r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.3 : 1.6);
-    view.tDist = fit * view.zoom; if (focused < 0 && snap) view.tPitch = cur.under ? .22 : cur.tilt; if (snap) { view.dist = fit * 1.25; } }
+    view.tDist = fit * view.zoom; if (focused < 0 && snap) view.tPitch = cur.under ? .42 : cur.tilt; if (snap) { view.dist = fit * 1.25; } }
   let drag = null;
   stage.addEventListener('pointerdown', e => { if (reduced || e.target.closest('.chips__ui button, .chips__call') || touches.size > 1) { drag = null; return; } drag = { x: e.clientX, y: e.clientY, yaw: view.tYaw, pitch: view.tPitch }; stage.setPointerCapture(e.pointerId); stage.classList.add('is-drag'); });
   stage.addEventListener('pointermove', e => { if (!drag) return; view.tYaw = drag.yaw + (e.clientX - drag.x) * .008; view.tPitch = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * .004, .08, 1.2); idle = 0; kick(); });
@@ -292,7 +280,7 @@ function start() {
     if (show.t < 0) { show.s += (0 - show.s) * (1 - Math.exp(-dt / .09)); if (show.s < .03) swap(nextId); }
     else { show.s += (1 - show.s) * (1 - Math.exp(-dt / .16)); }
     const s = reduced ? 1 : show.s, spin = (1 - s) * 1.4;
-    holder.scale.setScalar(s); mirror.scale.set(s, -s, s); holder.rotation.y = mirror.rotation.y = spin;
+    holder.scale.setScalar(s); holder.rotation.y = spin;
     if (!drag && !reduced && idle > 2.5) view.tYaw += dt * .22;            // a slow turntable when left alone
     const k = 1 - Math.exp(-dt / .18);
     view.yaw += (view.tYaw - view.yaw) * k; view.pitch += (view.tPitch - view.pitch) * k; view.dist += (view.tDist - view.dist) * (1 - Math.exp(-dt / .35));
@@ -303,7 +291,6 @@ function start() {
     camera.position.set(tgtNow.x + Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, tgtNow.y + Math.sin(view.pitch) * view.dist + (focused >= 0 ? 0 : lift), tgtNow.z + Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist);
     camera.lookAt(tgtNow);
     placeDots();
-    dust.rotation.y = time * .01;
     renderer.render(scene, camera); stage.classList.add('is-live');
     raf = visible && !reduced ? requestAnimationFrame(loop) : 0;
   };

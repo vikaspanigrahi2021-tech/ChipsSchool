@@ -591,9 +591,35 @@ CHIPS = [
          link="Under the mould: a silicon die on a copper paddle, its pads tied to the leads by gold wires thinner than a hair. The die is where the NANDs are."),
 ]
 
+# the 74HC00's real pinout, pins 1-7 down the left, 14-8 down the right
+PINOUT_7400 = [("1A", "VCC"), ("1B", "4B"), ("1Y", "4A"), ("2A", "4Y"), ("2B", "3B"), ("2Y", "3A"), ("GND", "3Y")]
+CHIP_LAYOUT = {"tqfp44": "11 · 11 · 11 · 11 leads, gull-wing", "qfn32": "8 · 8 · 8 · 8 pads, exposed pad below",
+               "bga64": "8 × 8 balls, A1 to H8", "inside": "44 gold wires, die to lead frame"}
+
+def chip_term(c, on):
+    """The spec card as a terminal session: an inspect command, its fields, a pinout where one is real, and a note."""
+    e = html.escape
+    row = lambda k, v: f'<span class="tc__l"><span class="tc__k">{k:<9}</span>{e(str(v))}</span>'
+    lines = [f'<span class="tc__l tc__cmd"><span class="tc__p">$</span> chipschool inspect {c["id"]}</span>',
+             row("part", c["name"]), row("package", c["tab"]), row("type", c["line"]), row("pins", c["pins"]),
+             row("pitch", f'{c["pitch"]} mm'), row("body", c["body"])]
+    if c["id"] in ("dip14", "soic14"):
+        pin = ['<span class="tc__l tc__dim">           ┌───∪───┐</span>']
+        for i, (l, r) in enumerate(PINOUT_7400):
+            mid = " 74HC00" if i == 3 else "       "
+            pin.append(f'<span class="tc__l tc__pin"><span class="tc__k">{l:>8}</span> {i+1:>2}│{mid}│{14-i:<2} <span class="tc__k">{r}</span></span>')
+        pin.append('<span class="tc__l tc__dim">           └───────┘</span>')
+        lines += ['<span class="tc__l"> </span>'] + pin
+    else:
+        lines.append(row("layout", CHIP_LAYOUT.get(c["id"], "")))
+    lines += ['<span class="tc__l"> </span>', f'<span class="tc__l tc__note"># {e(c["link"])}</span>',
+              '<span class="tc__l tc__cmd"><span class="tc__p">$</span> <i class="tc__cur"></i></span>']
+    return f'<pre class="tc__body" data-term="{c["id"]}"{"" if on else " hidden"}>{"".join(lines)}</pre>'
+
 def page_chips():
-    tabs = "".join(f'<button type="button" role="tab" id="tab-{c["id"]}" aria-controls="chipCard" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" data-chip="{c["id"]}" data-name="{c["name"]}" data-line="{c["line"]}" data-pins="{c["pins"]}" data-pitch="{c["pitch"]} mm" data-body="{c["body"]}" data-link="{html.escape(c["link"])}"><span>{i+1:02d}</span>{c["tab"]}</button>' for i, c in enumerate(CHIPS))
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{c["id"]}" aria-controls="chipCard" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" data-chip="{c["id"]}"><span>{i+1:02d}</span>{c["tab"]}</button>' for i, c in enumerate(CHIPS))
     first = CHIPS[0]
+    terms = "".join(chip_term(c, i == 0) for i, c in enumerate(CHIPS))
     # pins drawn to scale along 10 mm, one row per pitch
     rows = ""
     for c in sorted({(c["pitch"], c["tab"].split("-")[0] if c["id"] != "inside" else "") for c in CHIPS if c["id"] != "inside"}, reverse=True):
@@ -604,11 +630,9 @@ def page_chips():
   <section class="chips" id="showroom" data-first data-dark data-chapter="Chips" aria-labelledby="h">
     <div class="chips__stage" data-chips3d data-start="{first["id"]}" data-cursor="Drag"></div>
     <div class="chips__head">{disp("The", "chips", id_="h", italic_last=True)}<p class="chips__lede">Six real packages, built to size. Every one holds the same idea you wire in the lab: gates, joined by wires, reaching the world through pins.</p></div>
-    <div class="chips__card is-in" id="chipCard" role="tabpanel" aria-labelledby="tab-{first["id"]}">
-      <p class="chips__line" data-f="line">{first["line"]}</p>
-      <h2 class="chips__name" data-f="name">{first["name"]}</h2>
-      <dl class="chips__dl"><div><dt>Pins</dt><dd data-f="pins">{first["pins"]}</dd></div><div><dt>Pitch</dt><dd data-f="pitch">{first["pitch"]} mm</dd></div><div><dt>Body</dt><dd data-f="body">{first["body"]}</dd></div></dl>
-      <p class="chips__link" data-f="link">{first["link"]}</p>
+    <div class="chips__card" id="chipCard" role="tabpanel" aria-labelledby="tab-{first["id"]}">
+      <div class="tc__bar" aria-hidden="true"><i></i><i></i><i></i><span>chipschool — inspect</span></div>
+      {terms}
     </div>
     <div class="chips__tabs" id="chipTabs" role="tablist" aria-label="Package">{tabs}</div>
     <p class="chips__hint" aria-hidden="true"><i></i>Drag to turn</p>
