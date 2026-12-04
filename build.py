@@ -502,7 +502,7 @@ def page_404():
   </section>
 </main>
 '''
-    return head("Not found: ChipSchool", "This page does not exist.") + rail("Not found") + sheet("") + body + end()
+    return head("Not found: ChipSchool", "This page does not exist. ChipSchool teaches chip design from one NAND gate, with eight levels graded on X Layer.") + rail("Not found") + sheet("") + body + end()
 
 # ---------------- small schematic drawn at build time (gates page recipes) ----------------
 def mini_sch(gates, ins):
@@ -991,6 +991,32 @@ def json_list(xs):
     return json.dumps(xs)
 
 BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("sandbox.html", page_sandbox), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("progress.html", page_progress), ("certificate.html", page_certificate), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404), ("manifest.webmanifest", manifest), ("sw.js", service_worker)]
+
+
+# ---- search engines: a canonical address on every page, robots.txt and a sitemap of the public pages ----
+NL = chr(10)
+
+def clean(name):
+    return SITE + "/" + ("" if name == "index.html" else name[:-5])
+
+def with_canonical(name, fn):
+    def page():
+        out = fn()
+        noindex = '<meta name="robots" content="noindex">' + NL
+        if name == "404.html":
+            return out.replace("<head>" + NL, "<head>" + NL + noindex, 1)
+        extra = noindex if name == "certificate.html" else ""   # processor.html carries its own
+        return out.replace('<link rel="manifest"', extra + f'<link rel="canonical" href="{clean(name)}">' + NL + '<link rel="manifest"', 1)
+    return page
+
+def robots():
+    return NL.join(["User-agent: *", "Allow: /", f"Sitemap: {SITE}/sitemap.xml", ""])
+
+def sitemap():
+    urls = "".join(f"  <url><loc>{clean(n)}</loc></url>" + NL for n in [p for p, _ in PAGES] + ["privacy.html"])
+    return NL.join(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', urls + "</urlset>", ""])
+
+BUILDS = [(n, with_canonical(n, f) if n.endswith(".html") else f) for n, f in BUILDS] + [("robots.txt", robots), ("sitemap.xml", sitemap)]
 
 if __name__ == "__main__":
     for name, fn in BUILDS:

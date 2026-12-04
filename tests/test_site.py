@@ -135,7 +135,7 @@ class Site(unittest.TestCase):
 
     def test_no_outside_requests(self):
         """Nothing may load from another server (DeWEB hosting). Links people click are fine."""
-        allowed = ("https://rpc.xlayer.tech", "https://www.oklink.com/xlayer", "http://www.w3.org/")
+        allowed = ("https://rpc.xlayer.tech", "https://www.oklink.com/xlayer", "http://www.w3.org/", build.SITE)   # build.SITE: canonical links, not loads
         files = [*ROOT.glob("*.html"), *ROOT.glob("css/*.css"), *(p for p in ROOT.glob("js/*.js"))]
         loaders = re.compile(r"""(?:src|href)\s*=\s*["'](https?://[^"']+)|url\(\s*["']?(https?://[^)"']+)|import\(\s*["'](https?://[^"']+)|fetch\(\s*["'](https?://[^"']+)""")
         for p in files:
