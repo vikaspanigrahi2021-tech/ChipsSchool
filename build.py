@@ -423,6 +423,46 @@ def page_about():
       </div>
     </div>
   </section>
+  <section class="sec" id="tour" data-chapter="Three-minute tour" aria-labelledby="tour-h">
+    <div class="sec-head">{disp("Three-minute", "tour", tag="h2", id_="tour-h", italic_last=True)}<div class="fade"><h3 class="caps">For judges and first-time visitors.</h3><p class="small">Each step is one click and needs no wallet.</p></div></div>
+    <ol class="road fade">
+      <li><b>1 · 30 s</b><p><a class="link" href="index.html#lab">Pass level 1 in the lab</a>: wire one NAND gate into a NOT. The grader tries every input and shows the circuit as TAP-02 bytes.</p></li>
+      <li><b>2 · 30 s</b><p><a class="link" href="sandbox.html">Draw any circuit in the Sandbox</a> with AND, OR and XOR, and watch it compile to NAND gates only, ready for TapeOut.</p></li>
+      <li><b>3 · 45 s</b><p><a class="link" href="verify.html">Check real circuits on X Layer</a>: eval() runs on chain for every input, for free, on circuits already taped out.</p></li>
+      <li><b>4 · 30 s</b><p><a class="link" href="decode.html">Decode a netlist</a>: paste TAP-02 hex and get back the gates, schematic and truth table.</p></li>
+      <li><b>5 · 45 s</b><p><a class="link" href="teach.html">Make a class assignment</a> and mark answer links offline, then see <a class="link" href="progress.html">progress, XP and the certificate</a>.</p></li>
+    </ol>
+  </section>
+  <section class="sec" id="who" data-chapter="Who it is for" aria-labelledby="who-h">
+    <div class="twocol">
+      {disp("Who it", "is for", tag="h2", id_="who-h", italic_last=True)}
+      <div class="prose fade">
+        <h3>Students</h3><p>Anyone curious how a chip works, from school to engineering college. No install, no account, works on a phone and offline once loaded.</p>
+        <h3>Teachers and colleges</h3><p>Digital logic is taught in every electronics and computer science course. The Teach page turns ChipSchool into homework a teacher can set and mark in minutes, with no server and no student data collected.</p>
+        <h3>Chip companies hiring</h3><p>A certificate links to circuits that eval() can re-check on chain, so a hiring team can confirm the work instead of trusting a PDF.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="model" data-chapter="How it grows" aria-labelledby="md-h">
+    <div class="twocol">
+      {disp("How it", "grows", tag="h2", id_="md-h", italic_last=True)}
+      <div class="prose fade">
+        <h3>Free to learn</h3><p>All eight levels, the sandbox, the decoder and onchain checks stay free. They cost nothing to run: the site is static and the checks are read-only calls.</p>
+        <h3>Paid where it saves time</h3><p>Planned: class plans for colleges and bootcamps (cohorts, results export, private levels), and sponsored levels written with chip companies looking for talent.</p>
+        <h3>Good for X Layer</h3><p>Every tape-out burns transistors bought in BEM and pays the TapeOut fee in OKB, so each student who finishes adds real, useful activity to the chain, not airdrop farming.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="eco" data-chapter="On X Layer" aria-labelledby="eco-h">
+    <div class="twocol">
+      {disp("On X", "Layer", tag="h2", id_="eco-h", italic_last=True)}
+      <div class="prose fade">
+        <h3>TapeOut</h3><p>Built on it end to end: the lab writes TAP-02 netlists, tapes them out with the live fee, and grades them with eval().</p>
+        <h3>DeWEB</h3><p>The site makes no outside requests (fonts and libraries are bundled), so it can be hosted on chain as it is.</p>
+        <h3>TapeSend</h3><p>Planned: a message to your circuit when it passes a level.</p>
+      </div>
+    </div>
+  </section>
   <section class="sec sec--dark" id="road" data-chapter="Roadmap" data-dark aria-labelledby="rd-h">
     <div class="sec-head">{disp("Road", "map", tag="h2", id_="rd-h")}<div class="fade"><h3 class="caps">Built for X Layer TapeOut Accelerate.</h3><p class="small">ChipSchool is an entry in the OKX Build X series, December 2026.</p></div></div>
     <ol class="road fade" style="color:var(--bone)">
