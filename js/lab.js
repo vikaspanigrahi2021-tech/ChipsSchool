@@ -200,7 +200,7 @@ function render(){const res=grade();renderGates();
   window.dispatchEvent(new CustomEvent('lab:state',{detail:window.ChipLab}));
   $('restore').hidden=!(save.bak&&save.bak[cur.id]);
   save.c[cur.id]=gates;save.cur=cur.id;persist();renderLevels();draw(res);
-  if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false){celebrate();if(!isDemo()){logEv('pass',{g:gates.length});persist()}}wasOk=res.ok;
+  if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false){celebrate();try{dispatchEvent(new CustomEvent('lab:pass',{detail:{id:cur.id,name:cur.name,g:gates.length,best:cur.best,demo:isDemo(),url:location.origin+location.pathname+'?c='+cur.id+'.'+hx(encode())+'#lab'}}))}catch(e){}if(!isDemo()){logEv('pass',{g:gates.length});persist()}}wasOk=res.ok;
   if(isDemo()&&res.ok)$('verdict').textContent='This is a worked example. Change it, or clear it and build your own, to count it.'}
 // hints come in three steps: an idea, a start, then the full answer, so a student can stop as soon as it clicks
 const STEPS={not:['A NAND gives 0 only when both of its inputs are 1.','What does a NAND do when both of its inputs are the same signal?'],

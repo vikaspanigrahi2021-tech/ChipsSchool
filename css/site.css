@@ -1199,3 +1199,36 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
   .faq__q summary { min-height: 56px; }
   .btn { min-height: 50px; }
 }
+
+/* ---- hero: a NAND gate to try, and the one-line pitch (Dec 2026) ---- */
+.hero { grid-template-rows: 1fr auto auto; }
+.try { position: absolute; z-index: 2; left: calc(var(--pad) + 40px); top: 14vh; width: 300px; padding: 18px 20px 16px; border: 1px solid var(--line); background: rgba(207,206,203,.72); backdrop-filter: blur(6px); }
+.try__k { margin: 0 0 6px; font: 500 11px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.try__svg { display: block; width: 100%; height: auto; }
+.try__g { fill: none; stroke: var(--ink); stroke-width: 2; }
+.try__t { font: 500 11px var(--mono); fill: var(--ink); letter-spacing: .08em; }
+.try__w { fill: none; stroke: #8d8b87; stroke-width: 3; transition: stroke .25s; }
+.try__w.is-on { stroke: var(--red); }
+.try__lamp { fill: #b8b6b1; stroke: var(--ink); stroke-width: 1.5; transition: fill .3s, filter .3s; }
+.try.is-lit .try__lamp { fill: var(--red); filter: drop-shadow(0 0 8px rgba(227,36,27,.8)); }
+.try__row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.try__sw { min-width: 64px; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .08em; cursor: pointer; transition: background .25s, color .25s; }
+.try__sw b { font-family: var(--mono); margin-left: 4px; }
+.try__sw[aria-pressed="true"] { background: var(--ink); color: var(--bone); }
+.try__sw:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.try__out { margin-left: auto; font: 500 15px/1 var(--mono); }
+.try__note { margin: 10px 0 0; font: 400 13px/1.55 var(--sans); color: var(--mute); }
+.hero__pitch { margin: 4vh 0 0; font: 500 clamp(18px, 1.7vw, 24px)/1.45 var(--sans); max-width: 52ch; }
+.hero__pitch span { display: block; margin-top: 4px; font-size: .72em; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
+.hero__pitch b { color: var(--red); font-weight: 600; }
+@media (max-width: 1100px) { .try { position: static; width: auto; max-width: 420px; margin-top: 4vh; } .hero { grid-template-rows: auto auto auto auto; } }
+
+/* ---- lab: the pass card ---- */
+.win { position: fixed; z-index: 60; right: 20px; bottom: 20px; width: min(360px, calc(100vw - 40px)); padding: 20px 22px; background: var(--ink); color: var(--bone); border-top: 3px solid var(--red); box-shadow: 0 20px 60px rgba(0,0,0,.35); transform: translateY(140%); transition: transform .6s var(--ease); }
+.win.is-on { transform: none; }
+.win__k { margin: 0 0 6px; font: 500 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.win__h { margin: 0 0 16px; font: 400 24px/1.2 var(--serif); }
+.win__row { display: flex; gap: 10px; align-items: center; }
+.win__share { flex: 1; justify-content: center; }
+.win__x { width: 48px; height: 48px; border: 1px solid var(--line-n); background: none; color: var(--bone); font-size: 22px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .win { transition: none; } }

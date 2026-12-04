@@ -45,7 +45,22 @@
       <span class="ln l2"><span><span class="sm">The</span>School<span class="sm">of</span></span></span>
       <span class="ln l3"><span><i>Logic</i></span></span>
     </h1>
-    <svg class="hero__slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="34" y1="96" x2="66" y2="4" pathLength="100"/></svg>
+    <div class="try fade" data-try aria-labelledby="try-h">
+      <p class="try__k" id="try-h">Try it · the gate every chip is built from</p>
+      <svg class="try__svg" viewBox="0 0 260 120" role="img" aria-label="A NAND gate with inputs A and B and output Y">
+        <path class="try__w" data-w="a" d="M46 40H96"/><path class="try__w" data-w="b" d="M46 80H96"/><path class="try__w" data-w="y" d="M176 60H212"/>
+        <path class="try__g" d="M96 24h40a36 36 0 0 1 0 72H96z"/><circle class="try__g" cx="178" cy="60" r="6"/>
+        <text x="116" y="64" class="try__t">NAND</text>
+        <circle class="try__lamp" cx="226" cy="60" r="12"/>
+      </svg>
+      <div class="try__row">
+        <button type="button" class="try__sw" data-in="a" aria-pressed="false">A <b>0</b></button>
+        <button type="button" class="try__sw" data-in="b" aria-pressed="false">B <b>0</b></button>
+        <span class="try__out" aria-live="polite">Y = <b>1</b></span>
+      </div>
+      <p class="try__note">Y goes dark only when A and B are both on. Wire NAND gates together and you can build any chip.</p>
+    </div>
+    <p class="hero__pitch fade">Build a chip in your browser. No install, no sign-up. <span><b data-count="205">205</b> real circuits already pass on X Layer.</span></p>
     <div class="hero__foot fade">
       <p><span>1.</span>Eight browser levels, from a single NOT gate to a full adder, wired from NAND gates.</p>
       <p><span>2.</span>Every circuit you pass becomes a TAP-02 netlist you can tape out on X Layer.</p>
@@ -317,6 +332,7 @@
 <script src="js/lab.js"></script>
 <script src="js/tapeout.js"></script>
 <script src="js/labextra.js"></script>
+<script src="js/wins.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/primer.js"></script>
 <script type="module">
