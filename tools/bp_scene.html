@@ -15,7 +15,8 @@ canvas { position: absolute; left: 0; top: 0; width: 2000px; height: 1125px; dis
 <script type="module">
 import * as THREE from '../vendor/three.module.js';
 const DRAW = new URLSearchParams(location.search).get('mode') === 'draw';
-const BLUE = 0x1c4694;
+const BLUE = 0xcfcecb;   // the drawing sits on the site's paper, in ink (it was blueprint blue until Dec 2026)
+const INK = 0x16161a, INKC = a => `rgba(22,22,26,${a})`;
 await document.fonts.load('600 40px "Montserrat"'); await document.fonts.load('500 40px "JetBrains Mono"');
 
 const W = 2000, H = 1125;   // fixed: the screenshot window is taller and gets cropped to this
@@ -60,8 +61,8 @@ const M = DRAW ? null : {
 };
 // drawing: every solid is filled with blueprint blue (so it hides what is behind it) and outlined in white
 const fill = new THREE.MeshBasicMaterial({ color: BLUE, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-const ink = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .92 });
-const inkSoft = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 });
+const ink = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .9 });
+const inkSoft = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .45 });
 function add(geo, mat, x = 0, y = 0, z = 0, soft = false, angle = 25) {
   const m = new THREE.Mesh(geo, DRAW ? fill : mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = !DRAW; scene.add(m);
   if (DRAW) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, angle), soft ? inkSoft : ink); m.add(e); }
@@ -75,7 +76,7 @@ if (DRAW) { // a faint 1 mm grid, heavier every 5
   const pts = [], pts5 = [];
   for (let i = -40; i <= 40; i += .5) { (i % 2.5 === 0 ? pts5 : pts).push(i, .001, -30, i, .001, 30); }
   for (let j = -30; j <= 30; j += .5) { (j % 2.5 === 0 ? pts5 : pts).push(-40, .001, j, 40, .001, j); }
-  const gl = (p, o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: o }))); };
+  const gl = (p, o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: o }))); };
   gl(pts, .045); gl(pts5, .09);
 }
 
@@ -87,7 +88,7 @@ const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: .55, bevelEnabled: tru
 add(bodyGeo, M && M.mold, 0, .12, 0, false, 20);
 { // marking: laser grey on the real part, white linework on the drawing
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
-  const col = a => DRAW ? `rgba(255,255,255,${Math.min(1, a + .1)})` : `rgba(206,205,200,${a})`;
+  const col = a => DRAW ? INKC(Math.min(1, a + .1)) : `rgba(206,205,200,${a})`;
   g.beginPath(); g.arc(170, 170, 34, 0, 7); if (DRAW) { g.strokeStyle = col(.8); g.lineWidth = 4; g.stroke(); } else { g.fillStyle = 'rgba(0,0,0,.8)'; g.fill(); }
   g.strokeStyle = col(.8); g.lineWidth = 5; g.strokeRect(170, 372, 56, 56); g.fillStyle = col(.8); g.fillRect(186, 388, 24, 24);
   g.font = '600 64px "Montserrat"'; g.fillStyle = col(.82); g.fillText('ChipSchool', 252, 422);
@@ -183,7 +184,7 @@ if (!DRAW) {
   const vg = x.createRadialGradient(W * .56, H * .5, H * .25, W * .56, H * .5, W * .62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.72)');
   x.fillStyle = vg; x.fillRect(0, 0, W, H);
 } else {
-  x.strokeStyle = x.fillStyle = 'rgba(255,255,255,.92)'; x.lineWidth = 1.6 * u; x.font = `500 ${21 * u}px "JetBrains Mono"`; x.textBaseline = 'middle';
+  x.strokeStyle = x.fillStyle = INKC(.88); x.lineWidth = 1.6 * u; x.font = `500 ${21 * u}px "JetBrains Mono"`; x.textBaseline = 'middle';
   const callout = (v, dx, dy, label, right) => { const [a, b] = scr(v); const ex = a + dx * u, ey = b + dy * u, run = 46 * u * (right ? 1 : -1);
     x.beginPath(); x.arc(a, b, 4 * u, 0, 7); x.stroke(); x.beginPath(); x.moveTo(a, b); x.lineTo(ex, ey); x.lineTo(ex + run, ey); x.stroke();
     x.textAlign = right ? 'left' : 'right'; x.fillText(label.split('').join(String.fromCharCode(8202)), ex + run + (right ? 12 : -12) * u, ey); };

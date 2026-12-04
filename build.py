@@ -103,13 +103,17 @@ def chapter_card(num, lines, text, id_, chapter):
 
 
 BLUEPRINT = '''
-  <section class="bp" id="blueprint" data-dark data-chapter="Blueprint" aria-labelledby="bp-h">
-    <div class="bp__stage" data-blueprint>
-      <img class="bp__fallback" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A blueprint of the ChipSchool board: the CS7400N chip with its 40 leads, the traces, a clock crystal, capacitors and two output LEDs, with callouts, a dimension and a title block." width="2000" height="1125" loading="lazy">
+  <section class="bp" id="blueprint" data-chapter="Blueprint" aria-labelledby="bp-h" data-blueprint>
+    <div class="bp__pin">
+      <figure class="bp__frame">
+        <img class="bp__draw" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A technical drawing of the ChipSchool board: the CS7400N chip with its 40 leads, the traces, a clock crystal, capacitors and two output LEDs, with callouts, a dimension and a title block." width="2000" height="1125" loading="lazy">
+        <img class="bp__real" src="img/bp-real-1000.jpg" srcset="img/bp-real-1000.jpg 1000w, img/bp-real.jpg 2000w" sizes="100vw" alt="The same board built: a black circuit board with copper traces, the chip and two lit red LEDs." width="2000" height="1125" loading="lazy">
+        <div class="bp__scan" aria-hidden="true"><span class="bp__read">X 000.0 mm</span></div>
+      </figure>
+      <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
+      <p class="bp__note">Every circuit starts as a drawing in the lab. Tape it out and it becomes a part on X Layer that anyone can run.</p>
+      <p class="bp__hint" aria-hidden="true">Scroll to build it</p>
     </div>
-    <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
-    <p class="bp__hint" aria-hidden="true"><i></i>Wipe the drawing</p>
-    <p class="bp__note">Every circuit starts as a drawing in the lab. Tape it out and it becomes a part on X Layer that anyone can run.</p>
   </section>
 '''
 

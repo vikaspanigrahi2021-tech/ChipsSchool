@@ -171,13 +171,17 @@
     </div>
   </section>
 
-  <section class="bp" id="blueprint" data-dark data-chapter="Blueprint" aria-labelledby="bp-h">
-    <div class="bp__stage" data-blueprint>
-      <img class="bp__fallback" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A blueprint of the ChipSchool board: the CS7400N chip with its 40 leads, the traces, a clock crystal, capacitors and two output LEDs, with callouts, a dimension and a title block." width="2000" height="1125" loading="lazy">
+  <section class="bp" id="blueprint" data-chapter="Blueprint" aria-labelledby="bp-h" data-blueprint>
+    <div class="bp__pin">
+      <figure class="bp__frame">
+        <img class="bp__draw" src="img/bp-draw-1000.jpg" srcset="img/bp-draw-1000.jpg 1000w, img/bp-draw.jpg 2000w" sizes="100vw" alt="A technical drawing of the ChipSchool board: the CS7400N chip with its 40 leads, the traces, a clock crystal, capacitors and two output LEDs, with callouts, a dimension and a title block." width="2000" height="1125" loading="lazy">
+        <img class="bp__real" src="img/bp-real-1000.jpg" srcset="img/bp-real-1000.jpg 1000w, img/bp-real.jpg 2000w" sizes="100vw" alt="The same board built: a black circuit board with copper traces, the chip and two lit red LEDs." width="2000" height="1125" loading="lazy">
+        <div class="bp__scan" aria-hidden="true"><span class="bp__read">X 000.0 mm</span></div>
+      </figure>
+      <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
+      <p class="bp__note">Every circuit starts as a drawing in the lab. Tape it out and it becomes a part on X Layer that anyone can run.</p>
+      <p class="bp__hint" aria-hidden="true">Scroll to build it</p>
     </div>
-    <h2 class="bp__h" id="bp-h"><span>You draw it.</span><span>X Layer <i>runs it.</i></span></h2>
-    <p class="bp__hint" aria-hidden="true"><i></i>Wipe the drawing</p>
-    <p class="bp__note">Every circuit starts as a drawing in the lab. Tape it out and it becomes a part on X Layer that anyone can run.</p>
   </section>
 
   <section class="card" data-card data-dark data-chapter="The lab" aria-labelledby="card-lab">
@@ -272,13 +276,16 @@
         <div><b>00</b> 000005 000006 &nbsp;g4 = NAND g2, g3 → Y</div>
       </div>
     </div>
-    <dl class="faq">
-      <div class="fade"><dt>Electronics before level 1</dt><dd>None. Level one is a single NAND gate, each level adds one idea, and every level has a hint.</dd></div>
-      <div class="fade"><dt>The TAP-02 rule</dt><dd>TapeOut's netlist format: 7 bytes a NAND, 4 a LATCH, and the last gates are the outputs. The lab shows your bytes as you build.</dd></div>
-      <div class="fade"><dt>What a tape-out costs</dt><dd>The lab is free. A tape-out mints one transistor per gate, paid in the BEM token, then pays the tape-out fee in OKB, all from your own wallet.</dd></div>
-      <div class="fade"><dt>Wallets for X Layer</dt><dd>Any wallet that connects to X Layer, such as OKX Wallet.</dd></div>
-      <div class="fade"><dt>Checking a circuit on X Layer</dt><dd>Anyone can. With the processor address and circuit ID, eval() on X Layer gives the same outputs for every input.</dd></div>
-    </dl>
+    <div class="faq">
+      <details class="faq__q fade" style="--i:0"><summary><span class="faq__n">01</span><span class="faq__t">Do I need to know electronics?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>No. Level one is a single NAND gate, and each level adds one idea. Hints come in three steps: the idea, a start, then the answer.</p></div></details>
+      <details class="faq__q fade" style="--i:1"><summary><span class="faq__n">02</span><span class="faq__t">Is it free?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>Yes. The lessons, the lab, the sandbox, your progress and the certificate cost nothing and need no account. Only a tape-out on X Layer costs anything: about 0.01 BEM to mint the transistors and 0.0013 OKB for the tape-out fee, from your own wallet.</p></div></details>
+      <details class="faq__q fade" style="--i:2"><summary><span class="faq__n">03</span><span class="faq__t">Does it work on a phone, or offline?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>Yes. The lab is built for touch. Once the site has loaded it keeps working without a network, and you can add it to your home screen like an app.</p></div></details>
+      <details class="faq__q fade" style="--i:3"><summary><span class="faq__n">04</span><span class="faq__t">Where is my progress kept?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>Only in this browser. Nothing is sent anywhere and there is no login. You can clear it on the Progress page.</p></div></details>
+      <details class="faq__q fade" style="--i:4"><summary><span class="faq__n">05</span><span class="faq__t">What is TAP-02?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>TapeOut's netlist format: 7 bytes for a NAND, 4 for a LATCH, and the last gates are the outputs. The lab shows your bytes as you build.</p></div></details>
+      <details class="faq__q fade" style="--i:5"><summary><span class="faq__n">06</span><span class="faq__t">How does X Layer grade a circuit?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>The processor's eval() runs your circuit on every input and returns the outputs, so a pass cannot be faked. Memory is checked beat by beat with step(). Anyone can repeat the check on the Verify page.</p></div></details>
+      <details class="faq__q fade" style="--i:6"><summary><span class="faq__n">07</span><span class="faq__t">Which wallet do I need?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>Only for a tape-out: any wallet that connects to X Layer, such as OKX Wallet. Learning needs none.</p></div></details>
+      <details class="faq__q fade" style="--i:7"><summary><span class="faq__n">08</span><span class="faq__t">Can I use it with a class?</span><i class="faq__x" aria-hidden="true"></i></summary><div class="faq__a"><p>Yes. The Teach page makes an assignment link for the levels you pick and marks the answer links your students send back, all in the browser.</p></div></details>
+    </div>
   </section>
 
 <div class="marquee marquee--dark" aria-hidden="true"><div class="marquee__track" data-dir="right"><span>Wire</span><span>Pass</span><span>Tape out</span><span>Prove</span><span>Wire</span><span>Pass</span><span>Tape out</span><span>Prove</span><span>Wire</span><span>Pass</span><span>Tape out</span><span>Prove</span><span>Wire</span><span>Pass</span><span>Tape out</span><span>Prove</span></div></div>
