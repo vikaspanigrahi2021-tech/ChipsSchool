@@ -56,7 +56,7 @@ const isDemo=()=>cur.id==='xor'&&save.demoXor;
   while(i<h.length){const lim=2+lv.ins.length+g.length;if(h[i]===0&&i+7<=h.length){const a=r3(i+1),c=r3(i+4);if(a>=lim||c>=lim)return;g.push({op:'NAND',a,b:c});i+=7}else if(h[i]===1&&i+4<=h.length){g.push({op:'LATCH',a:r3(i+1)});i+=4}else return}
   const all=2+lv.ins.length+g.length;if(!g.length||g.length>64||g.some(x=>x.a>=all))return;
   const mine=save.c[lv.id];save.bak=save.bak||{};if(!save.bak[lv.id]&&mine&&mine.length&&JSON.stringify(mine)!==JSON.stringify(g))save.bak[lv.id]=mine
-  save.c[lv.id]=g;save.cur=lv.id;window.__shared=lv;
+  save.c[lv.id]=g;save.cur=lv.id;window.__shared=lv;if(lv.id==='xor')delete save.demoXor;
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 let cur=L.find(l=>l.id===save.cur)||L[0],gates=[],selRow=1,lastGates=0,wasOk=null;
 const nIn=()=>cur.ins.length;
@@ -234,7 +234,7 @@ svg.addEventListener('pointerdown',e=>{if(e.button>0)return;const t=e.target,p=s
   else if(gate){const j=+gate.dataset.j,gp=P[base()+j];drag={k:'move',j,dx:p.x-gp.x,dy:p.y-gp.y,x0:p.x,y0:p.y,snapped:false}}
   else if(wire){sel={t:'w',j:+wire.dataset.j,q:wire.dataset.q};draw(grade());say(`Wire into g${sel.j+1} selected. Press Delete to remove it, or drag a new one onto that input.`);return}
   else{if(sel){sel=null;draw(grade())}return}
-  svg.setPointerCapture(e.pointerId);e.preventDefault()});
+  svg.setPointerCapture(e.pointerId);e.preventDefault();svg.closest('.lab').focus({preventScroll:true})});
 svg.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(e),moved=Math.hypot(p.x-drag.x0,p.y-drag.y0)>4;if(moved)drag.moved=true;
   if(drag.k==='move'&&drag.moved){if(!drag.snapped){snap();drag.snapped=true}const g=gates[drag.j];g.x=Math.max(.04,Math.min(.92,(p.x-drag.dx)/geom.W));g.y=Math.max(.05,Math.min(.95,(p.y-drag.dy)/geom.H));draw(grade());return}
   if(drag.moved&&drag.k!=='move'){const a=drag.k==='wire'?srcPt(drag.from,P):drag.k==='wireBack'?inPt(drag.j,drag.q,P):outPin(drag.o,geom.W,geom.H);const tw=$('tmpw');

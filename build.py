@@ -445,7 +445,7 @@ def page_privacy():
   </section>
   <section class="sec" data-chapter="What we keep" aria-label="What we keep">
     <div class="prose fade">
-      <h3>Your lab progress</h3><p>The circuits you build, the levels and challenges you pass, their dates, and the name you type on the Progress page are saved in your own browser (localStorage). They never leave your device unless you tape a circuit out or share a link. Clear my progress, on the Progress page, deletes them.</p>
+      <h3>Your lab progress</h3><p>The circuits you build, the levels and challenges you pass, their dates, and the name you type on the Progress page are saved in your own browser (localStorage). They never leave your device unless you tape a circuit out or share a link. Clear my progress, on the Progress page, deletes them. The Sandbox keeps its own last circuit, which Clear in the Sandbox removes.</p>
       <h3>Links you share</h3><p>A circuit link carries the circuit. A certificate link carries the name, date and gate counts written on it, so anyone you send it to can read them. ChipSchool keeps no copy.</p>
       <h3>Checks on X Layer</h3><p>The Verify page sends the processor address and circuit ID you type to a public X Layer node, to ask for the circuit's outputs. Nothing else is sent.</p>
       <h3>Tape-out</h3><p>A tape-out is a transaction from your own wallet. Like every transaction on X Layer, it is public.</p>

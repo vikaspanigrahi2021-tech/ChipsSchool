@@ -250,7 +250,7 @@ function start() {
     view.zoom = THREE.MathUtils.clamp(view.zoom * (z.dataset.z === 'in' ? .78 : 1.28), .3, 1.6); frameCam(false); kick(); });
   // ctrl/⌘ + wheel zooms (a plain wheel still scrolls the page); two fingers pinch
   stage.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); view.zoom = THREE.MathUtils.clamp(view.zoom * Math.exp(e.deltaY * .002), .3, 1.6); frameCam(false); kick(); }, { passive: false });
-  const touches = new Map(); let pinch0 = 0, zoom0 = 1;
+  let pinch0 = 0, zoom0 = 1;
   stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = view.zoom; } });
   stage.addEventListener('pointermove', e => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
     if (touches.size === 2 && pinch0) { const [a, b] = [...touches.values()]; view.zoom = THREE.MathUtils.clamp(zoom0 * pinch0 / Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), .3, 1.6); frameCam(false); kick(); } });
@@ -265,12 +265,13 @@ function start() {
       if (i === focused) { const cw = call.offsetWidth; call.style.transform = `translate3d(${Math.min(w - cw - 12, x + 22)}px,${Math.max(12, y - 30)}px,0)`; } });
   }
 
-  // ---- camera framing, drag to turn ----
+  // ---- camera framing, drag to turn (touches counts fingers, so a pinch never turns the chip) ----
+  const touches = new Map();
   const view = { yaw: -.6, pitch: .55, tYaw: -.6, tPitch: .55, v: 0, dist: 30, tDist: 30, zoom: 1 };
   function frameCam(snap) { if (!cur) return; const fit = cur.r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.3 : 1.6);
     view.tDist = fit * view.zoom; if (focused < 0 && snap) view.tPitch = cur.under ? .22 : cur.tilt; if (snap) { view.dist = fit * 1.25; } }
   let drag = null;
-  stage.addEventListener('pointerdown', e => { if (reduced || e.target.closest('.chips__ui button, .chips__call')) return; drag = { x: e.clientX, y: e.clientY, yaw: view.tYaw, pitch: view.tPitch }; stage.setPointerCapture(e.pointerId); stage.classList.add('is-drag'); });
+  stage.addEventListener('pointerdown', e => { if (reduced || e.target.closest('.chips__ui button, .chips__call') || touches.size > 1) { drag = null; return; } drag = { x: e.clientX, y: e.clientY, yaw: view.tYaw, pitch: view.tPitch }; stage.setPointerCapture(e.pointerId); stage.classList.add('is-drag'); });
   stage.addEventListener('pointermove', e => { if (!drag) return; view.tYaw = drag.yaw + (e.clientX - drag.x) * .008; view.tPitch = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * .004, .08, 1.2); idle = 0; kick(); });
   const end = () => { drag = null; stage.classList.remove('is-drag'); };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);

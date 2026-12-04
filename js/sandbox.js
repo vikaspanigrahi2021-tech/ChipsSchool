@@ -19,6 +19,7 @@ function load() {
   try { const q = new URLSearchParams(location.search).get('s'); if (q) { s = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); history.replaceState(null, '', location.pathname); } } catch (e) { s = null; }
   if (!s) try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   if (valid(s)) S = s; else starter();
+  S.next = Math.max(S.next | 0, 0, ...S.gates.map(g => g.id)) + (S.gates.some(g => g.id >= (S.next | 0)) ? 1 : 0);
 }
 function valid(s) {
   if (!s || !Array.isArray(s.gates) || !Array.isArray(s.out) || !(s.nIn >= 1 && s.nIn <= 4) || !(s.nOut >= 1 && s.nOut <= 3) || s.gates.length > 60) return false;
@@ -171,7 +172,7 @@ svg.addEventListener('pointerdown', e => { if (e.button > 0) return; const t = e
   else if (gate) { const id = +gate.dataset.id, gp = P['g' + id]; drag = { k: 'move', id, dx: p.x - gp.x, dy: p.y - gp.y, x0: p.x, y0: p.y }; }
   else if (wire) { sel = { w: 1, id: +wire.dataset.id, q: wire.dataset.q }; draw(); say('Wire selected. Press Delete to remove it.'); return; }
   else { if (sel) { sel = null; draw(); } return; }
-  svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.setPointerCapture(e.pointerId); e.preventDefault(); root.focus({ preventScroll: true }); });
 svg.addEventListener('pointermove', e => { if (!drag) return; const p = pt(e); if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 4) drag.moved = true; if (!drag.moved) return;
   if (drag.k === 'move') { if (!drag.snapped) { snap(); drag.snapped = true; } const g = gById(drag.id); g.x = Math.max(.08, Math.min(.88, (p.x - drag.dx) / geom.W)); g.y = Math.max(.06, Math.min(.94, (p.y - drag.dy) / geom.H)); draw(); return; }
   const tmp = $('sbxTmp'); if (!tmp) return;

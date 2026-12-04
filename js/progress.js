@@ -12,7 +12,7 @@ const done = S.done || {}, ch = S.ch || {}, log = (S.log || []).filter(e => e &&
 const name = () => { try { return localStorage.getItem('chipschool-name') || ''; } catch (e) { return ''; } };
 
 // days are counted in the student's own time zone
-const dayOf = t => { const d = new Date(t); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+const dayOf = t => Math.floor(t / 86400000);   // UTC days: the daily level is the same everywhere at once
 const today = dayOf(Date.now());
 const dailyFor = day => LV[((day % LV.length) + LV.length) % LV.length];
 
@@ -96,8 +96,8 @@ renderCert();
 
 // clear everything, after a clear warning
 $('pgClear').addEventListener('click', () => {
-  if (!confirm('Clear all your ChipSchool progress in this browser? Your circuits, passes, challenges and history will be deleted. This cannot be undone.')) return;
-  try { localStorage.removeItem('chipschool2'); localStorage.removeItem('chipschool-tour'); } catch (e) {}
+  if (!confirm('Clear all your ChipSchool progress in this browser? Your circuits, passes, challenges, history and saved name will be deleted. This cannot be undone.')) return;
+  try { ['chipschool2', 'chipschool-tour', 'chipschool-name'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   location.reload();
 });
 }
