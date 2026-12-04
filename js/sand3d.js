@@ -19,32 +19,38 @@ function start() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 11);
 
-  // ---- sample the gate: D-shaped body, bubble, three wires, a falling stream ----
+  // ---- sample a chip: a square QFP package (8 gull-wing leads a side), the die window and pin-1 dot on its face,
+  // a falling stream of sand from its lower edge ----
   const N = small ? 24000 : 64000;
   const rest = new Float32Array(N * 3), nor = new Float32Array(N * 3), rnd = new Float32Array(N * 4), kind = new Float32Array(N);
-  const R = 1.25, X0 = -1.7, D = .5, SHIFT = -.3;
-  const inside = (x, y) => (x >= X0 && x <= 0 && Math.abs(y) <= R) || (x > 0 && x * x + y * y <= R * R);
-  const per = [1.7, Math.PI * R, 1.7, 2 * R]; const perT = per.reduce((a, b) => a + b);
-  const edge = () => { let u = Math.random() * perT;
-    if ((u -= per[0]) < 0) return [X0 + (u + per[0]), -R, 0, -1];
-    if ((u -= per[1]) < 0) { const a = -Math.PI / 2 + (u + per[1]) / R; return [Math.cos(a) * R, Math.sin(a) * R, Math.cos(a), Math.sin(a)]; }
-    if ((u -= per[2]) < 0) return [-(u + per[2]), R, 0, 1];
-    return [X0, -R + u, -1, 0]; };
+  const H = 1.3, D = .3, SHIFT = 0, PINS = 8, PL = .55;
   const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * .02;
+  // a point on side s (0 right, 1 top, 2 left, 3 bottom) at offset a along it and distance d out from the centre
+  const side = (s, a, d) => [[d, a], [-a, d], [-d, -a], [a, -d]][s];
+  const out = s => [[1, 0], [0, 1], [-1, 0], [0, -1]][s];
   const ry = -.32, cy = Math.cos(ry), sy = Math.sin(ry);
   for (let i = 0; i < N; i++) {
     const t = Math.random(); let x, y, z, nx = 0, ny = 0, nz = 0, k = 0;
-    if (t < .4) { const [ex, ey, enx, eny] = edge(); const zz = (Math.random() * 2 - 1) * D; const bev = Math.max(0, Math.abs(zz) - D + .12) / .12; x = ex - enx * bev * .1; y = ey - eny * bev * .1; z = zz; nx = enx; ny = eny; nz = Math.sign(zz) * bev; }
-    else if (t < .74) { do { x = X0 + Math.random() * (1.7 + R); y = (Math.random() * 2 - 1) * R; } while (!inside(x, y)); z = Math.random() < .5 ? -D : D; nz = Math.sign(z); }
-    else if (t < .8) { do { x = X0 + Math.random() * (1.7 + R); y = (Math.random() * 2 - 1) * R; } while (!inside(x, y)); z = (Math.random() * 2 - 1) * D; nx = Math.random() - .5; ny = Math.random() - .5; nz = Math.random() - .5; }
-    else if (t < .87) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2; const cx = R + .27, rr = .2, tube = .075;
-      x = cx + (rr + tube * Math.cos(b)) * Math.cos(a); y = (rr + tube * Math.cos(b)) * Math.sin(a); z = tube * Math.sin(b); nx = Math.cos(b) * Math.cos(a); ny = Math.cos(b) * Math.sin(a); nz = Math.sin(b); }
-    else if (t < .975) { const w = Math.random(); const a = Math.random() * Math.PI * 2, rr = .055;
-      if (w < .33) { x = -3.5 + Math.random() * 1.8; y = .62; } else if (w < .66) { x = -3.5 + Math.random() * 1.8; y = -.62; } else { x = R + .55 + Math.random() * 1.9; y = 0; }
-      y += Math.cos(a) * rr; z = Math.sin(a) * rr; ny = Math.cos(a); nz = Math.sin(a); }
-    else { x = -1.2 + Math.random() * 2.2; y = -R; z = (Math.random() * 2 - 1) * D * .8; k = 2; ny = -1; }
-    // the gate stands three-quarters on to the viewer, like a statue on a plinth
-    const X = x + g() + SHIFT, Y = y + g(), Z = z + g();
+    if (t < .3) { // side walls, softly bevelled into the faces
+      const s = Math.random() * 4 | 0, a = (Math.random() * 2 - 1) * H, zz = (Math.random() * 2 - 1) * D;
+      const bev = Math.max(0, Math.abs(zz) - D + .1) / .1, [ox, oy] = out(s);
+      [x, y] = side(s, a, H - bev * .08); z = zz; nx = ox; ny = oy; nz = Math.sign(zz) * bev; }
+    else if (t < .58) { x = (Math.random() * 2 - 1) * (H - .06); y = (Math.random() * 2 - 1) * (H - .06); z = Math.random() < .72 ? D : -D; nz = Math.sign(z); }
+    else if (t < .68) { // the die window: a raised square ring and a fine grid inside it
+      const w = .62, r = Math.random();
+      if (r < .6) { const s = Math.random() * 4 | 0, a = (Math.random() * 2 - 1) * w; [x, y] = side(s, a, w + (Math.random() - .5) * .06); }
+      else if (r < .85) { const a = (Math.random() * 2 - 1) * w, c = (Math.round((Math.random() * 2 - 1) * 3) / 3) * w * .8; [x, y] = Math.random() < .5 ? [a * .8, c] : [c, a * .8]; }
+      else { const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * .11; x = -H + .3 + Math.cos(a) * rr; y = H - .3 + Math.sin(a) * rr; }
+      z = D + .035; nz = 1; nx = (Math.random() - .5) * .3; ny = (Math.random() - .5) * .3; }
+    else if (t < .73) { x = (Math.random() * 2 - 1) * H; y = (Math.random() * 2 - 1) * H; z = (Math.random() * 2 - 1) * D; nx = Math.random() - .5; ny = Math.random() - .5; nz = Math.random() - .5; }
+    else if (t < .975) { // leads: out flat from mid-height, bend down, foot flat
+      const s = Math.random() * 4 | 0, p = Math.random() * PINS | 0, a = -H + .22 + p * (2 * H - .44) / (PINS - 1) + (Math.random() - .5) * .1;
+      const u = Math.random(), [ox, oy] = out(s); let d, zz;
+      if (u < .35) { d = H + u / .35 * PL * .4; zz = 0; } else if (u < .6) { const v = (u - .35) / .25; d = H + PL * (.4 + v * .2); zz = -v * (D + .12); } else { d = H + PL * (.6 + (u - .6) / .4 * .4); zz = -D - .12; }
+      zz += (Math.random() - .5) * .04; [x, y] = side(s, a, d); z = zz; nx = ox * .3; ny = oy * .3; nz = 1; }
+    else { x = -1.1 + Math.random() * 2.2; y = -H - PL - .05; z = (Math.random() * 2 - 1) * D * .8; k = 2; ny = -1; }
+    // the chip stands three-quarters on to the viewer, like a statue on a plinth
+    const SC = 1.18, X = (x + SHIFT) * SC + g(), Y = (y + .1) * SC + g(), Z = z * SC + g();
     rest.set([X * cy + Z * sy, Y, -X * sy + Z * cy], i * 3);
     const l = Math.hypot(nx, ny, nz) || 1; nor.set([(nx * cy + nz * sy) / l, ny / l, (-nx * sy + nz * cy) / l], i * 3);
     rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4); kind[i] = k;
