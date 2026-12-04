@@ -779,7 +779,7 @@ def page_stack():
     </div>
   </section>
   <section class="sec" id="who" data-chapter="Who runs what" aria-labelledby="who-h">
-    <div class="sec-head">{disp("Who runs", "what", tag="h2", id_="who-h", italic_last=True)}<div class="fade"><h3 class="caps">Free until you tape out.</h3><p class="small">Learning costs nothing. Only the calls that write to X Layer cost anything: BEM for the transistors, OKB for the tape-out fee, both from your own wallet.</p></div></div>
+    <div class="sec-head">{disp("Who runs", "what", tag="h2", id_="who-h", italic_last=True)}<div class="fade"><h3 class="caps">Free until you tape out.</h3><p class="small">Learning costs nothing. Only the calls that write to X Layer cost anything: BEM for the transistors, OKB for the tape-out fee, both from your own wallet. Read from the chain on 4 Dec 2026: one mint is 0.01 BEM (transistors on new processors are free beyond that), one tape-out is 0.0013 OKB, and gas is well under 0.0001 OKB a call.</p></div></div>
     <table class="where fade"><thead><tr><th>Step</th><th>Where it runs</th><th>Cost</th></tr></thead><tbody>{tr}</tbody></table>
   </section>
   <section class="cta-sec cta-sec--dark" data-dark data-chapter="Next" aria-labelledby="cta-h">
