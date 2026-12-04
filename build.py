@@ -1018,6 +1018,55 @@ def sitemap():
 
 BUILDS = [(n, with_canonical(n, f) if n.endswith(".html") else f) for n, f in BUILDS] + [("robots.txt", robots), ("sitemap.xml", sitemap)]
 
+# ---- vercel.json: clean URLs, cache rules and the security headers. The CSP allows only this site's own files,
+# the X Layer RPC for eth_call, and the exact inline scripts the pages carry (by SHA-256), so injected script cannot run.
+import base64, hashlib, json, re
+
+def inline_hashes():
+    hs = set()
+    for n, f in BUILDS:
+        if n.endswith(".html"):
+            for body in re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", f(), re.S):
+                hs.add("'sha256-" + base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode() + "'")
+    return sorted(hs)
+
+def vercel():
+    csp = "; ".join([
+        "default-src 'self'",
+        "script-src 'self' " + " ".join(inline_hashes()),
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self'",
+        "connect-src 'self' https://rpc.xlayer.tech",
+        "worker-src 'self'",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+        "upgrade-insecure-requests",
+    ])
+    sec = [
+        {"key": "Content-Security-Policy", "value": csp},
+        {"key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains"},
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+        {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"},
+        {"key": "Cross-Origin-Opener-Policy", "value": "same-origin"},
+        {"key": "Cross-Origin-Resource-Policy", "value": "same-origin"},
+    ]
+    long = [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]
+    conf = {"cleanUrls": True, "trailingSlash": False, "headers": [
+        {"source": "/(.*)", "headers": sec},
+        {"source": "/fonts/(.*)", "headers": long},
+        {"source": "/vendor/(.*)", "headers": long},
+        {"source": "/sw.js", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
+    ]}
+    return json.dumps(conf, indent=2) + NL
+
+BUILDS = BUILDS + [("vercel.json", vercel)]
+
 if __name__ == "__main__":
     for name, fn in BUILDS:
         (ROOT / name).write_text(fn(), encoding="utf-8", newline="\n")
