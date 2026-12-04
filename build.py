@@ -9,6 +9,8 @@ CPU_ADDR = ""
 
 PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("progress.html", "Progress"), ("gates.html", "Gates"), ("sandbox.html", "Sandbox"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
+SITE = "https://chipschool-tawny.vercel.app"   # the live address, for share previews (crawlers need a full URL)
+
 def head(title, desc, extra=""):
     return f'''<!doctype html>
 <html lang="en" class="no-js">
@@ -20,12 +22,15 @@ def head(title, desc, extra=""):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="share.jpg">
+<meta property="og:image" content="{SITE}/share.jpg">
+<meta property="og:site_name" content="ChipSchool">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#cfcecb">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/BodoniModa.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.replace('no-js','js')</script>
@@ -207,7 +212,7 @@ def page_home():
   <section class="sec" id="curriculum" data-chapter="Levels" aria-labelledby="levels-h">
     <div class="sec-head">
       {disp("Eight", "levels", tag="h2", id_="levels-h", italic_last=True)}
-      <div class="fade"><h3 class="caps">From one gate to an adder.</h3><p class="small">Each level adds one idea and has one hint. The number on the right is the fewest gates that pass it.</p></div>
+      <div class="fade"><h3 class="caps">From one gate to an adder.</h3><p class="small">Each level adds one idea, with hints in three steps: an idea, a start, then the answer. The number on the right is the fewest gates that pass it.</p></div>
     </div>
     {toc()}
   </section>
@@ -956,7 +961,32 @@ def page_teach():
 '''
     return head("Teach with ChipSchool", "Eight lessons, one ChipSchool level each, plus assignment links and one-click marking for a whole class.") + rail("Teach") + sheet("teach.html") + body + foot() + end('<script src="js/teach.js"></script>\n')
 
-BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("sandbox.html", page_sandbox), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("progress.html", page_progress), ("certificate.html", page_certificate), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404)]
+def manifest():
+    import json
+    return json.dumps({"name": "ChipSchool: chip design on X Layer", "short_name": "ChipSchool", "description": "Learn chip design from one NAND gate, then tape it out on X Layer.",
+        "start_url": "index.html", "scope": "./", "display": "standalone", "background_color": "#0b0b0b", "theme_color": "#0b0b0b",
+        "icons": [{"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+                  {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}, indent=1) + "\n"
+
+def service_worker():
+    """Offline support. The cache name is a hash of every file it serves, so each deploy replaces the old cache."""
+    import hashlib
+    pages = [n for n, _ in BUILDS if n.endswith(".html")]
+    assets = ["css/site.css", "favicon.svg", "manifest.webmanifest", "vendor/anime.min.js", "vendor/three.module.js", "vendor/three.core.js"]
+    assets += sorted("js/" + p.name for p in (ROOT / "js").glob("*.js")) + sorted("fonts/" + p.name for p in (ROOT / "fonts").glob("*.woff2"))
+    assets += sorted("img/" + p.name for p in (ROOT / "img").iterdir() if p.suffix in (".jpg", ".png") and not re.search(r"bp-(draw|real)\.jpg$|step-\w+\.jpg$", p.name) or p.name.endswith("-600.jpg"))
+    h = hashlib.sha256()
+    for f in pages + assets:
+        fp = ROOT / f
+        if fp.exists() and f != "manifest.webmanifest": h.update(f.encode() + fp.read_bytes())
+    h.update(manifest().encode())
+    return (ROOT / "parts" / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", h.hexdigest()[:12]).replace("__PAGES__", json_list(pages)).replace("__ASSETS__", json_list(sorted(set(assets))))
+
+def json_list(xs):
+    import json
+    return json.dumps(xs)
+
+BUILDS = [("index.html", page_home), ("levels.html", page_levels), ("how-it-works.html", page_how), ("verify.html", page_verify), ("about.html", page_about), ("gates.html", page_gates), ("chips.html", page_chips), ("sandbox.html", page_sandbox), ("decode.html", page_decode), ("stack.html", page_stack), ("teach.html", page_teach), ("progress.html", page_progress), ("certificate.html", page_certificate), ("privacy.html", page_privacy), ("processor.html", page_processor), ("404.html", page_404), ("manifest.webmanifest", manifest), ("sw.js", service_worker)]
 
 if __name__ == "__main__":
     for name, fn in BUILDS:

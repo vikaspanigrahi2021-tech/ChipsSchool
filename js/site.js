@@ -76,3 +76,8 @@ document.querySelectorAll('[data-open-level]').forEach(a => a.addEventListener('
   try { const s = JSON.parse(localStorage.getItem('chipschool2') || '{}'); s.cur = a.dataset.openLevel; localStorage.setItem('chipschool2', JSON.stringify(s)); } catch (e) {}
 }));
 }
+
+// offline support: the course keeps working without a network once it has loaded (sw.js, built by build.py)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

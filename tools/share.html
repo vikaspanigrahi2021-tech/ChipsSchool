@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Offline renderer for share.jpg (1200 x 630) and the app icons (?icon=192 / ?icon=512). Not deployed.
+     Render with headless Chrome: see tools/render_share.sh -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("../fonts/BodoniModa.woff2") format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "Bodoni Moda"; src: url("../fonts/BodoniModa-Italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "Montserrat"; src: url("../fonts/Montserrat.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 100 800; }
+html, body { margin: 0; background: #0b0b0b; }
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; display: grid; grid-template-columns: 470px 1fr; }
+.l { background: #cfcecb; color: #0b0b0b; padding: 54px 50px; display: flex; flex-direction: column; justify-content: space-between; }
+.k { font: 500 13px/1 "Montserrat"; letter-spacing: .22em; text-transform: uppercase; }
+.k b { color: #e3241b; font-weight: 500; }
+h1 { margin: 0; font: 400 108px/.9 "Bodoni Moda"; letter-spacing: -.02em; }
+h1 i { display: block; padding-left: .45em; font-style: italic; }
+p { margin: 0; font: 500 19px/1.5 "Montserrat"; max-width: 25ch; }
+.m { font: 500 13px/1.6 "JetBrains Mono"; color: #4f4e4b; max-width: none; white-space: nowrap; }
+.r { position: relative; background: #0b0b0b url("../img/chip-poster.jpg") 50% 52% / 150% auto no-repeat; }
+.r::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 70% at 55% 52%, transparent 40%, #0b0b0b 100%); }
+.tag { position: absolute; right: 34px; bottom: 30px; z-index: 1; font: 500 13px/1 "JetBrains Mono"; color: rgba(240,239,237,.7); letter-spacing: .06em; }
+.icon { width: var(--s); height: var(--s); background: #0b0b0b; display: grid; place-items: center; }
+</style></head>
+<body>
+<script>
+const q = new URLSearchParams(location.search), icon = q.get('icon');
+if (icon) {
+  // the favicon's mark (a D-shaped gate and an output bubble) on ink, sized for a home screen, with safe padding
+  const s = +icon;
+  document.body.innerHTML = `<div class="icon" style="--s:${s}px"><svg width="${s * .62}" height="${s * .62}" viewBox="0 0 32 32"><path d="M7 9h8a7 7 0 0 1 0 14H7z" fill="none" stroke="#f0efed" stroke-width="2"/><circle cx="24.5" cy="16" r="2.2" fill="none" stroke="#e3241b" stroke-width="2"/></svg></div>`;
+} else {
+  document.body.innerHTML = `<div class="card">
+    <div class="l"><span class="k">X Layer <b>·</b> TapeOut</span>
+      <div><h1>Chip<i>School</i></h1></div>
+      <div><p>Learn chip design from one NAND gate. Tape it out on X Layer.</p><p class="m" style="margin-top:14px">8 levels · graded on chain by eval()</p></div></div>
+    <div class="r"><span class="tag">CS7400N · QUAD 2-INPUT NAND</span></div></div>`;
+}
+</script>
+</body></html>

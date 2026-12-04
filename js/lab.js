@@ -83,7 +83,7 @@ function explain(res){if(!res.rows.length||res.ok)return'';const b=base(),nOut=c
   cur.ins.forEach((n,i)=>{if(!reads.has(2+i))notes.push(`${n} is never read, but ${cur.outs.length>1?'the outputs depend':cur.outs[0]+' depends'} on it.`)});
   gates.forEach((x,q)=>{if(q<first&&!reads.has(b+q))notes.push(`g${q+1}'s output goes nowhere, so it cannot change the result.`)});
   gates.forEach((x,q)=>{if(x.op==='NAND'&&(x.a===0||x.b===0))notes.push(`g${q+1} reads the constant 0, so it always gives 1.`)});
-  return`<p>${line}</p>${notes.slice(0,3).map(n=>`<p class="lab-why__n">${n}</p>`).join('')}<p class="lab-why__h">Stuck? <button type="button" data-hint>Show the hint</button></p>`}
+  return`<p>${line}</p>${notes.slice(0,3).map(n=>`<p class="lab-why__n">${n}</p>`).join('')}<p class="lab-why__h">Stuck? <button type="button" data-hint>Get a hint</button></p>`}
 function encode(){const b=[];const w=v=>b.push(v>>16&255,v>>8&255,v&255);for(const g of gates){if(g.op==='NAND'){b.push(0);w(g.a);w(g.b)}else{b.push(1);w(g.a)}}return b}
 const hx=b=>b.map(x=>x.toString(16).padStart(2,'0')).join('');
 function renderAsg(){const bar=$('asgBar'),a=save.asg;if(!bar)return;bar.hidden=!a;if(!a)return;
@@ -202,7 +202,19 @@ function render(){const res=grade();renderGates();
   save.c[cur.id]=gates;save.cur=cur.id;persist();renderLevels();draw(res);
   if(gates.length>lastGates)popNew();lastGates=gates.length;if(res.ok&&wasOk===false){celebrate();if(!isDemo()){logEv('pass',{g:gates.length});persist()}}wasOk=res.ok;
   if(isDemo()&&res.ok)$('verdict').textContent='This is a worked example. Change it, or clear it and build your own, to count it.'}
-function setLevel(l){sel=null;drag=null;cur=l;gates=(save.c[l.id]||[]).map(g=>({...g}));lastGates=gates.length;wasOk=null;selRow=0;render()}
+// hints come in three steps: an idea, a start, then the full answer, so a student can stop as soon as it clicks
+const STEPS={not:['A NAND gives 0 only when both of its inputs are 1.','What does a NAND do when both of its inputs are the same signal?'],
+ and:['NAND is AND with a NOT on the end.','You built NOT in level 1: one NAND with both inputs tied together. Put one after NAND(A,B).'],
+ or:['De Morgan: A OR B is the same as NOT(NOT A AND NOT B).','Invert A and invert B first, each with one NAND. Then one NAND joins them.'],
+ xor:['Start with g1 = NAND(A,B). It is 0 only when both inputs are 1.','Next, NAND A with g1, and NAND B with g1. One last NAND joins those two.'],
+ half:['Sum is XOR (level 4). Carry is AND (level 2).','The first gate of XOR is NAND(A,B). Invert it with one more NAND for Carry, and make that the last gate.'],
+ mux:['Use two paths: one lets A through when S is 0, the other lets B through when S is 1.','You need NOT S first: g1 = NAND(S,S). Then g2 = NAND(A,g1) and g3 = NAND(B,S).'],
+ full:['A full adder is two half adders: add A and B, then add Cin to the result.','XOR(A,B) takes four NANDs. Keep its first gate, NAND(A,B): Cout needs it at the end.'],
+ mem:['A LATCH remembers its input for one beat.','You do not need any NAND for this one.']};
+let hintAt=0;
+function hintBtn(){const b=$('hint');b.textContent=hintAt===0?'Show hint':hintAt<3?`Next hint (${hintAt + 1} of 3)`:'Hint shown';b.disabled=hintAt>=3}
+function nextHint(){if(hintAt>=3)return;hintAt++;const s=[...(STEPS[cur.id]||[]),cur.hint];say(`Hint ${hintAt} of 3: `+s[hintAt-1]);hintBtn()}
+function setLevel(l){hintAt=0;hintBtn();sel=null;drag=null;cur=l;gates=(save.c[l.id]||[]).map(g=>({...g}));lastGates=gates.length;wasOk=null;selRow=0;render()}
 $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLevel(L.find(l=>l.id===b.dataset.l))};
 $('asgBar').onclick=e=>{if(e.target.closest('[data-asg-hide]')){delete save.asg;persist();renderLevels();const f=$('levels').querySelector('[aria-current=true]');if(f)f.focus();return}const b=e.target.closest('[data-l]');if(b)setLevel(L.find(l=>l.id===b.dataset.l))};
 $('gates').onchange=e=>{const t=e.target,j=+t.dataset.j,k=t.dataset.k;snap();if(k==='op'){gates[j].op=t.value;if(t.value==='NAND')gates[j].b=gates[j].b??2;else delete gates[j].b}else gates[j][k]=+t.value;render()};
@@ -211,7 +223,7 @@ $('gates').onclick=e=>{const d=e.target.dataset.del;if(d!=null)removeGate(+d)};
 $('addNand').onclick=()=>addGate('NAND');
 $('addLatch').onclick=()=>addGate('LATCH');
 $('reset').onclick=()=>{if(!gates.length)return;snap();gates=[];sel=null;render();say('Cleared. Undo brings it back.')};
-$('hint').onclick=()=>{$('rule').textContent='Hint: '+cur.hint};
+$('hint').onclick=nextHint;
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?c='+cur.id+'.'+hx(encode())+'#lab';
   try{await navigator.clipboard.writeText(u);$('rule').textContent='Link copied. Anyone who opens it gets this circuit in the '+cur.name+' level.'}
   catch(e){$('rule').textContent='Copy this link: '+u}};
@@ -272,7 +284,7 @@ document.querySelector('.lab').addEventListener('keydown',e=>{if(e.target.closes
   else if((k==='delete'||k==='backspace')&&sel){e.preventDefault();if(sel.t==='g')removeGate(sel.j);else{snap();gates[sel.j][sel.q]=0;sel=null;render();say('Wire removed: that input now reads the constant 0.')}}
   else if(k==='escape'&&sel){sel=null;draw(grade())}});
 $('undo').onclick=undo;$('redo').onclick=redo;
-$('why').addEventListener('click',e=>{if(e.target.closest('[data-hint]'))say('Hint: '+cur.hint)});
+$('why').addEventListener('click',e=>{if(e.target.closest('[data-hint]'))nextHint()});
 
 
 }
