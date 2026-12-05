@@ -1267,3 +1267,12 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
 .sheet .sheet__cta::before { content: none; }
 .sheet .sheet__cta:hover { padding-left: 22px; color: var(--bone); }
 .sheet__foot span { white-space: nowrap; }
+
+/* ---- menu type (Dec 2026, owner: the thin serif did not feel good on phones): titles in Montserrat SemiBold,
+   tight and modern; the current page and hover switch to Bodoni italic in red as the one editorial accent ---- */
+.sheet .sheet__t { font-family: var(--sans); font-weight: 600; font-style: normal; letter-spacing: -.035em; font-size: .86em; line-height: 1.05; transition: color .3s, letter-spacing .4s var(--ease); }
+.sheet a:hover .sheet__t { color: var(--red); }
+.sheet a[aria-current=page] .sheet__t { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: -.01em; font-size: 1em; }
+.sheet__k b { color: var(--red); font-weight: 500; }
+@media (max-width: 999px) { .sheet { align-content: center; } .sheet a { font-size: clamp(24px, min(7.4vw, 4.3svh), 44px); } }
+.sheet .sheet__cta { white-space: nowrap; } @media (max-width: 389px) { .sheet__foot span { display: none; } .sheet__foot { justify-content: flex-end; } }
