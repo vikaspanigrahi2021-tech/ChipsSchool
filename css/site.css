@@ -1232,3 +1232,13 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
 .win__share { flex: 1; justify-content: center; }
 .win__x { width: 48px; height: 48px; border: 1px solid var(--line-n); background: none; color: var(--bone); font-size: 22px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .win { transition: none; } }
+
+/* ---- menu sheet (Dec 2026): all twelve pages fit the screen on any phone or desktop, no scrolling ----
+   size follows the screen height as well as its width; two columns on wide screens */
+.sheet { overflow-y: auto; overscroll-behavior: contain; align-content: center; }
+.sheet a { gap: 18px; padding: clamp(5px, 1.1svh, 14px) 0; font-size: clamp(22px, min(7.4vw, 4.4svh), 46px); line-height: 1.08; }
+.sheet a::before { min-width: 2.2ch; font-size: 12px; }
+@media (min-width: 1000px) {
+  .sheet ol { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(6, auto); column-gap: 6vw; max-width: 1200px; }
+  .sheet a { padding: clamp(8px, 1.6svh, 18px) 0; font-size: clamp(30px, min(4vw, 7.2svh), 76px); }
+}
