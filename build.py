@@ -50,9 +50,14 @@ def rail(first):
 </header>
 '''
 
+SHEET_NOTE = {"index.html": "Start here", "levels.html": "8 lessons", "progress.html": "XP, certificate", "gates.html": "NAND, LATCH 3D",
+              "sandbox.html": "Draw any circuit", "chips.html": "Packages in 3D", "stack.html": "Lab to X Layer", "how-it-works.html": "Tape-out steps",
+              "decode.html": "Read a netlist", "verify.html": "Check on chain", "teach.html": "For classrooms", "about.html": "Why and roadmap"}
+
 def sheet(cur):
-    items = "".join(f'<li><a href="{f}"{" aria-current=\"page\"" if f == cur else ""}>{n}</a></li>' for f, n in PAGES)
-    return f'<nav class="sheet" id="sheet" aria-label="Pages"><ol>{items}</ol></nav>\n'
+    items = "".join(f'<li><a href="{f}"{" aria-current=\"page\"" if f == cur else ""}><span class="sheet__t">{n}</span><small class="sheet__n">{SHEET_NOTE.get(f, "")}</small></a></li>' for f, n in PAGES)
+    return (f'<nav class="sheet" id="sheet" aria-label="Pages"><p class="sheet__k">Menu · {len(PAGES)} pages</p><ol>{items}</ol>'
+            f'<div class="sheet__foot"><span>X Layer · TapeOut</span><a class="btn btn--fill sheet__cta" href="index.html#lab">Open the lab <i class="arr" aria-hidden="true"></i></a></div></nav>\n')
 
 def foot():
     links = "".join(f'<a class="link" href="{f}">{n}</a>' for f, n in PAGES[1:])
