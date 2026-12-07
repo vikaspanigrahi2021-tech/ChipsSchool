@@ -1,9 +1,25 @@
 # ChipSchool
 
+[![ChipSchool: chip design in your browser, taped out on X Layer](share.jpg)](https://chipschool-tawny.vercel.app)
+
 Chip design lessons on X Layer. Students wire logic from NAND and LATCH gates in the browser, pass eight levels from NOT to a 1-bit memory, and tape their circuits out on X Layer with TapeOut, where `eval()` grades them on every input.
 
 Built for **X Layer TapeOut Accelerate** (OKX Build X series), December 2026.
-Live: **https://chipschool-tawny.vercel.app**
+
+| | |
+| --- | --- |
+| **Live site** | https://chipschool-tawny.vercel.app |
+| **ChipSchool processor** (X Layer, chain 196) | `0x97b60bb5dd99ef0463293404d495bc00ffa5ac82` |
+| **On-chain proof** | [Circuit 2, a NOT taped out from the lab, checked by `eval()` on every input](https://chipschool-tawny.vercel.app/verify?cpu=0x97b60bb5dd99ef0463293404d495bc00ffa5ac82&id=2&lvl=not) |
+| **Try it in 10 seconds** | Open the home page, tap A and B on the NAND gate, then scroll to the lab |
+
+## Why it matters
+
+Chip design is usually taught with expensive tools, thick textbooks and closed labs, so most people never try it. ChipSchool starts from one idea, the NAND gate, and takes a learner all the way to a real circuit stored on chain. It needs no install, no account and no server. Learning is free, and a tape-out costs cents.
+
+- **Innovation.** The only way to learn logic design where your homework becomes a real on-chain circuit, and the grade comes from the chain itself (`eval()`), so a pass cannot be faked.
+- **Ecosystem.** Built on TapeOut's factory, transistor and processor contracts, using the TAP-02 netlist format. It is a fully static site that can be hosted on X Layer DeWEB.
+- **Ready to use.** Eight levels, a sandbox, a decoder, a teacher mode and certificates. Works on phone and desktop, works offline, and has a live seven-step tape-out tracker.
 
 ## What it does
 
