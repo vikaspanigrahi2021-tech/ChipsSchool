@@ -1276,3 +1276,22 @@ html.has-cursor :not(input, textarea, select, canvas, [contenteditable="true"], 
 .sheet__k b { color: var(--red); font-weight: 500; }
 @media (max-width: 999px) { .sheet { align-content: center; } .sheet a { font-size: clamp(24px, min(7.4vw, 4.3svh), 44px); } }
 .sheet .sheet__cta { white-space: nowrap; } @media (max-width: 389px) { .sheet__foot span { display: none; } .sheet__foot { justify-content: flex-end; } }
+
+/* ---- tape-out progress (Dec 2026): every step shows waiting / now / done / not needed / stopped ---- */
+.tsteps { list-style: none; margin: 14px 0 6px; padding: 0; border-top: 1px solid var(--l-line, rgba(240,239,237,.18)); }
+.tsteps li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--l-line, rgba(240,239,237,.18)); opacity: .5; transition: opacity .3s; }
+.tsteps li b { font: 500 11px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.tsteps li span { grid-column: 2; font: 400 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+.tsteps li i { grid-row: 1 / span 2; align-self: start; margin-top: 3px; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; }
+.tsteps li.is-on, .tsteps li.is-done, .tsteps li.is-bad, .tsteps li.is-skip { opacity: 1; }
+.tsteps li.is-skip { opacity: .6; }
+.tsteps li.is-on i { border-color: var(--red); border-top-color: transparent; animation: tspin .8s linear infinite; }
+.tsteps li.is-on b { color: var(--red); }
+.tsteps li.is-done i { background: var(--red); border-color: var(--red); }
+.tsteps li.is-done i::after { content: ""; position: absolute; left: 3px; top: 0; width: 3px; height: 6px; border: solid var(--bone); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.tsteps li.is-skip i { border-style: dashed; }
+.tsteps li.is-bad i { border-color: var(--red); background: transparent; }
+.tsteps li.is-bad i::after { content: "×"; position: absolute; inset: -4px 0 0; text-align: center; font: 600 12px/1 var(--sans); color: var(--red); }
+.tsteps li.is-bad span { color: var(--red); }
+@keyframes tspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tsteps li.is-on i { animation: none; border-top-color: var(--red); } }
