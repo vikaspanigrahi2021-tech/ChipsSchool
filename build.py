@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).parent
 
 # The ChipSchool processor on X Layer. Empty until it is created through the factory (see processor.html);
 # then paste its address here and rebuild. It feeds the lab tape-out, how-it-works and verify.
-CPU_ADDR = ""
+CPU_ADDR = "0x97b60bb5dd99ef0463293404d495bc00ffa5ac82"
 
 PAGES = [("index.html", "Home"), ("levels.html", "Levels"), ("progress.html", "Progress"), ("gates.html", "Gates"), ("sandbox.html", "Sandbox"), ("chips.html", "Chips"), ("stack.html", "Stack"), ("how-it-works.html", "How it works"), ("decode.html", "Decoder"), ("verify.html", "Verify"), ("teach.html", "Teach"), ("about.html", "About")]
 
@@ -472,7 +472,7 @@ def page_about():
     <div class="sec-head">{disp("Road", "map", tag="h2", id_="rd-h")}<div class="fade"><h3 class="caps">Built for X Layer TapeOut Accelerate.</h3><p class="small">ChipSchool is an entry in the OKX Build X series, December 2026.</p></div></div>
     <ol class="road fade" style="color:var(--bone)">
       <li><b class="now">Now</b><p>Eight levels in the browser lab, graded on every input, with each circuit written as TAP-02 bytes. Free onchain checks with eval(), shown on {SCAN["passing"]} real circuits already on X Layer.</p></li>
-      <li><b>Next</b><p>The ChipSchool processor on X Layer mainnet. Tape-out from the lab with your wallet is built and switches on as soon as the processor exists.</p></li>
+      <li><b class="now">Now</b><p>The ChipSchool processor is live on X Layer mainnet at <span class="mono" style="word-break:break-all">{CPU_ADDR}</span>. Tape a passed circuit out from the lab with your wallet, and eval() checks it on chain.</p></li>
       <li><b>Next</b><p>The site on DeWEB, and a TapeSend message to your circuit when it passes.</p></li>
       <li><b>Later</b><p>More levels: counters, a 4-bit adder and a small ALU built by reusing your own taped-out circuits.</p></li>
     </ol>

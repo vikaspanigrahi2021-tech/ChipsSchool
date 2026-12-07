@@ -136,7 +136,7 @@ Everything honours `prefers-reduced-motion`, and pointer effects are off on touc
 
 ## What is left (in priority order before the deadline)
 
-1. **ChipSchool processor on X Layer.** `processor.html` (not in the menu, `js/processor.js`) does it: the
+1. **DONE 7 Dec 2026: processor 0x97b60bb5dd99ef0463293404d495bc00ffa5ac82** (CPU_ADDR set). Was: **ChipSchool processor on X Layer.** `processor.html` (not in the menu, `js/processor.js`) does it: the
    owner opens it in a wallet browser, needs 0.1 BEM plus gas, and signs approve + createCPU. Then set
    `CPU_ADDR` in `build.py` and rebuild: that fills the lab, how-it-works and verify.
 2. ~~Wallet tape-out from the lab~~ **done** (`js/tapeout.js`): approve BEM, mint missing NAND/LATCH,
