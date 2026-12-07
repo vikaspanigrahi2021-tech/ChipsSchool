@@ -369,7 +369,7 @@ def page_how():
 # every input. They belong to other TapeOut projects; ChipSchool only reads them.
 SCAN = dict(date="2 Dec 2026", circuits=4025, passing=205, cpus=114)
 EXAMPLES = [
-    ("not", "0xfb6c4359b3624dd58ffe3ed5d34dbade2782f843", 1, 1, "TapeOut0KX"),
+    ("not", "0x97b60bb5dd99ef0463293404d495bc00ffa5ac82", 2, 1, "ChipSchool, taped out from the lab"),
     ("and", "0x6f74553bae997e896ad76bac27401602a01790e8", 1, 2, "Policy Processor"),
     ("or", "0xb04eb79d1a5eecaabaaff7b77d7c27578ee693ff", 2, 3, "Cerebr"),
     ("xor", "0x839bdd6fa7a66416a609a735e11de5411b98574e", 1, 4, "OnlyTestXLayer"),

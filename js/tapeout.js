@@ -193,7 +193,7 @@ async function tapeOut() {
     const log = (r.logs || []).find(l => l.address.toLowerCase() === CPU.toLowerCase() && l.topics[0] === TRANSFER && l.topics.length === 4);
     const id = log ? BigInt(log.topics[3]).toString() : null;
     st('tape', 'done', `${id ? 'Circuit ' + esc(id) + ' · ' : ''}${txa(r.transactionHash)}`);
-    st('verify', id ? 'on' : 'skip', id ? `<a class="link" href="verify.html?cpu=${CPU}&amp;id=${id}&amp;lvl=${encodeURIComponent(snap.level)}">Open Verify: eval() runs every input</a>` : 'Find the circuit in the transaction');
+    st('verify', id ? 'done' : 'skip', id ? `<a class="link" href="verify.html?cpu=${CPU}&amp;id=${id}&amp;lvl=${encodeURIComponent(snap.level)}">Open Verify: eval() runs every input</a>` : 'Find the circuit in the transaction');
     say(`Taped out${id ? `: circuit <b>${esc(id)}</b> on ${CPU === HOME ? 'the ChipSchool processor' : 'that processor'}` : ''}. <a class="link" href="${EXPLORER}/tx/${r.transactionHash}" target="_blank" rel="noopener">Transaction</a>${id ? ` · <a class="link" href="verify.html?cpu=${CPU}&amp;id=${id}&amp;lvl=${encodeURIComponent(snap.level)}">Check it with eval()</a>` : ''}`);
   } catch (e) {
     const m = String(e && (e.message || e.reason) || e);
