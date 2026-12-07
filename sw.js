@@ -3,7 +3,7 @@
    Pages, scripts and styles: network first, so a deploy shows at once; the cached copy only when offline.
    Fonts, vendor libraries and images: cache first, they never change under the same cache name.
    Only this site's own files are touched; calls to the X Layer RPC always go to the network. */
-const CACHE = 'chipschool-cd54b27528b1';
+const CACHE = 'chipschool-8cdd8b4635d8';
 const PAGES = ["index.html", "levels.html", "how-it-works.html", "verify.html", "about.html", "gates.html", "chips.html", "sandbox.html", "decode.html", "stack.html", "teach.html", "progress.html", "certificate.html", "privacy.html", "processor.html", "404.html"];
 const ASSETS = ["css/site.css", "favicon.svg", "fonts/BodoniModa-Italic.woff2", "fonts/BodoniModa.woff2", "fonts/JetBrainsMono.woff2", "fonts/Montserrat.woff2", "img/bp-draw-1000.jpg", "img/bp-real-1000.jpg", "img/chip-poster.jpg", "img/icon-192.png", "img/icon-512.png", "img/step-check-600.jpg", "img/step-tape-600.jpg", "img/step-wire-600.jpg", "js/blueprint.js", "js/bytes3d.js", "js/certificate.js", "js/chip3d.js", "js/chips.js", "js/chips3d.js", "js/decode.js", "js/die3d.js", "js/fx.js", "js/gates.js", "js/gates3d.js", "js/lab.js", "js/labextra.js", "js/primer.js", "js/processor.js", "js/progress.js", "js/sand3d.js", "js/sandbox.js", "js/scenes.js", "js/site.js", "js/stack3d.js", "js/tapeout.js", "js/teach.js", "js/tour.js", "js/verify.js", "js/wins.js", "manifest.webmanifest", "vendor/anime.min.js", "vendor/three.core.js", "vendor/three.module.js"];
 

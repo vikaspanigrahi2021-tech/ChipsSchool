@@ -4,7 +4,7 @@
    The new processor is found by comparing cpuCount() before and after, then reading cpuAt(). */
 {
 const F = '0x1f09DAeFA827f02CBb40967cc91b259763760761', CHAIN = '0xc4', EXPLORER = 'https://www.oklink.com/xlayer';
-const S = { create: '0x47f9b5fd', deployFee: '0xeb2a5d2c', bem: '0x65bcc02b', count: '0xa94da8a7', at: '0x4bc7cbbd', maxPrice: '0x8efc9196',
+const S = { create: '0x47f9b5fd', deployFee: '0xeb2a5d2c', bem: '0x8765cf7b', count: '0xa94da8a7', at: '0x4bc7cbbd', maxPrice: '0x8efc9196',
   bal20: '0x70a08231', allowance: '0xdd62ed3e', approve: '0x095ea7b3', decimals: '0x313ce567' };
 const form = document.getElementById('pform'), out = document.getElementById('presult');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

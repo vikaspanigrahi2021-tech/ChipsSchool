@@ -124,7 +124,7 @@ Everything honours `prefers-reduced-motion`, and pointer effects are off on touc
   0x47f9b5fd, **not payable** (confirmed by eth_call: a huge 5th arg reverts "price too high").
   `deployFee()` 0xeb2a5d2c = 1e7 units of **BEM** (0.1 BEM), pulled with transferFrom, so approve BEM to the
   factory first. `cpuCount()` 0xa94da8a7 (474 then), `cpuAt(uint256)` 0x4bc7cbbd, `isCPU(address)`.
-- **BEM** = ERC-20 `0x60e62efa9405d6873c5deabd4e6cc91c25363952`, 8 decimals (read from `BEM()` 0x65bcc02b).
+- **BEM** = ERC-20 `0x60e62efa9405d6873c5deabd4e6cc91c25363952`, 8 decimals. Read it from the factory with 0x8765cf7b (checked 7 Dec 2026; 0x65bcc02b reverts on the factory) or from the transistors contract with 0x65bcc02b.
   This is what CLAUDE.md earlier called "OKB" for mint/deploy fees; only `tapeout()` takes OKB.
 - CPU (beacon proxy): `TAPEOUT_FEE()` = 0.0013 OKB, sent as msg.value ("tapeout fee" revert otherwise);
   `tapeout()` burns one transistor per gate from the caller (no approval needed), mints an ERC-721 to
