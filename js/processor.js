@@ -13,7 +13,15 @@ const big = h => BigInt(h && h !== '0x' ? h : 0), addr = h => '0x' + h.slice(-40
 const str = s => { const b = new TextEncoder().encode(s); const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return num(b.length) + h.padEnd(Math.ceil(h.length / 64) * 64 || 0, '0'); };
 const units = (v, d) => { const [i, f = ''] = String(v).trim().split('.'); if (!/^\d*$/.test(i) || !/^\d*$/.test(f) || f.length > d) throw new Error('Write the mint price as a number with at most ' + d + ' decimals.'); return BigInt(i || 0) * 10n ** BigInt(d) + BigInt((f + '0'.repeat(d)).slice(0, d) || 0); };
 const fmt = (v, d) => { const s = v.toString().padStart(d + 1, '0'); const i = s.slice(0, -d) || '0', f = s.slice(-d).replace(/0+$/, ''); return f ? i + '.' + f : i; };
-const eth = (method, params = []) => window.ethereum.request({ method, params });
+const W = () => window.okxwallet || window.ethereum;
+const eth = (method, params = []) => W().request({ method, params });
+const XLAYER = { chainId: CHAIN, chainName: 'X Layer', nativeCurrency: { name: 'OKB', symbol: 'OKB', decimals: 18 }, rpcUrls: ['https://rpc.xlayer.tech'], blockExplorerUrls: [EXPLORER] };
+async function toXLayer() {
+  if (await eth('eth_chainId') === CHAIN) return;
+  try { await eth('wallet_switchEthereumChain', [{ chainId: CHAIN }]); }
+  catch (e) { if (e && (e.code === 4902 || /unrecognized|not added|unknown chain/i.test(e.message || ''))) await eth('wallet_addEthereumChain', [XLAYER]); else throw e; }
+  if (await eth('eth_chainId') !== CHAIN) throw new Error('Switch the wallet to X Layer (chain 196) and press the button again.');
+}
 const call = (to, data) => eth('eth_call', [{ to, data }, 'latest']);
 const say = h => { out.innerHTML = `<p class="small">${h}</p>`; };
 async function wait(hash, label) {
@@ -22,13 +30,16 @@ async function wait(hash, label) {
 }
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  if (!window.ethereum) return say('Open this page in a browser with a wallet, such as OKX Wallet.');
+  if (!W()) return say('No wallet found. Install the OKX Wallet (or MetaMask) extension in this browser, unlock it, then reload this page.');
   try {
     const name = form.pname.value.trim(), sym = form.psym.value.trim(), story = form.pstory.value.trim(), cap = form.pcap.value.trim();
     if (!name || !sym) throw new Error('Name and symbol are needed.');
     if (!/^\d+$/.test(cap) || cap === '0') throw new Error('Write the supply cap as a whole number above 0.');
+    say('Connecting: approve the request in your wallet popup…');
     const [me] = await eth('eth_requestAccounts');
-    if (await eth('eth_chainId') !== CHAIN) await eth('wallet_switchEthereumChain', [{ chainId: CHAIN }]);
+    say('Connected ' + esc(me.slice(0, 6) + '…' + me.slice(-4)) + '. Switching to X Layer…');
+    await toXLayer();
+    say('Reading the deploy fee and your BEM balance…');
     const bem = addr(await call(F, S.bem)), dec = Number(big(await call(bem, S.decimals)));
     const fee = big(await call(F, S.deployFee)), price = units(form.pprice.value || '0', dec), max = big(await call(F, S.maxPrice));
     if (price > max) throw new Error(`The factory allows a mint price up to ${fmt(max, dec)} BEM.`);
