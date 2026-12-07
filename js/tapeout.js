@@ -25,7 +25,8 @@ const dynBytes = b => { const h = hx(b); return num(b.length) + h.padEnd(Math.ce
 const addr = h => '0x' + h.slice(-40);
 const big = h => BigInt(h && h !== '0x' ? h : 0);
 const fmt = (v, d) => { const s = v.toString().padStart(d + 1, '0'); const i = s.slice(0, -d) || '0', f = s.slice(-d).replace(/0+$/, ''); return f ? i + '.' + f : i; };
-const eth = (method, params = []) => window.ethereum.request({ method, params });
+const W = () => window.okxwallet || window.ethereum;  // prefer the OKX Wallet extension when several wallets are installed
+const eth = (method, params = []) => W().request({ method, params });
 const call = (to, data) => eth('eth_call', [{ to, data }, 'latest']);
 const say = (html, busy) => { if (msg.innerHTML !== html) msg.innerHTML = html; box.classList.toggle('busy', !!busy); };  // unchanged text is not re-announced
 let state = window.ChipLab || null, running = false;
@@ -107,12 +108,12 @@ async function chain() {
 
 async function tapeOut() {
   if (running) return;
-  if (!window.ethereum) { say('Tape-out needs a wallet in this browser, such as OKX Wallet.'); return; }
+  if (!W()) { say('Tape-out needs a wallet in this browser: install the OKX Wallet extension, unlock it and reload.'); return; }
   const snap = { ...state, bytes: [...state.bytes] };
   const CPU = cpuTarget();  // fixed for the whole flow, even if the field is edited
   running = true; btn.setAttribute('aria-disabled', 'true'); if (cpuIn) cpuIn.disabled = true;  // keeps focus on the button
   try {
-    say('Connecting your wallet…', true);
+    say('Connecting: approve the request in your wallet popup (click the wallet icon in the toolbar if it does not open)…', true);
     const [me] = await eth('eth_requestAccounts');
     await chain();
     say('Reading fees from the processor…', true);
